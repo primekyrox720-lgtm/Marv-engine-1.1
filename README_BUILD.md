@@ -12,6 +12,17 @@ En local : `gradle -p android assembleDebug` (JDK 17, SDK 34, NDK 27.2, CMake 3.
 - `engine/VulkanEngine.*` : rendu PBR (normal maps, ORM, lightmaps), skinning GPU, alpha, UI tactile
 - Shaders dans `shaders/`, compiles en SPIR-V par CMake et integres au binaire
 
+## Eclairage (ombres, lumieres, jour/nuit)
+
+- **Ombres portees** : shadow map 2048 du soleil (ou de la lune la nuit), projection orthographique centree devant la camera,
+  arrondie au texel (pas de scintillement), PCF 3x3, biais de pente + decalage selon la normale. Les materiaux alpha test
+  (feuillages) projettent une ombre decoupee, les transparents (verre) n'en projettent pas. Reglages : `WorldConfig::shadowMapSize`,
+  `WorldConfig::shadowDistance`.
+- **Lumieres dynamiques** : jusqu'a 16 par frame (`VulkanEngine::addLight`), ponctuelles ou spots, les plus proches de la camera
+  sont gardees. Utilisees pour les lampadaires, les phares, les feux arriere/stop et les gyrophares de la police.
+- **Cycle jour/nuit** (`engine/DayNight.h`) : soleil, lune, ciel, ambiance et brouillard calcules selon l'heure. Rythme GTA 4 :
+  2 s reelles = 1 min de jeu (journee de 48 min). Depart a 17h30 pour voir le coucher de soleil (`Game::timeOfDay_`).
+
 ## Gameplay (physique, son, tactile)
 
 - **Physique** : Jolt Physics v5.7 (`game/Physics.*`) — voiture a 4 roues avec suspension, moteur et boite auto, personnage (CharacterVirtual), collisions avec le garage.

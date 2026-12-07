@@ -211,6 +211,19 @@ struct Mat4 {
         return r;
     }
 
+    // Projection orthographique Vulkan (profondeur 0..1, Y inverse comme perspectiveVulkan).
+    // l/r/b/t en espace vue, zNear/zFar = distances le long de -Z (peuvent etre negatives).
+    static Mat4 orthoVulkan(float l, float r, float b, float t, float zNear, float zFar) {
+        Mat4 m = identity();
+        m.m[0] = 2.0f / (r - l);
+        m.m[5] = -2.0f / (t - b);
+        m.m[10] = 1.0f / (zNear - zFar);
+        m.m[12] = -(r + l) / (r - l);
+        m.m[13] = (t + b) / (t - b);
+        m.m[14] = zNear / (zNear - zFar);
+        return m;
+    }
+
     static Mat4 lookAt(Vec3 eye, Vec3 center, Vec3 up) {
         Vec3 f = normalize(center - eye);
         Vec3 s = normalize(cross(f, up));

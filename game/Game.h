@@ -2,6 +2,7 @@
 // Jeu : monde ouvert, voiture physique (Jolt), personnage controle au tactile, entree/sortie de voiture
 // animee avec ouverture des portieres, pietons a corps actif (ragdoll motorise) et son procedural.
 #include "../engine/Animator.h"
+#include "../engine/DayNight.h"
 #include "../engine/Model.h"
 #include "../engine/VulkanEngine.h"
 #include "Audio.h"
@@ -22,6 +23,7 @@ struct CarInstance {
     int steeringWheelNode = -1;
     float throttle = 0.0f;
     bool engineOn = false;
+    bool siren = false;  // gyrophares (voiture de police)
 };
 
 enum class PersonState {
@@ -92,6 +94,8 @@ private:
     void updatePersonAnimation(Person& p, float dt);
     void updateCar(CarInstance& car, float dt);
     void updateCamera(float dt);
+    void updateDayNight(float dt);
+    void submitLights();
     void startRagdoll(Person& p, Vec3 velocity);
     void updateRagdoll(Person& p, float dt);
     void computeCarGlobals(CarInstance& car);
@@ -103,7 +107,13 @@ private:
     Audio audio_;
     bool audioReady_ = false;
 
-    Model sedan_, taxi_, police_, garage_;
+    Model sedan_, taxi_, police_, garage_, streetLamp_;
+    std::vector<Vec3> lampLights_;  // position monde des ampoules des lampadaires
+
+    // Cycle jour/nuit (GTA 4 : 2 s reelles = 1 min de jeu -> 0.5 min/s, journee de 48 min)
+    float timeOfDay_ = 17.5f;       // heure de depart : fin d'apres-midi pour voir le coucher de soleil
+    float gameMinutesPerSecond_ = 0.5f;
+    LightingState lighting_;
     std::vector<std::unique_ptr<Model>> avatars_;
     std::vector<AnimClip> clips_;
     std::vector<std::string> clipNames_;

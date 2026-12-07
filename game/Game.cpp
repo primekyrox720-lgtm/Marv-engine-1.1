@@ -100,6 +100,7 @@ void Game::loadAssets() {
     loadGltfModel(&e, "models/vehicles/city-taxi_lod1.glb", "taxi", taxi_);
     loadGltfModel(&e, "models/vehicles/police-car_lod2.glb", "police", police_);
     if (loadGltfModel(&e, "models/buildings/garage_lod0.glb", "garage", garage_, collide)) e.registerModel(&garage_);
+    if (loadGltfModel(&e, "models/road/city-street-lamp_lod0.glb", "street_lamp", streetLamp_, collide)) e.registerModel(&streetLamp_);
 
     // Animations partagees (reciblees par nom d'os sur tous les avatars Rocketbox)
     clips_.reserve(16);
@@ -159,6 +160,33 @@ void Game::buildWorld() {
         for (auto& ch : chunks) if (ch.cx == 0 && ch.cz == 0) ch.entities.push_back(g);
         physics_.addStaticModel(garage_, Mat4::fromTRS(g.position, g.rotationEuler, g.scale));
     }
+    // Lampadaires : le noeud "light" du modele donne la position exacte de l'ampoule
+    if (!streetLamp_.nodes.empty()) {
+        std::vector<Mat4> bind;
+        streetLamp_.computeBindGlobals(bind);
+        int lightNode = streetLamp_.findNode("light");
+        if (lightNode < 0) lightNode = streetLamp_.findNode("lamp_led");
+        Vec3 localBulb = lightNode >= 0 ? bind[lightNode].getTranslation()
+                                        : Vec3{(streetLamp_.boundsMin.x + streetLamp_.boundsMax.x) * 0.5f, streetLamp_.boundsMax.y - 0.3f,
+                                               (streetLamp_.boundsMin.z + streetLamp_.boundsMax.z) * 0.5f};
+        struct LampSpot { Vec3 pos; float yaw; };
+        const LampSpot spots[] = {
+            {{-18.0f, 0.0f, -36.0f}, 1.5708f}, {{-18.0f, 0.0f, -18.0f}, 1.5708f}, {{-18.0f, 0.0f, 0.0f}, 1.5708f},
+            {{-18.0f, 0.0f, 18.0f}, 1.5708f}, {{-18.0f, 0.0f, 36.0f}, 1.5708f},
+            {{0.0f, 0.0f, -28.0f}, 0.0f}, {{18.0f, 0.0f, -28.0f}, 0.0f}, {{36.0f, 0.0f, -28.0f}, 0.0f},
+        };
+        for (const LampSpot& s : spots) {
+            EntitySpawn lamp;
+            lamp.modelId = "street_lamp";
+            lamp.position = s.pos;
+            lamp.rotationEuler = {0.0f, s.yaw, 0.0f};
+            int cx = static_cast<int>(std::floor(s.pos.x / 128.0f)), cz = static_cast<int>(std::floor(s.pos.z / 128.0f));
+            for (auto& ch : chunks) if (ch.cx == cx && ch.cz == cz) ch.entities.push_back(lamp);
+            Mat4 world = Mat4::fromTRS(lamp.position, lamp.rotationEuler, lamp.scale);
+            if (!streetLamp_.collisionVertices.empty()) physics_.addStaticModel(streetLamp_, world);
+            lampLights_.push_back(world.transformPoint(localBulb) - Vec3{0.0f, 0.15f, 0.0f});
+        }
+    }
     e.registerWorldChunks(chunks);
 
     auto addCar = [&](Model& model, Vec3 pos, float yaw) -> CarInstance* {
@@ -179,7 +207,7 @@ void Game::buildWorld() {
     };
     playerCar_ = addCar(sedan_, {0.0f, 0.3f, 0.0f}, 0.0f);
     addCar(taxi_, {-6.5f, 0.3f, 5.0f}, 0.25f);
-    addCar(police_, {7.0f, 0.3f, -7.0f}, -0.5f);
+    if (CarInstance* cop = addCar(police_, {7.0f, 0.3f, -7.0f}, -0.5f)) cop->siren = true;
 
     // Joueur + pietons
     const Vec3 npcPaths[3][2] = {{{-12, 0, 14}, {12, 0, 14}}, {{-9, 0, -16}, {-9, 0, 16}}, {{16, 0, -12}, {3, 0, -12}}};
@@ -325,6 +353,7 @@ void Game::update(float dt) {
     if (!engine_) return;
     time_ += dt;
     layoutButtons();
+    updateDayNight(dt);
 
     if (player_) updatePlayer(dt);
     for (auto& p : people_) if (p->npc) updateNpc(*p, dt);
@@ -807,5 +836,76 @@ void Game::render(float dt) {
         bar.color = {1.0f, 0.75f - 0.5f * kmh / 180.0f, 0.2f, 0.85f};
         if (w > 1.0f) engine_->drawUI(bar);
     }
+    submitLights();
     engine_->renderFrame(dt);
+}
+
+// ---------------------------------------------------------------------------
+// Cycle jour/nuit et lumieres dynamiques
+// ---------------------------------------------------------------------------
+void Game::updateDayNight(float dt) {
+    timeOfDay_ += dt * gameMinutesPerSecond_ / 60.0f;
+    if (timeOfDay_ >= 24.0f) timeOfDay_ -= 24.0f;
+    lighting_ = daynight::compute(timeOfDay_);
+    engine_->setLighting(lighting_);
+}
+
+void Game::submitLights() {
+    const float night = lighting_.night;
+
+    // Lampadaires : s'allument au crepuscule (blanc chaud)
+    if (night > 0.05f) {
+        for (const Vec3& p : lampLights_) {
+            PointLight l;
+            l.position = p;
+            l.radius = 20.0f;
+            l.color = {1.0f, 0.82f, 0.58f};
+            l.intensity = 70.0f * night;
+            l.direction = {0.0f, -1.0f, 0.0f};
+            l.cosOuter = std::cos(1.15f);  // large cone vers le sol
+            l.cosInner = std::cos(0.6f);
+            engine_->addLight(l);
+        }
+    }
+
+    for (auto& c : cars_) {
+        if (!c->model) continue;
+        const Mat4 T = c->vehicle.transform();
+        const Vec3 bmin = c->model->boundsMin, bmax = c->model->boundsMax;
+        const float halfW = (bmax.x - bmin.x) * 0.5f, cxm = (bmax.x + bmin.x) * 0.5f;
+        const float lampY = bmin.y + (bmax.y - bmin.y) * 0.38f;
+
+        // Phares (spots) et feux arriere : voiture moteur allume, ou toute voiture conduite, a la tombee de la nuit
+        const bool lightsOn = c->engineOn && night > 0.25f;
+        if (lightsOn) {
+            for (int side = -1; side <= 1; side += 2) {
+                PointLight h;
+                h.position = T.transformPoint({cxm + side * halfW * 0.62f, lampY, bmax.z + 0.15f});
+                h.direction = T.transformDir({0.0f, -0.10f, 1.0f});
+                h.radius = 38.0f;
+                h.color = {1.0f, 0.95f, 0.85f};
+                h.intensity = 260.0f;
+                h.cosOuter = std::cos(0.48f);
+                h.cosInner = std::cos(0.28f);
+                engine_->addLight(h);
+            }
+            PointLight tail;
+            tail.position = T.transformPoint({cxm, lampY + 0.1f, bmin.z - 0.25f});
+            tail.radius = 5.0f;
+            tail.color = {1.0f, 0.05f, 0.03f};
+            tail.intensity = (c.get() == playerCar_ && held(BTN_BRAKE)) ? 9.0f : 3.0f;  // feux stop
+            engine_->addLight(tail);
+        }
+
+        // Gyrophares de la police : rouge / bleu en alternance (toujours visibles la nuit)
+        if (c->siren && night > 0.15f) {
+            const bool phase = std::fmod(time_, 0.5f) < 0.25f;
+            PointLight g;
+            g.position = T.transformPoint({cxm + (phase ? -0.4f : 0.4f), bmax.y + 0.25f, (bmin.z + bmax.z) * 0.5f});
+            g.radius = 14.0f;
+            g.color = phase ? Vec3{1.0f, 0.08f, 0.05f} : Vec3{0.1f, 0.25f, 1.0f};
+            g.intensity = 45.0f * night;
+            engine_->addLight(g);
+        }
+    }
 }
