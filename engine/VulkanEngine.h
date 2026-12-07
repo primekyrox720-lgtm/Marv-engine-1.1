@@ -1,7 +1,11 @@
 #pragma once
+#include "Model.h"
 #include "SpatialCuller.h"
 #include "WorldData.h"
 #include <android/native_window.h>
+#ifndef VK_USE_PLATFORM_ANDROID_KHR
+#define VK_USE_PLATFORM_ANDROID_KHR
+#endif
 #include <vulkan/vulkan.h>
 #include <cstdint>
 #include <string>
@@ -14,6 +18,7 @@ struct GpuMesh {
     VkBuffer indexBuffer = VK_NULL_HANDLE;
     VkDeviceMemory indexMemory = VK_NULL_HANDLE;
     uint32_t indexCount = 0;
+    bool skinned = false;
 };
 
 struct GpuTexture {
@@ -22,36 +27,100 @@ struct GpuTexture {
     VkImageView view = VK_NULL_HANDLE;
 };
 
+// Materiau PBR (albedo + normal map + ORM + lightmap optionnelle)
+struct PbrMaterialDesc {
+    std::string albedoTex;    // id de texture (registerTexture), vide = blanc
+    std::string normalTex;    // vide = normale plate
+    std::string ormTex;       // vide = AO 1 / rugosite 1 / metal 1 (multiplies par les facteurs)
+    std::string lightmapTex;  // vide = pas de lightmap
+    Vec4 baseColor{1.0f, 1.0f, 1.0f, 1.0f};
+    float metallic = 0.0f;
+    float roughness = 1.0f;
+    float normalScale = 1.0f;
+    float lightmapStrength = 1.0f;  // utilise seulement si lightmapTex est defini
+    float alphaCutoff = 0.0f;       // > 0 = alpha test (feuillages)
+    Vec3 emissive;
+    bool alphaBlend = false;
+    bool doubleSided = false;
+};
+
 struct GpuMaterial {
-    GpuTexture albedoAtlas;
-    GpuTexture lightmap;
+    PbrMaterialDesc desc;
     VkDescriptorSet descriptorSet = VK_NULL_HANDLE;
 };
 
 struct PushConstantData {
-    float mvp[16];
-    float fogColorAndDensity[4];
+    float model[16];
+    float baseColor[4];
+    float params[4];
+    float emissive[4];
+};
+
+struct FrameUniforms {
+    float viewProj[16];
+    float camPos[4];
+    float sunDir[4];
+    float sunColor[4];
+    float skyAmbient[4];
+    float groundAmbient[4];
+    float fog[4];
+};
+
+// Element d'interface tactile (en pixels ecran)
+struct UIShape {
+    float cx = 0, cy = 0, radius = 0;  // disque / anneau
+    float ring = 0.0f;                 // 0 = disque plein, sinon epaisseur relative de l'anneau
+    Vec4 color{1, 1, 1, 0.5f};
+    bool rect = false;                 // rectangle plein (cx,cy = centre, radius = demi-largeur, ring = demi-hauteur)
 };
 
 class VulkanEngine {
 public:
+    static constexpr uint32_t kMaxJoints = 128;
+
     explicit VulkanEngine(const WorldConfig& config);
     ~VulkanEngine();
 
-    bool init(ANativeWindow* window, uint32_t width, uint32_t height,
-              const std::string& vertSpvPath, const std::string& fragSpvPath);
+    // Les shaders SPIR-V sont integres au binaire (compiles par CMake).
+    bool init(ANativeWindow* window, uint32_t width, uint32_t height);
 
     bool registerMesh(const std::string& meshId, const MeshData& data);
-    bool registerMaterial(const std::string& materialId,
-                          const TextureData& albedoAtlas,
-                          const TextureData& lightmap);
+    bool registerSkinnedMesh(const std::string& meshId, const SkinnedMeshData& data);
+    bool registerTexture(const std::string& textureId, const TextureData& data, bool srgb);
+    bool registerPbrMaterial(const std::string& materialId, const PbrMaterialDesc& desc);
+    // Compatibilite avec l'ancienne API (albedo + lightmap)
+    bool registerMaterial(const std::string& materialId, const TextureData& albedoAtlas, const TextureData& lightmap);
+    bool hasTexture(const std::string& id) const { return textures_.count(id) != 0; }
 
+    void registerModel(const Model* model);               // utilisable ensuite via EntitySpawn::modelId
     void registerWorldChunks(const std::vector<ChunkDef>& chunks);
     void setCamera(Vec3 pos, Vec3 target, float fovDegrees = 60.0f);
+    void setConfig(const WorldConfig& cfg) { config_ = cfg; }
+
+    // Soumission pour la frame en cours (videe apres renderFrame)
+    void drawMesh(const std::string& meshId, const std::string& materialId, const Mat4& world);
+    // nodeGlobals : matrices des noeuds (espace modele), nullptr = pose de repos
+    // skinPalettes : une palette par skin du modele (pour les personnages animes)
+    void drawModel(const Model& model, const Mat4& world, const std::vector<Mat4>* nodeGlobals = nullptr,
+                   const std::vector<std::vector<Mat4>>* skinPalettes = nullptr);
+    void drawUI(const UIShape& shape);
+
     void renderFrame(double deltaTime);
     void shutdown();
 
+    uint32_t width() const { return swapchainExtent_.width; }
+    uint32_t height() const { return swapchainExtent_.height; }
+    const Mat4& viewProj() const { return viewProj_; }
+
 private:
+    struct DrawItem {
+        const GpuMesh* mesh;
+        const GpuMaterial* material;
+        Mat4 world;
+        int skinIndex;  // index dans skinPalettes_ ou -1
+        float sortKey;
+    };
+
     bool createInstance();
     bool createSurface(ANativeWindow* window);
     bool pickPhysicalDevice();
@@ -60,40 +129,51 @@ private:
     bool createDepthResources();
     bool createRenderPass();
     bool createFramebuffers();
-    bool createDescriptorSetLayoutAndPool();
+    bool createDescriptorLayoutsAndPool();
     bool createTextureSampler();
-    bool createGraphicsPipeline(const std::string& vertPath, const std::string& fragPath);
+    bool createPipelines();
+    VkPipeline createPipeline(bool skinned, bool blend, bool doubleSided);
+    bool createUIPipeline();
     bool createCommandPoolAndBuffers();
     bool createSyncObjects();
+    bool createFrameResources();
+    bool createDefaultTextures();
+    bool recreateSwapchain();
 
     uint32_t findMemoryType(uint32_t typeFilter, VkMemoryPropertyFlags props);
     bool createBuffer(VkDeviceSize size, VkBufferUsageFlags usage,
                       VkMemoryPropertyFlags props, VkBuffer& buf, VkDeviceMemory& mem);
+    bool uploadBuffer(const void* data, VkDeviceSize size, VkBufferUsageFlags usage, VkBuffer& buf, VkDeviceMemory& mem);
     bool createGpuTexture(const TextureData& texData, VkFormat format, GpuTexture& outTex);
     VkCommandBuffer beginSingleTimeCommands();
     void endSingleTimeCommands(VkCommandBuffer cmd);
-    void transitionImageLayout(VkImage image, VkImageLayout oldLayout, VkImageLayout newLayout);
-    void copyBufferToImage(VkBuffer buffer, VkImage image, uint32_t width, uint32_t height);
-    VkShaderModule loadShaderModule(const std::string& filePath);
+    VkShaderModule createShaderModule(const uint32_t* code, size_t sizeBytes);
+    const GpuTexture& textureOr(const std::string& id, const GpuTexture& fallback) const;
+    void queueModel(const Model& model, const Mat4& world, const std::vector<Mat4>* nodeGlobals, int skinBase);
 
     void cleanupSwapchain();
 
     WorldConfig config_;
     SpatialCuller culler_;
+    ANativeWindow* window_ = nullptr;
 
     VkInstance instance_ = VK_NULL_HANDLE;
     VkSurfaceKHR surface_ = VK_NULL_HANDLE;
     VkPhysicalDevice physicalDevice_ = VK_NULL_HANDLE;
+    VkPhysicalDeviceProperties deviceProps_{};
+    bool anisotropySupported_ = false;
     uint32_t graphicsQueueFamily_ = 0;
     VkDevice device_ = VK_NULL_HANDLE;
     VkQueue graphicsQueue_ = VK_NULL_HANDLE;
 
     VkSwapchainKHR swapchain_ = VK_NULL_HANDLE;
     VkFormat swapchainFormat_ = VK_FORMAT_B8G8R8A8_UNORM;
+    bool swapchainIsSrgb_ = false;
     VkExtent2D swapchainExtent_{0, 0};
     std::vector<VkImage> swapchainImages_;
     std::vector<VkImageView> swapchainImageViews_;
 
+    VkFormat depthFormat_ = VK_FORMAT_D16_UNORM;
     VkImage depthImage_ = VK_NULL_HANDLE;
     VkDeviceMemory depthMemory_ = VK_NULL_HANDLE;
     VkImageView depthImageView_ = VK_NULL_HANDLE;
@@ -101,12 +181,16 @@ private:
     VkRenderPass renderPass_ = VK_NULL_HANDLE;
     std::vector<VkFramebuffer> framebuffers_;
 
-    VkDescriptorSetLayout descriptorSetLayout_ = VK_NULL_HANDLE;
+    VkDescriptorSetLayout frameSetLayout_ = VK_NULL_HANDLE;
+    VkDescriptorSetLayout materialSetLayout_ = VK_NULL_HANDLE;
+    VkDescriptorSetLayout skinSetLayout_ = VK_NULL_HANDLE;
     VkDescriptorPool descriptorPool_ = VK_NULL_HANDLE;
     VkSampler textureSampler_ = VK_NULL_HANDLE;
 
     VkPipelineLayout pipelineLayout_ = VK_NULL_HANDLE;
-    VkPipeline graphicsPipeline_ = VK_NULL_HANDLE;
+    VkPipeline pipelines_[8] = {};  // bit0 = skinned, bit1 = blend, bit2 = double face
+    VkPipelineLayout uiPipelineLayout_ = VK_NULL_HANDLE;
+    VkPipeline uiPipeline_ = VK_NULL_HANDLE;
 
     VkCommandPool commandPool_ = VK_NULL_HANDLE;
     std::vector<VkCommandBuffer> commandBuffers_;
@@ -116,10 +200,40 @@ private:
     std::vector<VkFence> inFlightFences_;
     uint32_t currentFrame_ = 0;
 
+    // Ressources par frame en vol
+    struct FrameResources {
+        VkBuffer uniformBuffer = VK_NULL_HANDLE;
+        VkDeviceMemory uniformMemory = VK_NULL_HANDLE;
+        void* uniformMapped = nullptr;
+        VkDescriptorSet frameSet = VK_NULL_HANDLE;
+
+        VkBuffer skinBuffer = VK_NULL_HANDLE;
+        VkDeviceMemory skinMemory = VK_NULL_HANDLE;
+        void* skinMapped = nullptr;
+        VkDescriptorSet skinSet = VK_NULL_HANDLE;
+
+        VkBuffer uiBuffer = VK_NULL_HANDLE;
+        VkDeviceMemory uiMemory = VK_NULL_HANDLE;
+        void* uiMapped = nullptr;
+    };
+    std::vector<FrameResources> frames_;
+    VkDeviceSize skinStride_ = 0;
+    static constexpr uint32_t kMaxSkinnedDrawsPerFrame = 96;
+    static constexpr uint32_t kMaxUIVerticesPerFrame = 6 * 256;
+
+    GpuTexture whiteTex_, flatNormalTex_, neutralLightmapTex_;
     std::unordered_map<std::string, GpuMesh> meshes_;
+    std::unordered_map<std::string, GpuTexture> textures_;
     std::unordered_map<std::string, GpuMaterial> materials_;
+    std::unordered_map<std::string, const Model*> models_;
+
+    std::vector<DrawItem> drawQueue_;
+    std::vector<std::vector<Mat4>> skinPalettes_;
+    std::vector<UIShape> uiQueue_;
 
     Vec3 cameraPos_{0.0f, 3.0f, 10.0f};
     Mat4 viewProj_ = Mat4::identity();
+    float fovDegrees_ = 60.0f;
+    Vec3 cameraTarget_{0, 0, 0};
     bool initialized_ = false;
 };
