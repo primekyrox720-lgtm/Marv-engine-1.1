@@ -86,6 +86,7 @@ add_library(marv SHARED
     engine/Animator.cpp
     engine/FileSystem.cpp
     game/Game.cpp
+    game/ParkingMission.cpp
     game/Physics.cpp
     game/Audio.cpp
     game/AndroidMain.cpp

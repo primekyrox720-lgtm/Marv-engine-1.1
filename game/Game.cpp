@@ -229,12 +229,19 @@ void Game::buildWorld() {
     addCar(sedan_, {-6.5f, 0.3f, 5.0f}, 0.25f, false);
     if (CarInstance* cop = addCar(police_, {7.0f, 0.3f, -7.0f}, -0.5f, false)) cop->siren = true;
 
+    // Mission parking : places de destination + voitures garees autour (obstacles physiques)
+    mission_.init(e);
+    for (const auto& lv : mission_.levels())
+        for (const auto& n : lv.neighbors)
+            addCar(n.police ? police_ : sedan_, n.pos + Vec3{0.0f, 0.3f, 0.0f}, n.yaw, false);
+
     // Joueur + pietons
     const Vec3 npcPaths[3][2] = {{{-12, 0, 14}, {12, 0, 14}}, {{-9, 0, -16}, {-9, 0, 16}}, {{16, 0, -12}, {3, 0, -12}}};
     for (size_t i = 0; i < avatars_.size(); ++i) {
         auto p = std::make_unique<Person>();
         if (i == 0) {
-            setupPerson(*p, avatars_[i].get(), {3.2f, 0.0f, -1.2f}, -1.2f);
+            // Le joueur part a pied, a une vingtaine de metres du taxi, tourne vers lui
+            setupPerson(*p, avatars_[i].get(), {6.0f, 0.0f, -18.0f}, -0.32f);
             player_ = p.get();
             playerController_.create(physics_, p->pos);
         } else {
@@ -419,6 +426,25 @@ void Game::update(float dt) {
         float dv = length(v - lastCarVel_);
         if (dv > 3.5f) audio_.impact(dv / 15.0f);
         lastCarVel_ = v;
+    }
+
+    // Mission parking
+    if (playerCar_ && player_) {
+        CarInstance& c = *playerCar_;
+        Vec3 v = c.vehicle.velocity();
+        if (player_->state == PersonState::Driving) mission_.notifyImpact(length(v - missionCarVel_));
+        missionCarVel_ = v;
+        const Vec3 bmin = c.model->boundsMin, bmax = c.model->boundsMax;
+        ParkingMission::Input in;
+        in.playerOnFoot = player_->state == PersonState::OnFoot;
+        in.playerDriving = player_->state == PersonState::Driving;
+        in.playerPos = player_->pos;
+        in.carWorld = c.vehicle.transform();
+        in.carSpeedKmh = c.vehicle.speedKmh();
+        in.carDoorWorld = in.carWorld.transformPoint(c.doorStand);
+        in.carHalfExtents = (bmax - bmin) * 0.5f;
+        in.carCenterLocal = (bmax + bmin) * 0.5f;
+        mission_.update(dt, in);
     }
 
     updateCamera(dt);
@@ -885,6 +911,9 @@ void Game::render(float dt) {
         engine_->drawModel(*p->model, personWorld(*p), &p->globals, &p->palettes);
     }
 
+    // Mission parking : cadre au sol, balise, fleche de guidage, chrono, etoiles
+    mission_.render(*engine_, camPos_, camTarget_, camFov_, time_);
+
     // Interface tactile
     float H = static_cast<float>(engine_->height());
     float W = static_cast<float>(engine_->width());
@@ -941,6 +970,10 @@ void Game::updateDayNight(float dt) {
 
 void Game::submitLights() {
     const float night = lighting_.night;
+
+    // Balise de la mission (place de destination ou portiere de la voiture)
+    PointLight beacon = mission_.beaconLight(time_);
+    if (beacon.intensity > 0.0f) engine_->addLight(beacon);
 
     // Lampadaires : s'allument au crepuscule (blanc chaud)
     if (night > 0.05f) {

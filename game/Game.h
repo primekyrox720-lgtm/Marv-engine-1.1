@@ -6,6 +6,7 @@
 #include "../engine/Model.h"
 #include "../engine/VulkanEngine.h"
 #include "Audio.h"
+#include "ParkingMission.h"
 #include "Physics.h"
 #include <memory>
 #include <string>
@@ -149,4 +150,8 @@ private:
     float time_ = 0.0f;
     float lastImpactSpeed_ = 0.0f;
     Vec3 lastCarVel_;
+
+    // Mission parking (rejoindre la voiture, rouler, se garer)
+    ParkingMission mission_;
+    Vec3 missionCarVel_;
 };
