@@ -1,0 +1,4874 @@
+[
+ {
+  "file": "vehicles/realistic/modern-commuter-scooter.glb",
+  "name": "Modern Commuter Scooter",
+  "triangles": 18280,
+  "dims_m": [
+   "0.8868",
+   "1.4356",
+   "1.9031"
+  ],
+  "source": "https://mint.gg/free-3d-models/modern-commuter-scooter",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/orange-coupe-car.glb",
+  "name": "Orange Coupe Car",
+  "triangles": 18362,
+  "dims_m": [
+   "0.8899",
+   "0.5544",
+   "1.9028"
+  ],
+  "source": "https://mint.gg/free-3d-models/orange-coupe-car",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/yellow-sports-car.glb",
+  "name": "Yellow Sports Car",
+  "triangles": 18376,
+  "dims_m": [
+   "0.9413",
+   "0.5156",
+   "1.8881"
+  ],
+  "source": "https://mint.gg/free-3d-models/yellow-sports-car",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/widebody-drift-car.glb",
+  "name": "Widebody Drift Car",
+  "triangles": 18392,
+  "dims_m": [
+   "0.9204",
+   "0.5942",
+   "1.8982"
+  ],
+  "source": "https://mint.gg/free-3d-models/widebody-drift-car",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/four-door-convertible.glb",
+  "name": "Four-Door Convertible",
+  "triangles": 18410,
+  "dims_m": [
+   "0.8092",
+   "0.5817",
+   "1.8983"
+  ],
+  "source": "https://mint.gg/free-3d-models/four-door-convertible",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/pickup-with-canopy-shell.glb",
+  "name": "Pickup With Canopy Shell",
+  "triangles": 18468,
+  "dims_m": [
+   "0.7981",
+   "0.6811",
+   "1.8978"
+  ],
+  "source": "https://mint.gg/free-3d-models/pickup-with-canopy-shell",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/orange-drift-car.glb",
+  "name": "Orange Drift Car",
+  "triangles": 18470,
+  "dims_m": [
+   "0.8518",
+   "0.5385",
+   "1.9038"
+  ],
+  "source": "https://mint.gg/free-3d-models/orange-drift-car",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/modern-camper-van.glb",
+  "name": "Modern Camper Van",
+  "triangles": 18474,
+  "dims_m": [
+   "0.8412",
+   "1.0704",
+   "1.902"
+  ],
+  "source": "https://mint.gg/free-3d-models/modern-camper-van",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/hybrid-hatchback-car.glb",
+  "name": "Hybrid Hatchback Car",
+  "triangles": 18496,
+  "dims_m": [
+   "1.271",
+   "0.9484",
+   "1.8932"
+  ],
+  "source": "https://mint.gg/free-3d-models/hybrid-hatchback-car",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/mountain-bike.glb",
+  "name": "Mountain Bike",
+  "triangles": 18508,
+  "dims_m": [
+   "0.9061",
+   "1.3318",
+   "1.8986"
+  ],
+  "source": "https://mint.gg/free-3d-models/mountain-bike",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/refrigerated-semi-trailer.glb",
+  "name": "Refrigerated Semi Trailer",
+  "triangles": 18514,
+  "dims_m": [
+   "0.608",
+   "0.9118",
+   "1.9182"
+  ],
+  "source": "https://mint.gg/free-3d-models/refrigerated-semi-trailer",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/purple-hatchback-car.glb",
+  "name": "Purple Hatchback Car",
+  "triangles": 18520,
+  "dims_m": [
+   "0.8746",
+   "0.7069",
+   "1.8992"
+  ],
+  "source": "https://mint.gg/free-3d-models/purple-hatchback-car",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/orange-minivan.glb",
+  "name": "Orange Minivan",
+  "triangles": 18528,
+  "dims_m": [
+   "0.8467",
+   "0.7282",
+   "1.9054"
+  ],
+  "source": "https://mint.gg/free-3d-models/orange-minivan",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/tanker-semi-trailer.glb",
+  "name": "Tanker Semi Trailer",
+  "triangles": 18528,
+  "dims_m": [
+   "0.584",
+   "0.7645",
+   "1.8875"
+  ],
+  "source": "https://mint.gg/free-3d-models/tanker-semi-trailer",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/yellow-snowmobile.glb",
+  "name": "Yellow Snowmobile",
+  "triangles": 18542,
+  "dims_m": [
+   "0.9138",
+   "0.8813",
+   "1.8981"
+  ],
+  "source": "https://mint.gg/free-3d-models/yellow-snowmobile",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/green-electric-hatchback.glb",
+  "name": "Green Electric Hatchback",
+  "triangles": 18548,
+  "dims_m": [
+   "0.9823",
+   "0.7578",
+   "1.8963"
+  ],
+  "source": "https://mint.gg/free-3d-models/green-electric-hatchback",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/red-car.glb",
+  "name": "Red Car",
+  "triangles": 18550,
+  "dims_m": [
+   "0.8967",
+   "0.6425",
+   "1.8961"
+  ],
+  "source": "https://mint.gg/free-3d-models/red-car",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/matte-black-coupe.glb",
+  "name": "Matte Black Coupe",
+  "triangles": 18576,
+  "dims_m": [
+   "0.8148",
+   "0.5398",
+   "1.8966"
+  ],
+  "source": "https://mint.gg/free-3d-models/matte-black-coupe",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/toy-hauler-trailer.glb",
+  "name": "Toy Hauler Trailer",
+  "triangles": 18578,
+  "dims_m": [
+   "1.47",
+   "0.8895",
+   "1.9006"
+  ],
+  "source": "https://mint.gg/free-3d-models/toy-hauler-trailer",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/folding-bicycle.glb",
+  "name": "Folding Bicycle",
+  "triangles": 18582,
+  "dims_m": [
+   "0.8646",
+   "1.5302",
+   "1.9002"
+  ],
+  "source": "https://mint.gg/free-3d-models/folding-bicycle",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/yellow-station-wagon.glb",
+  "name": "Yellow Station Wagon",
+  "triangles": 18586,
+  "dims_m": [
+   "0.7803",
+   "0.625",
+   "1.9046"
+  ],
+  "source": "https://mint.gg/free-3d-models/yellow-station-wagon",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/fire-chief-suv.glb",
+  "name": "Fire Chief SUV",
+  "triangles": 18592,
+  "dims_m": [
+   "0.8967",
+   "0.8133",
+   "1.8988"
+  ],
+  "source": "https://mint.gg/free-3d-models/fire-chief-suv",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/food-truck.glb",
+  "name": "Food Truck",
+  "triangles": 18592,
+  "dims_m": [
+   "1.0409",
+   "1.1791",
+   "1.9054"
+  ],
+  "source": "https://mint.gg/free-3d-models/food-truck",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/muddy-rally-car.glb",
+  "name": "Muddy Rally Car",
+  "triangles": 18592,
+  "dims_m": [
+   "0.9048",
+   "0.771",
+   "1.8933"
+  ],
+  "source": "https://mint.gg/free-3d-models/muddy-rally-car",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/widebody-supercar.glb",
+  "name": "Widebody Supercar",
+  "triangles": 18608,
+  "dims_m": [
+   "1.1844",
+   "0.5652",
+   "1.9054"
+  ],
+  "source": "https://mint.gg/free-3d-models/widebody-supercar",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/cream-hatchback-car.glb",
+  "name": "Cream Hatchback Car",
+  "triangles": 18636,
+  "dims_m": [
+   "0.8936",
+   "0.7061",
+   "1.8971"
+  ],
+  "source": "https://mint.gg/free-3d-models/cream-hatchback-car",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/wheeled-armored-personnel-carrier.glb",
+  "name": "Wheeled Armored Personnel Carrier",
+  "triangles": 18646,
+  "dims_m": [
+   "0.8296",
+   "0.9521",
+   "1.9053"
+  ],
+  "source": "https://mint.gg/free-3d-models/wheeled-armored-personnel-carrier",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/open-utility-trailer.glb",
+  "name": "Open Utility Trailer",
+  "triangles": 18658,
+  "dims_m": [
+   "1.1633",
+   "1.1475",
+   "1.8882"
+  ],
+  "source": "https://mint.gg/free-3d-models/open-utility-trailer",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/black-moped.glb",
+  "name": "Black Moped",
+  "triangles": 18662,
+  "dims_m": [
+   "0.9724",
+   "1.5249",
+   "1.8985"
+  ],
+  "source": "https://mint.gg/free-3d-models/black-moped",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/supercar.glb",
+  "name": "Supercar",
+  "triangles": 18666,
+  "dims_m": [
+   "0.8745",
+   "0.4681",
+   "1.8832"
+  ],
+  "source": "https://mint.gg/free-3d-models/supercar",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/red-microcar.glb",
+  "name": "Red Microcar",
+  "triangles": 18668,
+  "dims_m": [
+   "1.3511",
+   "1.3194",
+   "1.895"
+  ],
+  "source": "https://mint.gg/free-3d-models/red-microcar",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/golf-cart.glb",
+  "name": "Golf Cart",
+  "triangles": 18670,
+  "dims_m": [
+   "0.8263",
+   "1.5262",
+   "1.9068"
+  ],
+  "source": "https://mint.gg/free-3d-models/golf-cart",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/woody-surf-wagon.glb",
+  "name": "Woody Surf Wagon",
+  "triangles": 18670,
+  "dims_m": [
+   "0.7971",
+   "0.8116",
+   "1.9159"
+  ],
+  "source": "https://mint.gg/free-3d-models/woody-surf-wagon",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/rusty-abandoned-suv.glb",
+  "name": "Rusty Abandoned SUV",
+  "triangles": 18678,
+  "dims_m": [
+   "0.8828",
+   "0.7959",
+   "1.8944"
+  ],
+  "source": "https://mint.gg/free-3d-models/rusty-abandoned-suv",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/short-wheelbase-4x4.glb",
+  "name": "Short Wheelbase 4x4",
+  "triangles": 18684,
+  "dims_m": [
+   "1.1393",
+   "1.18",
+   "1.9152"
+  ],
+  "source": "https://mint.gg/free-3d-models/short-wheelbase-4x4",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/silver-luxury-suv.glb",
+  "name": "Silver Luxury SUV",
+  "triangles": 18684,
+  "dims_m": [
+   "0.9123",
+   "0.7588",
+   "1.8968"
+  ],
+  "source": "https://mint.gg/free-3d-models/silver-luxury-suv",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/lime-green-hatchback-car.glb",
+  "name": "Lime Green Hatchback Car",
+  "triangles": 18686,
+  "dims_m": [
+   "0.9557",
+   "0.7276",
+   "1.901"
+  ],
+  "source": "https://mint.gg/free-3d-models/lime-green-hatchback-car",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/green-sports-car.glb",
+  "name": "Green Sports Car",
+  "triangles": 18692,
+  "dims_m": [
+   "0.9034",
+   "0.5188",
+   "1.8945"
+  ],
+  "source": "https://mint.gg/free-3d-models/green-sports-car",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/red-paramedic-ambulance.glb",
+  "name": "Red Paramedic Ambulance",
+  "triangles": 18694,
+  "dims_m": [
+   "0.7789",
+   "0.815",
+   "1.9151"
+  ],
+  "source": "https://mint.gg/free-3d-models/red-paramedic-ambulance",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/white-garbage-truck.glb",
+  "name": "White Garbage Truck",
+  "triangles": 18696,
+  "dims_m": [
+   "0.7686",
+   "1.0034",
+   "1.8992"
+  ],
+  "source": "https://mint.gg/free-3d-models/white-garbage-truck",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/orange-muscle-car.glb",
+  "name": "Orange Muscle Car",
+  "triangles": 18706,
+  "dims_m": [
+   "1.5013",
+   "1.0786",
+   "1.9064"
+  ],
+  "source": "https://mint.gg/free-3d-models/orange-muscle-car",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/purple-sports-car.glb",
+  "name": "Purple Sports Car",
+  "triangles": 18716,
+  "dims_m": [
+   "0.8876",
+   "0.5375",
+   "1.8997"
+  ],
+  "source": "https://mint.gg/free-3d-models/purple-sports-car",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/japanese-kei-car.glb",
+  "name": "Japanese Kei Car",
+  "triangles": 18718,
+  "dims_m": [
+   "1.1146",
+   "1.5077",
+   "1.8885"
+  ],
+  "source": "https://mint.gg/free-3d-models/japanese-kei-car",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/yellow-tow-truck.glb",
+  "name": "Yellow Tow Truck",
+  "triangles": 18736,
+  "dims_m": [
+   "0.6935",
+   "0.8729",
+   "1.9087"
+  ],
+  "source": "https://mint.gg/free-3d-models/yellow-tow-truck",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/mud-bogging-truck.glb",
+  "name": "Mud Bogging Truck",
+  "triangles": 18738,
+  "dims_m": [
+   "1.1569",
+   "1.1776",
+   "1.8945"
+  ],
+  "source": "https://mint.gg/free-3d-models/mud-bogging-truck",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/red-convertible-car.glb",
+  "name": "Red Convertible Car",
+  "triangles": 18740,
+  "dims_m": [
+   "0.8479",
+   "0.5951",
+   "1.8987"
+  ],
+  "source": "https://mint.gg/free-3d-models/red-convertible-car",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/water-tanker-truck.glb",
+  "name": "Water Tanker Truck",
+  "triangles": 18740,
+  "dims_m": [
+   "1.0724",
+   "0.8301",
+   "1.9023"
+  ],
+  "source": "https://mint.gg/free-3d-models/water-tanker-truck",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/beach-cruiser-bicycle.glb",
+  "name": "Beach Cruiser Bicycle",
+  "triangles": 18742,
+  "dims_m": [
+   "0.9692",
+   "1.368",
+   "1.8967"
+  ],
+  "source": "https://mint.gg/free-3d-models/beach-cruiser-bicycle",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/snow-rally-car.glb",
+  "name": "Snow Rally Car",
+  "triangles": 18742,
+  "dims_m": [
+   "0.9301",
+   "0.7003",
+   "1.8873"
+  ],
+  "source": "https://mint.gg/free-3d-models/snow-rally-car",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/purple-city-car.glb",
+  "name": "Purple City Car",
+  "triangles": 18752,
+  "dims_m": [
+   "1.24",
+   "1.1785",
+   "1.8986"
+  ],
+  "source": "https://mint.gg/free-3d-models/purple-city-car",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/red-sport-bike-motorcycle.glb",
+  "name": "Red Sport Bike Motorcycle",
+  "triangles": 18752,
+  "dims_m": [
+   "1.0394",
+   "1.2927",
+   "1.9027"
+  ],
+  "source": "https://mint.gg/free-3d-models/red-sport-bike-motorcycle",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/red-suv.glb",
+  "name": "Red SUV",
+  "triangles": 18752,
+  "dims_m": [
+   "0.9638",
+   "0.9239",
+   "1.9083"
+  ],
+  "source": "https://mint.gg/free-3d-models/red-suv",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/wrecked-crashed-car.glb",
+  "name": "Wrecked Crashed Car",
+  "triangles": 18758,
+  "dims_m": [
+   "1.6042",
+   "0.7209",
+   "1.8977"
+  ],
+  "source": "https://mint.gg/free-3d-models/wrecked-crashed-car",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/adventure-touring-motorcycle.glb",
+  "name": "Adventure Touring Motorcycle",
+  "triangles": 18762,
+  "dims_m": [
+   "0.9516",
+   "1.435",
+   "1.8973"
+  ],
+  "source": "https://mint.gg/free-3d-models/adventure-touring-motorcycle",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/green-utility-atv.glb",
+  "name": "Green Utility ATV",
+  "triangles": 18766,
+  "dims_m": [
+   "1.1276",
+   "1.1393",
+   "1.8889"
+  ],
+  "source": "https://mint.gg/free-3d-models/green-utility-atv",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/dirt-track-sprint-car.glb",
+  "name": "Dirt Track Sprint Car",
+  "triangles": 18772,
+  "dims_m": [
+   "1.3496",
+   "1.5345",
+   "1.9011"
+  ],
+  "source": "https://mint.gg/free-3d-models/dirt-track-sprint-car",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/refrigerated-delivery-van.glb",
+  "name": "Refrigerated Delivery Van",
+  "triangles": 18774,
+  "dims_m": [
+   "0.8538",
+   "1.1834",
+   "1.8982"
+  ],
+  "source": "https://mint.gg/free-3d-models/refrigerated-delivery-van",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/off-road-camper-trailer.glb",
+  "name": "Off-Road Camper Trailer",
+  "triangles": 18780,
+  "dims_m": [
+   "1.4146",
+   "1.2925",
+   "1.9069"
+  ],
+  "source": "https://mint.gg/free-3d-models/off-road-camper-trailer",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/travel-trailer-camper.glb",
+  "name": "Travel Trailer Camper",
+  "triangles": 18784,
+  "dims_m": [
+   "0.9049",
+   "1.0286",
+   "1.9098"
+  ],
+  "source": "https://mint.gg/free-3d-models/travel-trailer-camper",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/silver-city-car.glb",
+  "name": "Silver City Car",
+  "triangles": 18792,
+  "dims_m": [
+   "1.1633",
+   "1.115",
+   "1.8987"
+  ],
+  "source": "https://mint.gg/free-3d-models/silver-city-car",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/pickup-truck-camper.glb",
+  "name": "Pickup Truck Camper",
+  "triangles": 18794,
+  "dims_m": [
+   "0.792",
+   "1.0517",
+   "1.8996"
+  ],
+  "source": "https://mint.gg/free-3d-models/pickup-truck-camper",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/electric-convertible.glb",
+  "name": "Electric Convertible",
+  "triangles": 18796,
+  "dims_m": [
+   "0.9265",
+   "0.6148",
+   "1.9052"
+  ],
+  "source": "https://mint.gg/free-3d-models/electric-convertible",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/cement-mixer-truck.glb",
+  "name": "Cement Mixer Truck",
+  "triangles": 18798,
+  "dims_m": [
+   "0.6388",
+   "0.8499",
+   "1.894"
+  ],
+  "source": "https://mint.gg/free-3d-models/cement-mixer-truck",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/military-utility-truck.glb",
+  "name": "Military Utility Truck",
+  "triangles": 18806,
+  "dims_m": [
+   "0.9772",
+   "0.9991",
+   "1.8984"
+  ],
+  "source": "https://mint.gg/free-3d-models/military-utility-truck",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/naked-street-motorcycle.glb",
+  "name": "Naked Street Motorcycle",
+  "triangles": 18806,
+  "dims_m": [
+   "0.9348",
+   "1.1641",
+   "1.8993"
+  ],
+  "source": "https://mint.gg/free-3d-models/naked-street-motorcycle",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/white-electric-car.glb",
+  "name": "White Electric Car",
+  "triangles": 18812,
+  "dims_m": [
+   "0.8088",
+   "0.5727",
+   "1.8924"
+  ],
+  "source": "https://mint.gg/free-3d-models/white-electric-car",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/red-hot-hatchback.glb",
+  "name": "Red Hot Hatchback",
+  "triangles": 18816,
+  "dims_m": [
+   "0.9369",
+   "0.6633",
+   "1.8998"
+  ],
+  "source": "https://mint.gg/free-3d-models/red-hot-hatchback",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/white-step-van.glb",
+  "name": "White Step Van",
+  "triangles": 18816,
+  "dims_m": [
+   "1.0096",
+   "1.1205",
+   "1.9002"
+  ],
+  "source": "https://mint.gg/free-3d-models/white-step-van",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/pink-suv.glb",
+  "name": "Pink SUV",
+  "triangles": 18824,
+  "dims_m": [
+   "0.894",
+   "0.712",
+   "1.9007"
+  ],
+  "source": "https://mint.gg/free-3d-models/pink-suv",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/bobber-motorcycle.glb",
+  "name": "Bobber Motorcycle",
+  "triangles": 18828,
+  "dims_m": [
+   "0.7347",
+   "1.0992",
+   "1.9012"
+  ],
+  "source": "https://mint.gg/free-3d-models/bobber-motorcycle",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/luxury-sleeper-bus.glb",
+  "name": "Luxury Sleeper Bus",
+  "triangles": 18834,
+  "dims_m": [
+   "0.5153",
+   "0.7511",
+   "1.8944"
+  ],
+  "source": "https://mint.gg/free-3d-models/luxury-sleeper-bus",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/scrambler-motorcycle.glb",
+  "name": "Scrambler Motorcycle",
+  "triangles": 18844,
+  "dims_m": [
+   "0.8514",
+   "1.1682",
+   "1.9042"
+  ],
+  "source": "https://mint.gg/free-3d-models/scrambler-motorcycle",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/heavy-wrecker-tow-truck.glb",
+  "name": "Heavy Wrecker Tow Truck",
+  "triangles": 18846,
+  "dims_m": [
+   "0.649",
+   "0.8563",
+   "1.8906"
+  ],
+  "source": "https://mint.gg/free-3d-models/heavy-wrecker-tow-truck",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/gt-race-car.glb",
+  "name": "GT Race Car",
+  "triangles": 18848,
+  "dims_m": [
+   "0.8661",
+   "0.5321",
+   "1.8805"
+  ],
+  "source": "https://mint.gg/free-3d-models/gt-race-car",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/pink-stretch-limousine.glb",
+  "name": "Pink Stretch Limousine",
+  "triangles": 18852,
+  "dims_m": [
+   "0.5027",
+   "0.3405",
+   "1.899"
+  ],
+  "source": "https://mint.gg/free-3d-models/pink-stretch-limousine",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/european-police-car.glb",
+  "name": "European Police Car",
+  "triangles": 18858,
+  "dims_m": [
+   "0.9339",
+   "0.745",
+   "1.9001"
+  ],
+  "source": "https://mint.gg/free-3d-models/european-police-car",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/yellow-taxi-cab.glb",
+  "name": "Yellow Taxi Cab",
+  "triangles": 18858,
+  "dims_m": [
+   "0.8284",
+   "0.7099",
+   "1.8967"
+  ],
+  "source": "https://mint.gg/free-3d-models/yellow-taxi-cab",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/orange-dump-truck.glb",
+  "name": "Orange Dump Truck",
+  "triangles": 18878,
+  "dims_m": [
+   "0.9494",
+   "1.6828",
+   "1.9078"
+  ],
+  "source": "https://mint.gg/free-3d-models/orange-dump-truck",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/motorcycle-with-sidecar.glb",
+  "name": "Motorcycle With Sidecar",
+  "triangles": 18888,
+  "dims_m": [
+   "0.9389",
+   "0.8492",
+   "1.8965"
+  ],
+  "source": "https://mint.gg/free-3d-models/motorcycle-with-sidecar",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/green-electric-suv.glb",
+  "name": "Green Electric SUV",
+  "triangles": 18912,
+  "dims_m": [
+   "0.95",
+   "0.7243",
+   "1.8974"
+  ],
+  "source": "https://mint.gg/free-3d-models/green-electric-suv",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/white-crossover-suv.glb",
+  "name": "White Crossover SUV",
+  "triangles": 18912,
+  "dims_m": [
+   "0.9086",
+   "0.7056",
+   "1.8985"
+  ],
+  "source": "https://mint.gg/free-3d-models/white-crossover-suv",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/white-electric-hatchback.glb",
+  "name": "White Electric Hatchback",
+  "triangles": 18912,
+  "dims_m": [
+   "1.0324",
+   "0.8056",
+   "1.9046"
+  ],
+  "source": "https://mint.gg/free-3d-models/white-electric-hatchback",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/vintage-army-4x4.glb",
+  "name": "Vintage Army 4x4",
+  "triangles": 18930,
+  "dims_m": [
+   "0.8902",
+   "0.9418",
+   "1.902"
+  ],
+  "source": "https://mint.gg/free-3d-models/vintage-army-4x4",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/police-van.glb",
+  "name": "Police Van",
+  "triangles": 18932,
+  "dims_m": [
+   "0.9049",
+   "1.0793",
+   "1.8894"
+  ],
+  "source": "https://mint.gg/free-3d-models/police-van",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/yellow-minivan.glb",
+  "name": "Yellow Minivan",
+  "triangles": 18932,
+  "dims_m": [
+   "0.9031",
+   "0.7354",
+   "1.9042"
+  ],
+  "source": "https://mint.gg/free-3d-models/yellow-minivan",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/drift-sedan.glb",
+  "name": "Drift Sedan",
+  "triangles": 18946,
+  "dims_m": [
+   "0.8332",
+   "0.5632",
+   "1.8956"
+  ],
+  "source": "https://mint.gg/free-3d-models/drift-sedan",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/rusty-abandoned-car.glb",
+  "name": "Rusty Abandoned Car",
+  "triangles": 18946,
+  "dims_m": [
+   "0.8465",
+   "0.9435",
+   "1.9115"
+  ],
+  "source": "https://mint.gg/free-3d-models/rusty-abandoned-car",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/teal-city-car.glb",
+  "name": "Teal City Car",
+  "triangles": 18950,
+  "dims_m": [
+   "1.0519",
+   "0.9908",
+   "1.8983"
+  ],
+  "source": "https://mint.gg/free-3d-models/teal-city-car",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/1940s-convertible-coupe.glb",
+  "name": "1940s Convertible Coupe",
+  "triangles": 18954,
+  "dims_m": [
+   "0.7725",
+   "0.6618",
+   "1.8952"
+  ],
+  "source": "https://mint.gg/free-3d-models/1940s-convertible-coupe",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/blue-pickup-truck.glb",
+  "name": "Blue Pickup Truck",
+  "triangles": 18960,
+  "dims_m": [
+   "0.8152",
+   "0.775",
+   "1.9115"
+  ],
+  "source": "https://mint.gg/free-3d-models/blue-pickup-truck",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/super-high-deck-bus.glb",
+  "name": "Super High Deck Bus",
+  "triangles": 18980,
+  "dims_m": [
+   "0.5245",
+   "0.7534",
+   "1.8917"
+  ],
+  "source": "https://mint.gg/free-3d-models/super-high-deck-bus",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/electric-taxi-car.glb",
+  "name": "Electric Taxi Car",
+  "triangles": 18984,
+  "dims_m": [
+   "0.9495",
+   "0.7515",
+   "1.9019"
+  ],
+  "source": "https://mint.gg/free-3d-models/electric-taxi-car",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/flatbed-truck.glb",
+  "name": "Flatbed Truck",
+  "triangles": 19000,
+  "dims_m": [
+   "0.725",
+   "0.93",
+   "1.9121"
+  ],
+  "source": "https://mint.gg/free-3d-models/flatbed-truck",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/refrigerated-truck.glb",
+  "name": "Refrigerated Truck",
+  "triangles": 19006,
+  "dims_m": [
+   "0.7276",
+   "1.0928",
+   "1.9092"
+  ],
+  "source": "https://mint.gg/free-3d-models/refrigerated-truck",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/day-cab-semi-truck.glb",
+  "name": "Day Cab Semi Truck",
+  "triangles": 19010,
+  "dims_m": [
+   "0.8387",
+   "1.1303",
+   "1.8996"
+  ],
+  "source": "https://mint.gg/free-3d-models/day-cab-semi-truck",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/bmx-bike.glb",
+  "name": "BMX Bike",
+  "triangles": 19012,
+  "dims_m": [
+   "1.3286",
+   "1.5103",
+   "1.8963"
+  ],
+  "source": "https://mint.gg/free-3d-models/bmx-bike",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/black-city-car.glb",
+  "name": "Black City Car",
+  "triangles": 19018,
+  "dims_m": [
+   "1.1398",
+   "1.0212",
+   "1.8975"
+  ],
+  "source": "https://mint.gg/free-3d-models/black-city-car",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/classic-mini-city-car.glb",
+  "name": "Classic Mini City Car",
+  "triangles": 19018,
+  "dims_m": [
+   "0.8912",
+   "0.8778",
+   "1.906"
+  ],
+  "source": "https://mint.gg/free-3d-models/classic-mini-city-car",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/black-cruiser-motorcycle.glb",
+  "name": "Black Cruiser Motorcycle",
+  "triangles": 19024,
+  "dims_m": [
+   "0.8908",
+   "1.0733",
+   "1.8969"
+  ],
+  "source": "https://mint.gg/free-3d-models/black-cruiser-motorcycle",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/camouflage-off-road-4x4.glb",
+  "name": "Camouflage Off-Road 4x4",
+  "triangles": 19024,
+  "dims_m": [
+   "0.9983",
+   "1.2327",
+   "1.9172"
+  ],
+  "source": "https://mint.gg/free-3d-models/camouflage-off-road-4x4",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/compact-suv.glb",
+  "name": "Compact SUV",
+  "triangles": 19024,
+  "dims_m": [
+   "0.901",
+   "0.7618",
+   "1.9022"
+  ],
+  "source": "https://mint.gg/free-3d-models/compact-suv",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/red-crossover-suv.glb",
+  "name": "Red Crossover SUV",
+  "triangles": 19028,
+  "dims_m": [
+   "0.9924",
+   "0.8199",
+   "1.9065"
+  ],
+  "source": "https://mint.gg/free-3d-models/red-crossover-suv",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/rusty-old-pickup-truck.glb",
+  "name": "Rusty Old Pickup Truck",
+  "triangles": 19028,
+  "dims_m": [
+   "0.8327",
+   "0.7972",
+   "1.9113"
+  ],
+  "source": "https://mint.gg/free-3d-models/rusty-old-pickup-truck",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/cargo-lorry.glb",
+  "name": "Cargo Lorry",
+  "triangles": 19032,
+  "dims_m": [
+   "0.8834",
+   "0.9888",
+   "1.9198"
+  ],
+  "source": "https://mint.gg/free-3d-models/cargo-lorry",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/city-commuter-bicycle.glb",
+  "name": "City Commuter Bicycle",
+  "triangles": 19042,
+  "dims_m": [
+   "0.7421",
+   "1.3664",
+   "1.9043"
+  ],
+  "source": "https://mint.gg/free-3d-models/city-commuter-bicycle",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/police-bicycle.glb",
+  "name": "Police Bicycle",
+  "triangles": 19042,
+  "dims_m": [
+   "0.9611",
+   "1.3912",
+   "1.897"
+  ],
+  "source": "https://mint.gg/free-3d-models/police-bicycle",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/lowrider-car.glb",
+  "name": "Lowrider Car",
+  "triangles": 19052,
+  "dims_m": [
+   "0.7415",
+   "0.498",
+   "1.8993"
+  ],
+  "source": "https://mint.gg/free-3d-models/lowrider-car",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/orange-dune-buggy.glb",
+  "name": "Orange Dune Buggy",
+  "triangles": 19052,
+  "dims_m": [
+   "1.2669",
+   "0.8654",
+   "1.89"
+  ],
+  "source": "https://mint.gg/free-3d-models/orange-dune-buggy",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/2000s-sport-compact-car.glb",
+  "name": "2000s Sport Compact Car",
+  "triangles": 19054,
+  "dims_m": [
+   "0.8282",
+   "0.6221",
+   "1.9058"
+  ],
+  "source": "https://mint.gg/free-3d-models/2000s-sport-compact-car",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/mint-green-retro-scooter.glb",
+  "name": "Mint Green Retro Scooter",
+  "triangles": 19062,
+  "dims_m": [
+   "1.0493",
+   "1.4981",
+   "1.8987"
+  ],
+  "source": "https://mint.gg/free-3d-models/mint-green-retro-scooter",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/blue-sport-bike-motorcycle.glb",
+  "name": "Blue Sport Bike Motorcycle",
+  "triangles": 19064,
+  "dims_m": [
+   "0.8146",
+   "1.2901",
+   "1.8993"
+  ],
+  "source": "https://mint.gg/free-3d-models/blue-sport-bike-motorcycle",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/vintage-classic-motorcycle.glb",
+  "name": "Vintage Classic Motorcycle",
+  "triangles": 19070,
+  "dims_m": [
+   "0.5275",
+   "1.0496",
+   "1.8916"
+  ],
+  "source": "https://mint.gg/free-3d-models/vintage-classic-motorcycle",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/compact-cargo-van.glb",
+  "name": "Compact Cargo Van",
+  "triangles": 19082,
+  "dims_m": [
+   "1.0612",
+   "0.9498",
+   "1.8975"
+  ],
+  "source": "https://mint.gg/free-3d-models/compact-cargo-van",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/blue-crossover-suv.glb",
+  "name": "Blue Crossover SUV",
+  "triangles": 19084,
+  "dims_m": [
+   "0.9399",
+   "0.7582",
+   "1.9001"
+  ],
+  "source": "https://mint.gg/free-3d-models/blue-crossover-suv",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/armored-black-suv.glb",
+  "name": "Armored Black SUV",
+  "triangles": 19086,
+  "dims_m": [
+   "1.0796",
+   "0.9366",
+   "1.9002"
+  ],
+  "source": "https://mint.gg/free-3d-models/armored-black-suv",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/1970s-japanese-coupe.glb",
+  "name": "1970s Japanese Coupe",
+  "triangles": 19088,
+  "dims_m": [
+   "0.7944",
+   "0.6826",
+   "1.8869"
+  ],
+  "source": "https://mint.gg/free-3d-models/1970s-japanese-coupe",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/blue-suv.glb",
+  "name": "Blue SUV",
+  "triangles": 19090,
+  "dims_m": [
+   "0.9046",
+   "0.8437",
+   "1.899"
+  ],
+  "source": "https://mint.gg/free-3d-models/blue-suv",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/blue-sports-car.glb",
+  "name": "Blue Sports Car",
+  "triangles": 19092,
+  "dims_m": [
+   "1.1439",
+   "0.5663",
+   "1.9014"
+  ],
+  "source": "https://mint.gg/free-3d-models/blue-sports-car",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/green-off-road-4x4.glb",
+  "name": "Green Off-Road 4x4",
+  "triangles": 19092,
+  "dims_m": [
+   "0.9508",
+   "1.0232",
+   "1.8947"
+  ],
+  "source": "https://mint.gg/free-3d-models/green-off-road-4x4",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/track-only-hypercar.glb",
+  "name": "Track-Only Hypercar",
+  "triangles": 19092,
+  "dims_m": [
+   "0.8444",
+   "0.4692",
+   "1.8924"
+  ],
+  "source": "https://mint.gg/free-3d-models/track-only-hypercar",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/1980s-hot-hatch.glb",
+  "name": "1980s Hot Hatch",
+  "triangles": 19094,
+  "dims_m": [
+   "0.9169",
+   "0.7153",
+   "1.9013"
+  ],
+  "source": "https://mint.gg/free-3d-models/1980s-hot-hatch",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/1990s-minivan.glb",
+  "name": "1990s Minivan",
+  "triangles": 19096,
+  "dims_m": [
+   "0.9373",
+   "0.7264",
+   "1.8981"
+  ],
+  "source": "https://mint.gg/free-3d-models/1990s-minivan",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/sheriff-patrol-car.glb",
+  "name": "Sheriff Patrol Car",
+  "triangles": 19102,
+  "dims_m": [
+   "0.7556",
+   "0.6279",
+   "1.9037"
+  ],
+  "source": "https://mint.gg/free-3d-models/sheriff-patrol-car",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/white-rally-car.glb",
+  "name": "White Rally Car",
+  "triangles": 19102,
+  "dims_m": [
+   "0.9345",
+   "0.7961",
+   "1.9136"
+  ],
+  "source": "https://mint.gg/free-3d-models/white-rally-car",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/rusty-old-van.glb",
+  "name": "Rusty Old Van",
+  "triangles": 19104,
+  "dims_m": [
+   "0.83",
+   "0.8711",
+   "1.8899"
+  ],
+  "source": "https://mint.gg/free-3d-models/rusty-old-van",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/electric-station-wagon.glb",
+  "name": "Electric Station Wagon",
+  "triangles": 19106,
+  "dims_m": [
+   "0.8239",
+   "0.608",
+   "1.8993"
+  ],
+  "source": "https://mint.gg/free-3d-models/electric-station-wagon",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/teal-sedan-car.glb",
+  "name": "Teal Sedan Car",
+  "triangles": 19112,
+  "dims_m": [
+   "0.8964",
+   "0.6412",
+   "1.9039"
+  ],
+  "source": "https://mint.gg/free-3d-models/teal-sedan-car",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/brown-hatchback-car.glb",
+  "name": "Brown Hatchback Car",
+  "triangles": 19124,
+  "dims_m": [
+   "0.9167",
+   "0.6918",
+   "1.9076"
+  ],
+  "source": "https://mint.gg/free-3d-models/brown-hatchback-car",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/car-hauler-trailer.glb",
+  "name": "Car Hauler Trailer",
+  "triangles": 19126,
+  "dims_m": [
+   "1.3562",
+   "1.04",
+   "1.8892"
+  ],
+  "source": "https://mint.gg/free-3d-models/car-hauler-trailer",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/black-crossover-suv.glb",
+  "name": "Black Crossover SUV",
+  "triangles": 19134,
+  "dims_m": [
+   "0.8934",
+   "0.6808",
+   "1.9062"
+  ],
+  "source": "https://mint.gg/free-3d-models/black-crossover-suv",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/white-suv.glb",
+  "name": "White SUV",
+  "triangles": 19136,
+  "dims_m": [
+   "0.9063",
+   "0.7982",
+   "1.8917"
+  ],
+  "source": "https://mint.gg/free-3d-models/white-suv",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/flatbed-tow-truck.glb",
+  "name": "Flatbed Tow Truck",
+  "triangles": 19138,
+  "dims_m": [
+   "0.7868",
+   "0.7272",
+   "1.9073"
+  ],
+  "source": "https://mint.gg/free-3d-models/flatbed-tow-truck",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/red-fire-truck.glb",
+  "name": "Red Fire Truck",
+  "triangles": 19140,
+  "dims_m": [
+   "0.6918",
+   "0.8418",
+   "1.906"
+  ],
+  "source": "https://mint.gg/free-3d-models/red-fire-truck",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/short-school-bus.glb",
+  "name": "Short School Bus",
+  "triangles": 19140,
+  "dims_m": [
+   "0.7146",
+   "0.9683",
+   "1.8812"
+  ],
+  "source": "https://mint.gg/free-3d-models/short-school-bus",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/pop-up-camper-trailer.glb",
+  "name": "Pop-Up Camper Trailer",
+  "triangles": 19142,
+  "dims_m": [
+   "1.9164",
+   "1.0461",
+   "1.8641"
+  ],
+  "source": "https://mint.gg/free-3d-models/pop-up-camper-trailer",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/black-electric-suv.glb",
+  "name": "Black Electric SUV",
+  "triangles": 19152,
+  "dims_m": [
+   "0.8198",
+   "0.6586",
+   "1.8974"
+  ],
+  "source": "https://mint.gg/free-3d-models/black-electric-suv",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/military-cargo-truck.glb",
+  "name": "Military Cargo Truck",
+  "triangles": 19152,
+  "dims_m": [
+   "0.7367",
+   "1.048",
+   "1.9051"
+  ],
+  "source": "https://mint.gg/free-3d-models/military-cargo-truck",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/four-door-soft-top-4x4.glb",
+  "name": "Four-Door Soft-Top 4x4",
+  "triangles": 19154,
+  "dims_m": [
+   "0.9606",
+   "1.013",
+   "1.9192"
+  ],
+  "source": "https://mint.gg/free-3d-models/four-door-soft-top-4x4",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/vintage-classic-car.glb",
+  "name": "Vintage Classic Car",
+  "triangles": 19156,
+  "dims_m": [
+   "0.689",
+   "0.5765",
+   "1.9079"
+  ],
+  "source": "https://mint.gg/free-3d-models/vintage-classic-car",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/candy-red-lowrider.glb",
+  "name": "Candy Red Lowrider",
+  "triangles": 19158,
+  "dims_m": [
+   "0.7068",
+   "0.5196",
+   "1.91"
+  ],
+  "source": "https://mint.gg/free-3d-models/candy-red-lowrider",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/green-crossover-suv.glb",
+  "name": "Green Crossover SUV",
+  "triangles": 19158,
+  "dims_m": [
+   "0.915",
+   "0.7745",
+   "1.8931"
+  ],
+  "source": "https://mint.gg/free-3d-models/green-crossover-suv",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/police-suv.glb",
+  "name": "Police SUV",
+  "triangles": 19160,
+  "dims_m": [
+   "0.8745",
+   "0.9097",
+   "1.8988"
+  ],
+  "source": "https://mint.gg/free-3d-models/police-suv",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/class-c-motorhome.glb",
+  "name": "Class C Motorhome",
+  "triangles": 19168,
+  "dims_m": [
+   "0.7979",
+   "0.9306",
+   "1.8885"
+  ],
+  "source": "https://mint.gg/free-3d-models/class-c-motorhome",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/motorcycle-taxi-with-rider.glb",
+  "name": "Motorcycle Taxi With Rider",
+  "triangles": 19174,
+  "dims_m": [
+   "0.8369",
+   "1.8328",
+   "1.9154"
+  ],
+  "source": "https://mint.gg/free-3d-models/motorcycle-taxi-with-rider",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/1970s-personal-luxury-coupe.glb",
+  "name": "1970s Personal Luxury Coupe",
+  "triangles": 19176,
+  "dims_m": [
+   "0.6869",
+   "0.5012",
+   "1.9054"
+  ],
+  "source": "https://mint.gg/free-3d-models/1970s-personal-luxury-coupe",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/lowered-street-pickup-truck.glb",
+  "name": "Lowered Street Pickup Truck",
+  "triangles": 19176,
+  "dims_m": [
+   "0.7472",
+   "0.5596",
+   "1.9003"
+  ],
+  "source": "https://mint.gg/free-3d-models/lowered-street-pickup-truck",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/blue-minivan.glb",
+  "name": "Blue Minivan",
+  "triangles": 19180,
+  "dims_m": [
+   "0.8544",
+   "0.6906",
+   "1.9022"
+  ],
+  "source": "https://mint.gg/free-3d-models/blue-minivan",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/yellow-sedan-car.glb",
+  "name": "Yellow Sedan Car",
+  "triangles": 19188,
+  "dims_m": [
+   "0.8924",
+   "0.6627",
+   "1.9051"
+  ],
+  "source": "https://mint.gg/free-3d-models/yellow-sedan-car",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/two-door-sedan.glb",
+  "name": "Two-Door Sedan",
+  "triangles": 19192,
+  "dims_m": [
+   "0.8002",
+   "0.6306",
+   "1.8983"
+  ],
+  "source": "https://mint.gg/free-3d-models/two-door-sedan",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/all-terrain-station-wagon.glb",
+  "name": "All-Terrain Station Wagon",
+  "triangles": 19196,
+  "dims_m": [
+   "0.8679",
+   "0.7769",
+   "1.8977"
+  ],
+  "source": "https://mint.gg/free-3d-models/all-terrain-station-wagon",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/white-car.glb",
+  "name": "White Car",
+  "triangles": 19196,
+  "dims_m": [
+   "0.8506",
+   "0.6112",
+   "1.898"
+  ],
+  "source": "https://mint.gg/free-3d-models/white-car",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/purple-sedan-car.glb",
+  "name": "Purple Sedan Car",
+  "triangles": 19198,
+  "dims_m": [
+   "0.8261",
+   "0.6352",
+   "1.9001"
+  ],
+  "source": "https://mint.gg/free-3d-models/purple-sedan-car",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/gray-sports-car.glb",
+  "name": "Gray Sports Car",
+  "triangles": 19202,
+  "dims_m": [
+   "0.9",
+   "0.527",
+   "1.9011"
+  ],
+  "source": "https://mint.gg/free-3d-models/gray-sports-car",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/wheelchair-accessible-van.glb",
+  "name": "Wheelchair Accessible Van",
+  "triangles": 19206,
+  "dims_m": [
+   "0.8115",
+   "0.7568",
+   "1.8935"
+  ],
+  "source": "https://mint.gg/free-3d-models/wheelchair-accessible-van",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/green-garbage-truck.glb",
+  "name": "Green Garbage Truck",
+  "triangles": 19212,
+  "dims_m": [
+   "0.7279",
+   "0.9851",
+   "1.9119"
+  ],
+  "source": "https://mint.gg/free-3d-models/green-garbage-truck",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/blue-electric-hatchback.glb",
+  "name": "Blue Electric Hatchback",
+  "triangles": 19214,
+  "dims_m": [
+   "0.9458",
+   "0.7374",
+   "1.8971"
+  ],
+  "source": "https://mint.gg/free-3d-models/blue-electric-hatchback",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/airport-fire-truck.glb",
+  "name": "Airport Fire Truck",
+  "triangles": 19216,
+  "dims_m": [
+   "0.9307",
+   "1.1042",
+   "1.919"
+  ],
+  "source": "https://mint.gg/free-3d-models/airport-fire-truck",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/hippie-flower-bus.glb",
+  "name": "Hippie Flower Bus",
+  "triangles": 19218,
+  "dims_m": [
+   "1.0655",
+   "1.6426",
+   "1.9173"
+  ],
+  "source": "https://mint.gg/free-3d-models/hippie-flower-bus",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/logging-truck.glb",
+  "name": "Logging Truck",
+  "triangles": 19220,
+  "dims_m": [
+   "0.6787",
+   "1.0257",
+   "1.9049"
+  ],
+  "source": "https://mint.gg/free-3d-models/logging-truck",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/rock-crawler-4x4.glb",
+  "name": "Rock Crawler 4x4",
+  "triangles": 19222,
+  "dims_m": [
+   "1.3782",
+   "1.2383",
+   "1.9012"
+  ],
+  "source": "https://mint.gg/free-3d-models/rock-crawler-4x4",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/classic-roadster-bicycle.glb",
+  "name": "Classic Roadster Bicycle",
+  "triangles": 19226,
+  "dims_m": [
+   "0.7161",
+   "1.2343",
+   "1.9062"
+  ],
+  "source": "https://mint.gg/free-3d-models/classic-roadster-bicycle",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/gray-crossover-suv.glb",
+  "name": "Gray Crossover SUV",
+  "triangles": 19228,
+  "dims_m": [
+   "0.885",
+   "0.7736",
+   "1.908"
+  ],
+  "source": "https://mint.gg/free-3d-models/gray-crossover-suv",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/gold-suv.glb",
+  "name": "Gold SUV",
+  "triangles": 19238,
+  "dims_m": [
+   "0.8619",
+   "0.7894",
+   "1.8985"
+  ],
+  "source": "https://mint.gg/free-3d-models/gold-suv",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/blue-city-car.glb",
+  "name": "Blue City Car",
+  "triangles": 19240,
+  "dims_m": [
+   "0.9859",
+   "0.8617",
+   "1.8972"
+  ],
+  "source": "https://mint.gg/free-3d-models/blue-city-car",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/retro-microvan.glb",
+  "name": "Retro Microvan",
+  "triangles": 19240,
+  "dims_m": [
+   "1.124",
+   "1.4097",
+   "1.8891"
+  ],
+  "source": "https://mint.gg/free-3d-models/retro-microvan",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/four-door-fastback-sedan.glb",
+  "name": "Four-Door Fastback Sedan",
+  "triangles": 19250,
+  "dims_m": [
+   "0.7829",
+   "0.5503",
+   "1.8969"
+  ],
+  "source": "https://mint.gg/free-3d-models/four-door-fastback-sedan",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/blue-lowrider.glb",
+  "name": "Blue Lowrider",
+  "triangles": 19252,
+  "dims_m": [
+   "0.7071",
+   "0.5001",
+   "1.9083"
+  ],
+  "source": "https://mint.gg/free-3d-models/blue-lowrider",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/blue-hatchback-car.glb",
+  "name": "Blue Hatchback Car",
+  "triangles": 19262,
+  "dims_m": [
+   "0.9573",
+   "0.7449",
+   "1.903"
+  ],
+  "source": "https://mint.gg/free-3d-models/blue-hatchback-car",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/bronze-luxury-sedan.glb",
+  "name": "Bronze Luxury Sedan",
+  "triangles": 19262,
+  "dims_m": [
+   "0.7582",
+   "0.5397",
+   "1.8962"
+  ],
+  "source": "https://mint.gg/free-3d-models/bronze-luxury-sedan",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/burgundy-hatchback-car.glb",
+  "name": "Burgundy Hatchback Car",
+  "triangles": 19266,
+  "dims_m": [
+   "0.9704",
+   "0.7344",
+   "1.8992"
+  ],
+  "source": "https://mint.gg/free-3d-models/burgundy-hatchback-car",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/white-stretch-limousine.glb",
+  "name": "White Stretch Limousine",
+  "triangles": 19270,
+  "dims_m": [
+   "0.5218",
+   "0.386",
+   "1.895"
+  ],
+  "source": "https://mint.gg/free-3d-models/white-stretch-limousine",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/safari-game-drive-vehicle.glb",
+  "name": "Safari Game Drive Vehicle",
+  "triangles": 19278,
+  "dims_m": [
+   "0.8945",
+   "1.2482",
+   "1.9022"
+  ],
+  "source": "https://mint.gg/free-3d-models/safari-game-drive-vehicle",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/silver-sports-car.glb",
+  "name": "Silver Sports Car",
+  "triangles": 19286,
+  "dims_m": [
+   "0.8925",
+   "0.5158",
+   "1.8996"
+  ],
+  "source": "https://mint.gg/free-3d-models/silver-sports-car",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/suv-stretch-limousine.glb",
+  "name": "SUV Stretch Limousine",
+  "triangles": 19286,
+  "dims_m": [
+   "0.619",
+   "0.4966",
+   "1.8962"
+  ],
+  "source": "https://mint.gg/free-3d-models/suv-stretch-limousine",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/heavy-rescue-fire-truck.glb",
+  "name": "Heavy Rescue Fire Truck",
+  "triangles": 19290,
+  "dims_m": [
+   "0.7912",
+   "0.8297",
+   "1.9015"
+  ],
+  "source": "https://mint.gg/free-3d-models/heavy-rescue-fire-truck",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/police-atv.glb",
+  "name": "Police ATV",
+  "triangles": 19298,
+  "dims_m": [
+   "1.0767",
+   "1.2472",
+   "1.8933"
+  ],
+  "source": "https://mint.gg/free-3d-models/police-atv",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/side-by-side-utv.glb",
+  "name": "Side-by-Side UTV",
+  "triangles": 19302,
+  "dims_m": [
+   "1.1131",
+   "1.246",
+   "1.906"
+  ],
+  "source": "https://mint.gg/free-3d-models/side-by-side-utv",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/armored-security-van.glb",
+  "name": "Armored Security Van",
+  "triangles": 19306,
+  "dims_m": [
+   "0.8929",
+   "1.014",
+   "1.9097"
+  ],
+  "source": "https://mint.gg/free-3d-models/armored-security-van",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/adult-kick-scooter.glb",
+  "name": "Adult Kick Scooter",
+  "triangles": 19308,
+  "dims_m": [
+   "0.7201",
+   "1.8968",
+   "1.7248"
+  ],
+  "source": "https://mint.gg/free-3d-models/adult-kick-scooter",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/1970s-two-door-suv.glb",
+  "name": "1970s Two-Door SUV",
+  "triangles": 19310,
+  "dims_m": [
+   "0.8675",
+   "0.9071",
+   "1.9076"
+  ],
+  "source": "https://mint.gg/free-3d-models/1970s-two-door-suv",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/delivery-motorcycle-with-box.glb",
+  "name": "Delivery Motorcycle With Box",
+  "triangles": 19314,
+  "dims_m": [
+   "0.9496",
+   "1.5307",
+   "1.9091"
+  ],
+  "source": "https://mint.gg/free-3d-models/delivery-motorcycle-with-box",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/1960s-fastback-coupe.glb",
+  "name": "1960s Fastback Coupe",
+  "triangles": 19318,
+  "dims_m": [
+   "0.7414",
+   "0.5499",
+   "1.9013"
+  ],
+  "source": "https://mint.gg/free-3d-models/1960s-fastback-coupe",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/black-coupe-suv.glb",
+  "name": "Black Coupe SUV",
+  "triangles": 19318,
+  "dims_m": [
+   "0.8411",
+   "0.6373",
+   "1.9052"
+  ],
+  "source": "https://mint.gg/free-3d-models/black-coupe-suv",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/rat-rod-pickup.glb",
+  "name": "Rat Rod Pickup",
+  "triangles": 19320,
+  "dims_m": [
+   "1.0335",
+   "0.7884",
+   "1.9073"
+  ],
+  "source": "https://mint.gg/free-3d-models/rat-rod-pickup",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/lime-green-city-car.glb",
+  "name": "Lime Green City Car",
+  "triangles": 19322,
+  "dims_m": [
+   "1.2282",
+   "1.3173",
+   "1.9017"
+  ],
+  "source": "https://mint.gg/free-3d-models/lime-green-city-car",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/realistic-modern-car.glb",
+  "name": "Realistic Modern Car",
+  "triangles": 19326,
+  "dims_m": [
+   "0.8442",
+   "0.6144",
+   "1.8973"
+  ],
+  "source": "https://mint.gg/free-3d-models/realistic-modern-car",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/electric-hypercar.glb",
+  "name": "Electric Hypercar",
+  "triangles": 19330,
+  "dims_m": [
+   "0.8734",
+   "0.4797",
+   "1.9036"
+  ],
+  "source": "https://mint.gg/free-3d-models/electric-hypercar",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/lowrider-convertible.glb",
+  "name": "Lowrider Convertible",
+  "triangles": 19332,
+  "dims_m": [
+   "0.7409",
+   "0.4832",
+   "1.8954"
+  ],
+  "source": "https://mint.gg/free-3d-models/lowrider-convertible",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/side-loader-garbage-truck.glb",
+  "name": "Side Loader Garbage Truck",
+  "triangles": 19332,
+  "dims_m": [
+   "1.3579",
+   "0.9353",
+   "1.9152"
+  ],
+  "source": "https://mint.gg/free-3d-models/side-loader-garbage-truck",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/blue-street-motorbike.glb",
+  "name": "Blue Street Motorbike",
+  "triangles": 19336,
+  "dims_m": [
+   "0.9983",
+   "1.3765",
+   "1.9061"
+  ],
+  "source": "https://mint.gg/free-3d-models/blue-street-motorbike",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/vintage-yellow-taxi.glb",
+  "name": "Vintage Yellow Taxi",
+  "triangles": 19342,
+  "dims_m": [
+   "0.6827",
+   "0.552",
+   "1.8998"
+  ],
+  "source": "https://mint.gg/free-3d-models/vintage-yellow-taxi",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/lifted-pickup-truck.glb",
+  "name": "Lifted Pickup Truck",
+  "triangles": 19344,
+  "dims_m": [
+   "0.9279",
+   "0.9344",
+   "1.9014"
+  ],
+  "source": "https://mint.gg/free-3d-models/lifted-pickup-truck",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/luxury-coupe.glb",
+  "name": "Luxury Coupe",
+  "triangles": 19348,
+  "dims_m": [
+   "0.7898",
+   "0.5596",
+   "1.8986"
+  ],
+  "source": "https://mint.gg/free-3d-models/luxury-coupe",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/demolition-derby-car.glb",
+  "name": "Demolition Derby Car",
+  "triangles": 19354,
+  "dims_m": [
+   "0.7475",
+   "0.5652",
+   "1.8931"
+  ],
+  "source": "https://mint.gg/free-3d-models/demolition-derby-car",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/red-atv-quad-bike.glb",
+  "name": "Red ATV Quad Bike",
+  "triangles": 19354,
+  "dims_m": [
+   "1.4332",
+   "1.451",
+   "1.899"
+  ],
+  "source": "https://mint.gg/free-3d-models/red-atv-quad-bike",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/pink-hatchback-car.glb",
+  "name": "Pink Hatchback Car",
+  "triangles": 19368,
+  "dims_m": [
+   "0.9286",
+   "0.7194",
+   "1.906"
+  ],
+  "source": "https://mint.gg/free-3d-models/pink-hatchback-car",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/wood-panel-station-wagon.glb",
+  "name": "Wood Panel Station Wagon",
+  "triangles": 19384,
+  "dims_m": [
+   "0.7011",
+   "0.5304",
+   "1.9035"
+  ],
+  "source": "https://mint.gg/free-3d-models/wood-panel-station-wagon",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/blue-vintage-panel-van.glb",
+  "name": "Blue Vintage Panel Van",
+  "triangles": 19392,
+  "dims_m": [
+   "0.8482",
+   "0.7945",
+   "1.8846"
+  ],
+  "source": "https://mint.gg/free-3d-models/blue-vintage-panel-van",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/mini-cargo-truck.glb",
+  "name": "Mini Cargo Truck",
+  "triangles": 19392,
+  "dims_m": [
+   "0.901",
+   "0.9541",
+   "1.9028"
+  ],
+  "source": "https://mint.gg/free-3d-models/mini-cargo-truck",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/vintage-camper-van.glb",
+  "name": "Vintage Camper Van",
+  "triangles": 19396,
+  "dims_m": [
+   "0.9048",
+   "1.3012",
+   "1.9117"
+  ],
+  "source": "https://mint.gg/free-3d-models/vintage-camper-van",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/white-ambulance.glb",
+  "name": "White Ambulance",
+  "triangles": 19396,
+  "dims_m": [
+   "0.9754",
+   "1.0519",
+   "1.9005"
+  ],
+  "source": "https://mint.gg/free-3d-models/white-ambulance",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/yellow-city-car.glb",
+  "name": "Yellow City Car",
+  "triangles": 19398,
+  "dims_m": [
+   "1.2518",
+   "1.2517",
+   "1.8973"
+  ],
+  "source": "https://mint.gg/free-3d-models/yellow-city-car",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/black-hearse.glb",
+  "name": "Black Hearse",
+  "triangles": 19408,
+  "dims_m": [
+   "0.6362",
+   "0.4897",
+   "1.9005"
+  ],
+  "source": "https://mint.gg/free-3d-models/black-hearse",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/red-sports-car.glb",
+  "name": "Red Sports Car",
+  "triangles": 19408,
+  "dims_m": [
+   "0.8932",
+   "0.5373",
+   "1.9006"
+  ],
+  "source": "https://mint.gg/free-3d-models/red-sports-car",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/stock-car-racer.glb",
+  "name": "Stock Car Racer",
+  "triangles": 19408,
+  "dims_m": [
+   "0.7575",
+   "0.5016",
+   "1.9005"
+  ],
+  "source": "https://mint.gg/free-3d-models/stock-car-racer",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/electric-motorcycle.glb",
+  "name": "Electric Motorcycle",
+  "triangles": 19412,
+  "dims_m": [
+   "0.9159",
+   "1.53",
+   "1.896"
+  ],
+  "source": "https://mint.gg/free-3d-models/electric-motorcycle",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/off-road-ambulance.glb",
+  "name": "Off-Road Ambulance",
+  "triangles": 19412,
+  "dims_m": [
+   "1.0069",
+   "1.3434",
+   "1.8662"
+  ],
+  "source": "https://mint.gg/free-3d-models/off-road-ambulance",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/white-taxi-sedan.glb",
+  "name": "White Taxi Sedan",
+  "triangles": 19416,
+  "dims_m": [
+   "0.8113",
+   "0.7415",
+   "1.9016"
+  ],
+  "source": "https://mint.gg/free-3d-models/white-taxi-sedan",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/1950s-classic-sedan.glb",
+  "name": "1950s Classic Sedan",
+  "triangles": 19420,
+  "dims_m": [
+   "0.8024",
+   "0.6989",
+   "1.9023"
+  ],
+  "source": "https://mint.gg/free-3d-models/1950s-classic-sedan",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/surf-camper-van.glb",
+  "name": "Surf Camper Van",
+  "triangles": 19420,
+  "dims_m": [
+   "0.8784",
+   "1.2377",
+   "1.8902"
+  ],
+  "source": "https://mint.gg/free-3d-models/surf-camper-van",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/1980s-boxy-sedan.glb",
+  "name": "1980s Boxy Sedan",
+  "triangles": 19424,
+  "dims_m": [
+   "0.8245",
+   "0.645",
+   "1.8895"
+  ],
+  "source": "https://mint.gg/free-3d-models/1980s-boxy-sedan",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/fire-tanker-truck.glb",
+  "name": "Fire Tanker Truck",
+  "triangles": 19430,
+  "dims_m": [
+   "0.907",
+   "0.9726",
+   "1.8861"
+  ],
+  "source": "https://mint.gg/free-3d-models/fire-tanker-truck",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/yellow-electric-hatchback.glb",
+  "name": "Yellow Electric Hatchback",
+  "triangles": 19430,
+  "dims_m": [
+   "0.9543",
+   "0.7705",
+   "1.8952"
+  ],
+  "source": "https://mint.gg/free-3d-models/yellow-electric-hatchback",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/muddy-off-road-4x4.glb",
+  "name": "Muddy Off-Road 4x4",
+  "triangles": 19434,
+  "dims_m": [
+   "1.1614",
+   "1.2826",
+   "1.9211"
+  ],
+  "source": "https://mint.gg/free-3d-models/muddy-off-road-4x4",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/electric-semi-truck.glb",
+  "name": "Electric Semi Truck",
+  "triangles": 19440,
+  "dims_m": [
+   "0.7943",
+   "1.0775",
+   "1.8969"
+  ],
+  "source": "https://mint.gg/free-3d-models/electric-semi-truck",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/swat-armored-truck.glb",
+  "name": "SWAT Armored Truck",
+  "triangles": 19444,
+  "dims_m": [
+   "1.1133",
+   "1.0483",
+   "1.905"
+  ],
+  "source": "https://mint.gg/free-3d-models/swat-armored-truck",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/city-transit-bus.glb",
+  "name": "City Transit Bus",
+  "triangles": 19446,
+  "dims_m": [
+   "0.6108",
+   "0.7153",
+   "1.8936"
+  ],
+  "source": "https://mint.gg/free-3d-models/city-transit-bus",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/mail-delivery-truck.glb",
+  "name": "Mail Delivery Truck",
+  "triangles": 19448,
+  "dims_m": [
+   "1.0238",
+   "1.5667",
+   "1.8977"
+  ],
+  "source": "https://mint.gg/free-3d-models/mail-delivery-truck",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/armored-personnel-carrier.glb",
+  "name": "Armored Personnel Carrier",
+  "triangles": 19454,
+  "dims_m": [
+   "0.8451",
+   "1.0168",
+   "1.9055"
+  ],
+  "source": "https://mint.gg/free-3d-models/armored-personnel-carrier",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/white-city-car.glb",
+  "name": "White City Car",
+  "triangles": 19464,
+  "dims_m": [
+   "1.227",
+   "1.0792",
+   "1.8972"
+  ],
+  "source": "https://mint.gg/free-3d-models/white-city-car",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/1990s-tuner-coupe.glb",
+  "name": "1990s Tuner Coupe",
+  "triangles": 19472,
+  "dims_m": [
+   "1.0285",
+   "0.6518",
+   "1.8973"
+  ],
+  "source": "https://mint.gg/free-3d-models/1990s-tuner-coupe",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/road-train-truck.glb",
+  "name": "Road Train Truck",
+  "triangles": 19472,
+  "dims_m": [
+   "0.2592",
+   "0.4298",
+   "1.8931"
+  ],
+  "source": "https://mint.gg/free-3d-models/road-train-truck",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/navy-blue-luxury-sedan.glb",
+  "name": "Navy Blue Luxury Sedan",
+  "triangles": 19474,
+  "dims_m": [
+   "0.7785",
+   "0.5526",
+   "1.8958"
+  ],
+  "source": "https://mint.gg/free-3d-models/navy-blue-luxury-sedan",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/aerial-ladder-fire-truck.glb",
+  "name": "Aerial Ladder Fire Truck",
+  "triangles": 19480,
+  "dims_m": [
+   "0.6452",
+   "0.6893",
+   "1.9033"
+  ],
+  "source": "https://mint.gg/free-3d-models/aerial-ladder-fire-truck",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/chopper-motorcycle.glb",
+  "name": "Chopper Motorcycle",
+  "triangles": 19482,
+  "dims_m": [
+   "0.7929",
+   "1.3215",
+   "1.8981"
+  ],
+  "source": "https://mint.gg/free-3d-models/chopper-motorcycle",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/green-vintage-roadster.glb",
+  "name": "Green Vintage Roadster",
+  "triangles": 19482,
+  "dims_m": [
+   "0.7839",
+   "0.6448",
+   "1.9088"
+  ],
+  "source": "https://mint.gg/free-3d-models/green-vintage-roadster",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/off-road-4x4-vehicle.glb",
+  "name": "Off-Road 4x4 Vehicle",
+  "triangles": 19482,
+  "dims_m": [
+   "0.9336",
+   "0.9625",
+   "1.8867"
+  ],
+  "source": "https://mint.gg/free-3d-models/off-road-4x4-vehicle",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/off-road-camper-van.glb",
+  "name": "Off-Road Camper Van",
+  "triangles": 19482,
+  "dims_m": [
+   "0.9519",
+   "1.2847",
+   "1.9017"
+  ],
+  "source": "https://mint.gg/free-3d-models/off-road-camper-van",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/open-top-sightseeing-bus.glb",
+  "name": "Open-Top Sightseeing Bus",
+  "triangles": 19482,
+  "dims_m": [
+   "0.6361",
+   "0.8866",
+   "1.9135"
+  ],
+  "source": "https://mint.gg/free-3d-models/open-top-sightseeing-bus",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/lifted-suv.glb",
+  "name": "Lifted SUV",
+  "triangles": 19484,
+  "dims_m": [
+   "0.9313",
+   "0.9182",
+   "1.9029"
+  ],
+  "source": "https://mint.gg/free-3d-models/lifted-suv",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/compact-boxy-minivan.glb",
+  "name": "Compact Boxy Minivan",
+  "triangles": 19488,
+  "dims_m": [
+   "1.229",
+   "1.3345",
+   "1.905"
+  ],
+  "source": "https://mint.gg/free-3d-models/compact-boxy-minivan",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/pop-top-camper-van.glb",
+  "name": "Pop-Top Camper Van",
+  "triangles": 19492,
+  "dims_m": [
+   "0.9285",
+   "1.3921",
+   "1.9037"
+  ],
+  "source": "https://mint.gg/free-3d-models/pop-top-camper-van",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/container-truck.glb",
+  "name": "Container Truck",
+  "triangles": 19496,
+  "dims_m": [
+   "0.5414",
+   "0.719",
+   "1.8926"
+  ],
+  "source": "https://mint.gg/free-3d-models/container-truck",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/enclosed-cargo-trailer.glb",
+  "name": "Enclosed Cargo Trailer",
+  "triangles": 19512,
+  "dims_m": [
+   "0.9598",
+   "1.0743",
+   "1.9096"
+  ],
+  "source": "https://mint.gg/free-3d-models/enclosed-cargo-trailer",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/road-racing-bicycle.glb",
+  "name": "Road Racing Bicycle",
+  "triangles": 19512,
+  "dims_m": [
+   "0.6988",
+   "1.3116",
+   "1.8971"
+  ],
+  "source": "https://mint.gg/free-3d-models/road-racing-bicycle",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/minivan.glb",
+  "name": "Minivan",
+  "triangles": 19518,
+  "dims_m": [
+   "0.8343",
+   "0.7039",
+   "1.901"
+  ],
+  "source": "https://mint.gg/free-3d-models/minivan",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/red-cargo-truck.glb",
+  "name": "Red Cargo Truck",
+  "triangles": 19518,
+  "dims_m": [
+   "0.8186",
+   "0.9925",
+   "1.9021"
+  ],
+  "source": "https://mint.gg/free-3d-models/red-cargo-truck",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/gold-sedan-car.glb",
+  "name": "Gold Sedan Car",
+  "triangles": 19538,
+  "dims_m": [
+   "0.8103",
+   "0.6095",
+   "1.8982"
+  ],
+  "source": "https://mint.gg/free-3d-models/gold-sedan-car",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/vintage-ambulance.glb",
+  "name": "Vintage Ambulance",
+  "triangles": 19538,
+  "dims_m": [
+   "0.7175",
+   "0.7092",
+   "1.9048"
+  ],
+  "source": "https://mint.gg/free-3d-models/vintage-ambulance",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/1950s-luxury-coupe.glb",
+  "name": "1950s Luxury Coupe",
+  "triangles": 19542,
+  "dims_m": [
+   "0.7026",
+   "0.5145",
+   "1.8908"
+  ],
+  "source": "https://mint.gg/free-3d-models/1950s-luxury-coupe",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/bucket-lift-truck.glb",
+  "name": "Bucket Lift Truck",
+  "triangles": 19544,
+  "dims_m": [
+   "1.154",
+   "1.0272",
+   "1.8911"
+  ],
+  "source": "https://mint.gg/free-3d-models/bucket-lift-truck",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/group-b-rally-car.glb",
+  "name": "Group B Rally Car",
+  "triangles": 19550,
+  "dims_m": [
+   "0.9789",
+   "0.7905",
+   "1.9144"
+  ],
+  "source": "https://mint.gg/free-3d-models/group-b-rally-car",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/party-bus.glb",
+  "name": "Party Bus",
+  "triangles": 19554,
+  "dims_m": [
+   "0.5078",
+   "0.5306",
+   "1.9014"
+  ],
+  "source": "https://mint.gg/free-3d-models/party-bus",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/travel-trailer-caravan.glb",
+  "name": "Travel Trailer Caravan",
+  "triangles": 19554,
+  "dims_m": [
+   "0.8788",
+   "1.008",
+   "1.904"
+  ],
+  "source": "https://mint.gg/free-3d-models/travel-trailer-caravan",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/black-luxury-car.glb",
+  "name": "Black Luxury Car",
+  "triangles": 19556,
+  "dims_m": [
+   "0.7928",
+   "0.5533",
+   "1.9045"
+  ],
+  "source": "https://mint.gg/free-3d-models/black-luxury-car",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/black-sports-car.glb",
+  "name": "Black Sports Car",
+  "triangles": 19556,
+  "dims_m": [
+   "0.9052",
+   "0.5395",
+   "1.8881"
+  ],
+  "source": "https://mint.gg/free-3d-models/black-sports-car",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/supercar-with-scissor-doors.glb",
+  "name": "Supercar With Scissor Doors",
+  "triangles": 19556,
+  "dims_m": [
+   "1.1387",
+   "0.856",
+   "1.8996"
+  ],
+  "source": "https://mint.gg/free-3d-models/supercar-with-scissor-doors",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/1980s-boxy-station-wagon.glb",
+  "name": "1980s Boxy Station Wagon",
+  "triangles": 19558,
+  "dims_m": [
+   "0.7911",
+   "0.6068",
+   "1.9073"
+  ],
+  "source": "https://mint.gg/free-3d-models/1980s-boxy-station-wagon",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/farm-pickup-truck.glb",
+  "name": "Farm Pickup Truck",
+  "triangles": 19558,
+  "dims_m": [
+   "0.8329",
+   "0.9335",
+   "1.8961"
+  ],
+  "source": "https://mint.gg/free-3d-models/farm-pickup-truck",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/red-commuter-motorcycle.glb",
+  "name": "Red Commuter Motorcycle",
+  "triangles": 19562,
+  "dims_m": [
+   "0.9549",
+   "1.2891",
+   "1.9024"
+  ],
+  "source": "https://mint.gg/free-3d-models/red-commuter-motorcycle",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/gold-hatchback-car.glb",
+  "name": "Gold Hatchback Car",
+  "triangles": 19574,
+  "dims_m": [
+   "0.9432",
+   "0.7067",
+   "1.9025"
+  ],
+  "source": "https://mint.gg/free-3d-models/gold-hatchback-car",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/1960s-luxury-sedan.glb",
+  "name": "1960s Luxury Sedan",
+  "triangles": 19578,
+  "dims_m": [
+   "0.685",
+   "0.5027",
+   "1.9072"
+  ],
+  "source": "https://mint.gg/free-3d-models/1960s-luxury-sedan",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/paramedic-response-suv.glb",
+  "name": "Paramedic Response SUV",
+  "triangles": 19582,
+  "dims_m": [
+   "0.9246",
+   "1.0558",
+   "1.8891"
+  ],
+  "source": "https://mint.gg/free-3d-models/paramedic-response-suv",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/overland-4x4-with-rooftop-tent.glb",
+  "name": "Overland 4x4 With Rooftop Tent",
+  "triangles": 19584,
+  "dims_m": [
+   "0.8237",
+   "1.1335",
+   "1.8866"
+  ],
+  "source": "https://mint.gg/free-3d-models/overland-4x4-with-rooftop-tent",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/beige-sedan-car.glb",
+  "name": "Beige Sedan Car",
+  "triangles": 19594,
+  "dims_m": [
+   "0.8458",
+   "0.6037",
+   "1.9089"
+  ],
+  "source": "https://mint.gg/free-3d-models/beige-sedan-car",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/1940s-classic-sedan.glb",
+  "name": "1940s Classic Sedan",
+  "triangles": 19600,
+  "dims_m": [
+   "0.7688",
+   "0.7186",
+   "1.8955"
+  ],
+  "source": "https://mint.gg/free-3d-models/1940s-classic-sedan",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/blue-motocross-bike.glb",
+  "name": "Blue Motocross Bike",
+  "triangles": 19606,
+  "dims_m": [
+   "0.8364",
+   "1.3307",
+   "1.899"
+  ],
+  "source": "https://mint.gg/free-3d-models/blue-motocross-bike",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/gray-station-wagon.glb",
+  "name": "Gray Station Wagon",
+  "triangles": 19608,
+  "dims_m": [
+   "0.852",
+   "0.6211",
+   "1.9002"
+  ],
+  "source": "https://mint.gg/free-3d-models/gray-station-wagon",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/white-luxury-suv.glb",
+  "name": "White Luxury SUV",
+  "triangles": 19608,
+  "dims_m": [
+   "0.8519",
+   "0.7451",
+   "1.9001"
+  ],
+  "source": "https://mint.gg/free-3d-models/white-luxury-suv",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/brown-luxury-sedan.glb",
+  "name": "Brown Luxury Sedan",
+  "triangles": 19616,
+  "dims_m": [
+   "0.7622",
+   "0.5513",
+   "1.9005"
+  ],
+  "source": "https://mint.gg/free-3d-models/brown-luxury-sedan",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/beige-hatchback-car.glb",
+  "name": "Beige Hatchback Car",
+  "triangles": 19618,
+  "dims_m": [
+   "0.904",
+   "0.6802",
+   "1.9002"
+  ],
+  "source": "https://mint.gg/free-3d-models/beige-hatchback-car",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/1980s-boxy-hatchback.glb",
+  "name": "1980s Boxy Hatchback",
+  "triangles": 19624,
+  "dims_m": [
+   "0.9191",
+   "0.7236",
+   "1.9083"
+  ],
+  "source": "https://mint.gg/free-3d-models/1980s-boxy-hatchback",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/green-motocross-bike.glb",
+  "name": "Green Motocross Bike",
+  "triangles": 19626,
+  "dims_m": [
+   "0.861",
+   "1.3722",
+   "1.8984"
+  ],
+  "source": "https://mint.gg/free-3d-models/green-motocross-bike",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/vintage-round-economy-car.glb",
+  "name": "Vintage Round Economy Car",
+  "triangles": 19630,
+  "dims_m": [
+   "0.8951",
+   "0.8453",
+   "1.9006"
+  ],
+  "source": "https://mint.gg/free-3d-models/vintage-round-economy-car",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/yellow-school-bus.glb",
+  "name": "Yellow School Bus",
+  "triangles": 19632,
+  "dims_m": [
+   "0.5718",
+   "0.7153",
+   "1.8965"
+  ],
+  "source": "https://mint.gg/free-3d-models/yellow-school-bus",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/purple-luxury-sedan.glb",
+  "name": "Purple Luxury Sedan",
+  "triangles": 19634,
+  "dims_m": [
+   "0.7921",
+   "0.5559",
+   "1.9005"
+  ],
+  "source": "https://mint.gg/free-3d-models/purple-luxury-sedan",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/blue-rally-hatchback.glb",
+  "name": "Blue Rally Hatchback",
+  "triangles": 19638,
+  "dims_m": [
+   "0.9419",
+   "0.7736",
+   "1.9009"
+  ],
+  "source": "https://mint.gg/free-3d-models/blue-rally-hatchback",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/coach-tour-bus.glb",
+  "name": "Coach Tour Bus",
+  "triangles": 19642,
+  "dims_m": [
+   "0.4595",
+   "0.6674",
+   "1.9121"
+  ],
+  "source": "https://mint.gg/free-3d-models/coach-tour-bus",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/modern-muscle-car.glb",
+  "name": "Modern Muscle Car",
+  "triangles": 19644,
+  "dims_m": [
+   "0.89",
+   "0.5786",
+   "1.9008"
+  ],
+  "source": "https://mint.gg/free-3d-models/modern-muscle-car",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/police-motorcycle.glb",
+  "name": "Police Motorcycle",
+  "triangles": 19644,
+  "dims_m": [
+   "0.9144",
+   "1.4279",
+   "1.8982"
+  ],
+  "source": "https://mint.gg/free-3d-models/police-motorcycle",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/white-classic-convertible.glb",
+  "name": "White Classic Convertible",
+  "triangles": 19644,
+  "dims_m": [
+   "0.7658",
+   "0.5742",
+   "1.8981"
+  ],
+  "source": "https://mint.gg/free-3d-models/white-classic-convertible",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/luxury-convertible.glb",
+  "name": "Luxury Convertible",
+  "triangles": 19646,
+  "dims_m": [
+   "0.8345",
+   "0.5598",
+   "1.8995"
+  ],
+  "source": "https://mint.gg/free-3d-models/luxury-convertible",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/red-electric-suv.glb",
+  "name": "Red Electric SUV",
+  "triangles": 19650,
+  "dims_m": [
+   "1.3018",
+   "0.8784",
+   "1.894"
+  ],
+  "source": "https://mint.gg/free-3d-models/red-electric-suv",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/touring-motorcycle.glb",
+  "name": "Touring Motorcycle",
+  "triangles": 19654,
+  "dims_m": [
+   "0.9902",
+   "1.3766",
+   "1.8951"
+  ],
+  "source": "https://mint.gg/free-3d-models/touring-motorcycle",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/jdm-tuner-sports-car.glb",
+  "name": "JDM Tuner Sports Car",
+  "triangles": 19656,
+  "dims_m": [
+   "0.8328",
+   "0.5654",
+   "1.898"
+  ],
+  "source": "https://mint.gg/free-3d-models/jdm-tuner-sports-car",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/muscle-car-convertible.glb",
+  "name": "Muscle Car Convertible",
+  "triangles": 19662,
+  "dims_m": [
+   "0.8016",
+   "0.5801",
+   "1.8945"
+  ],
+  "source": "https://mint.gg/free-3d-models/muscle-car-convertible",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/orange-sedan-car.glb",
+  "name": "Orange Sedan Car",
+  "triangles": 19664,
+  "dims_m": [
+   "0.8352",
+   "0.5937",
+   "1.8979"
+  ],
+  "source": "https://mint.gg/free-3d-models/orange-sedan-car",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/rally-sedan.glb",
+  "name": "Rally Sedan",
+  "triangles": 19664,
+  "dims_m": [
+   "0.8281",
+   "0.6638",
+   "1.8974"
+  ],
+  "source": "https://mint.gg/free-3d-models/rally-sedan",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/electric-kick-scooter.glb",
+  "name": "Electric Kick Scooter",
+  "triangles": 19676,
+  "dims_m": [
+   "0.7333",
+   "1.9041",
+   "1.5963"
+  ],
+  "source": "https://mint.gg/free-3d-models/electric-kick-scooter",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/white-electric-suv.glb",
+  "name": "White Electric SUV",
+  "triangles": 19676,
+  "dims_m": [
+   "0.8757",
+   "0.7123",
+   "1.9006"
+  ],
+  "source": "https://mint.gg/free-3d-models/white-electric-suv",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/1960s-classic-convertible.glb",
+  "name": "1960s Classic Convertible",
+  "triangles": 19678,
+  "dims_m": [
+   "0.7045",
+   "0.4946",
+   "1.9008"
+  ],
+  "source": "https://mint.gg/free-3d-models/1960s-classic-convertible",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/army-cargo-truck.glb",
+  "name": "Army Cargo Truck",
+  "triangles": 19680,
+  "dims_m": [
+   "0.763",
+   "1.0211",
+   "1.9085"
+  ],
+  "source": "https://mint.gg/free-3d-models/army-cargo-truck",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/orange-sports-car.glb",
+  "name": "Orange Sports Car",
+  "triangles": 19682,
+  "dims_m": [
+   "1.2156",
+   "0.6318",
+   "1.8919"
+  ],
+  "source": "https://mint.gg/free-3d-models/orange-sports-car",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/black-stretch-limousine.glb",
+  "name": "Black Stretch Limousine",
+  "triangles": 19684,
+  "dims_m": [
+   "0.5386",
+   "0.3875",
+   "1.895"
+  ],
+  "source": "https://mint.gg/free-3d-models/black-stretch-limousine",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/orange-electric-hatchback.glb",
+  "name": "Orange Electric Hatchback",
+  "triangles": 19684,
+  "dims_m": [
+   "0.9491",
+   "0.7269",
+   "1.9037"
+  ],
+  "source": "https://mint.gg/free-3d-models/orange-electric-hatchback",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/semi-box-trailer.glb",
+  "name": "Semi Box Trailer",
+  "triangles": 19684,
+  "dims_m": [
+   "0.6313",
+   "0.803",
+   "1.9124"
+  ],
+  "source": "https://mint.gg/free-3d-models/semi-box-trailer",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/semi-truck-with-trailer.glb",
+  "name": "Semi Truck with Trailer",
+  "triangles": 19690,
+  "dims_m": [
+   "0.4392",
+   "0.604",
+   "1.8997"
+  ],
+  "source": "https://mint.gg/free-3d-models/semi-truck-with-trailer",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/1970s-custom-van.glb",
+  "name": "1970s Custom Van",
+  "triangles": 19692,
+  "dims_m": [
+   "0.9734",
+   "0.9238",
+   "1.9007"
+  ],
+  "source": "https://mint.gg/free-3d-models/1970s-custom-van",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/blue-electric-suv.glb",
+  "name": "Blue Electric SUV",
+  "triangles": 19692,
+  "dims_m": [
+   "0.915",
+   "0.7365",
+   "1.8955"
+  ],
+  "source": "https://mint.gg/free-3d-models/blue-electric-suv",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/japanese-kei-truck.glb",
+  "name": "Japanese Kei Truck",
+  "triangles": 19692,
+  "dims_m": [
+   "0.9678",
+   "1.0245",
+   "1.8784"
+  ],
+  "source": "https://mint.gg/free-3d-models/japanese-kei-truck",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/red-sedan-car.glb",
+  "name": "Red Sedan Car",
+  "triangles": 19696,
+  "dims_m": [
+   "0.8742",
+   "0.6402",
+   "1.9006"
+  ],
+  "source": "https://mint.gg/free-3d-models/red-sedan-car",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/electric-minivan.glb",
+  "name": "Electric Minivan",
+  "triangles": 19698,
+  "dims_m": [
+   "0.8594",
+   "0.8191",
+   "1.8945"
+  ],
+  "source": "https://mint.gg/free-3d-models/electric-minivan",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/burgundy-sedan-car.glb",
+  "name": "Burgundy Sedan Car",
+  "triangles": 19704,
+  "dims_m": [
+   "0.8128",
+   "0.6035",
+   "1.8981"
+  ],
+  "source": "https://mint.gg/free-3d-models/burgundy-sedan-car",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/gullwing-door-supercar.glb",
+  "name": "Gullwing Door Supercar",
+  "triangles": 19706,
+  "dims_m": [
+   "1.2656",
+   "0.9802",
+   "1.909"
+  ],
+  "source": "https://mint.gg/free-3d-models/gullwing-door-supercar",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/two-tone-crossover-suv.glb",
+  "name": "Two-Tone Crossover SUV",
+  "triangles": 19706,
+  "dims_m": [
+   "0.9472",
+   "0.7585",
+   "1.8976"
+  ],
+  "source": "https://mint.gg/free-3d-models/two-tone-crossover-suv",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/front-loader-garbage-truck.glb",
+  "name": "Front Loader Garbage Truck",
+  "triangles": 19712,
+  "dims_m": [
+   "0.8159",
+   "1.2833",
+   "1.9328"
+  ],
+  "source": "https://mint.gg/free-3d-models/front-loader-garbage-truck",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/fuel-tanker-truck.glb",
+  "name": "Fuel Tanker Truck",
+  "triangles": 19712,
+  "dims_m": [
+   "0.4687",
+   "0.5675",
+   "1.8994"
+  ],
+  "source": "https://mint.gg/free-3d-models/fuel-tanker-truck",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/vintage-grand-prix-race-car.glb",
+  "name": "Vintage Grand Prix Race Car",
+  "triangles": 19712,
+  "dims_m": [
+   "0.7658",
+   "0.452",
+   "1.8963"
+  ],
+  "source": "https://mint.gg/free-3d-models/vintage-grand-prix-race-car",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/street-sweeper-truck.glb",
+  "name": "Street Sweeper Truck",
+  "triangles": 19716,
+  "dims_m": [
+   "0.9476",
+   "1.2214",
+   "1.8994"
+  ],
+  "source": "https://mint.gg/free-3d-models/street-sweeper-truck",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/copper-coupe-car.glb",
+  "name": "Copper Coupe Car",
+  "triangles": 19720,
+  "dims_m": [
+   "0.8799",
+   "0.5598",
+   "1.8989"
+  ],
+  "source": "https://mint.gg/free-3d-models/copper-coupe-car",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/pink-sedan-car.glb",
+  "name": "Pink Sedan Car",
+  "triangles": 19720,
+  "dims_m": [
+   "0.8195",
+   "0.6211",
+   "1.9014"
+  ],
+  "source": "https://mint.gg/free-3d-models/pink-sedan-car",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/rv-motorhome.glb",
+  "name": "RV Motorhome",
+  "triangles": 19720,
+  "dims_m": [
+   "0.7988",
+   "0.819",
+   "1.8976"
+  ],
+  "source": "https://mint.gg/free-3d-models/rv-motorhome",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/white-delivery-van.glb",
+  "name": "White Delivery Van",
+  "triangles": 19724,
+  "dims_m": [
+   "0.8012",
+   "0.8645",
+   "1.898"
+  ],
+  "source": "https://mint.gg/free-3d-models/white-delivery-van",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/electric-delivery-van.glb",
+  "name": "Electric Delivery Van",
+  "triangles": 19730,
+  "dims_m": [
+   "1.0529",
+   "1.183",
+   "1.9009"
+  ],
+  "source": "https://mint.gg/free-3d-models/electric-delivery-van",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/work-pickup-with-ladder-rack.glb",
+  "name": "Work Pickup With Ladder Rack",
+  "triangles": 19732,
+  "dims_m": [
+   "0.8122",
+   "0.7967",
+   "1.9013"
+  ],
+  "source": "https://mint.gg/free-3d-models/work-pickup-with-ladder-rack",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/1990s-compact-hatchback.glb",
+  "name": "1990s Compact Hatchback",
+  "triangles": 19734,
+  "dims_m": [
+   "1.0115",
+   "0.787",
+   "1.9088"
+  ],
+  "source": "https://mint.gg/free-3d-models/1990s-compact-hatchback",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/superbike.glb",
+  "name": "Superbike",
+  "triangles": 19734,
+  "dims_m": [
+   "0.8761",
+   "1.3699",
+   "1.8987"
+  ],
+  "source": "https://mint.gg/free-3d-models/superbike",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/silver-sedan-car.glb",
+  "name": "Silver Sedan Car",
+  "triangles": 19736,
+  "dims_m": [
+   "0.8304",
+   "0.6261",
+   "1.8982"
+  ],
+  "source": "https://mint.gg/free-3d-models/silver-sedan-car",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/1970s-compact-hatchback.glb",
+  "name": "1970s Compact Hatchback",
+  "triangles": 19742,
+  "dims_m": [
+   "0.8854",
+   "0.8202",
+   "1.8925"
+  ],
+  "source": "https://mint.gg/free-3d-models/1970s-compact-hatchback",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/wildland-fire-truck.glb",
+  "name": "Wildland Fire Truck",
+  "triangles": 19748,
+  "dims_m": [
+   "0.8983",
+   "1.0022",
+   "1.8959"
+  ],
+  "source": "https://mint.gg/free-3d-models/wildland-fire-truck",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/vintage-school-bus.glb",
+  "name": "Vintage School Bus",
+  "triangles": 19760,
+  "dims_m": [
+   "0.9281",
+   "0.9179",
+   "1.9106"
+  ],
+  "source": "https://mint.gg/free-3d-models/vintage-school-bus",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/1980s-square-body-pickup.glb",
+  "name": "1980s Square Body Pickup",
+  "triangles": 19762,
+  "dims_m": [
+   "0.8152",
+   "0.7287",
+   "1.898"
+  ],
+  "source": "https://mint.gg/free-3d-models/1980s-square-body-pickup",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/1990s-luxury-sedan.glb",
+  "name": "1990s Luxury Sedan",
+  "triangles": 19772,
+  "dims_m": [
+   "0.7996",
+   "0.5278",
+   "1.9003"
+  ],
+  "source": "https://mint.gg/free-3d-models/1990s-luxury-sedan",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/vintage-rounded-bus.glb",
+  "name": "Vintage Rounded Bus",
+  "triangles": 19776,
+  "dims_m": [
+   "0.7687",
+   "0.8261",
+   "1.9048"
+  ],
+  "source": "https://mint.gg/free-3d-models/vintage-rounded-bus",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/black-and-white-police-car.glb",
+  "name": "Black and White Police Car",
+  "triangles": 19778,
+  "dims_m": [
+   "0.786",
+   "0.6246",
+   "1.8916"
+  ],
+  "source": "https://mint.gg/free-3d-models/black-and-white-police-car",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/single-cab-pickup-truck.glb",
+  "name": "Single Cab Pickup Truck",
+  "triangles": 19782,
+  "dims_m": [
+   "0.7707",
+   "0.6959",
+   "1.9003"
+  ],
+  "source": "https://mint.gg/free-3d-models/single-cab-pickup-truck",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/purple-coupe-car.glb",
+  "name": "Purple Coupe Car",
+  "triangles": 19784,
+  "dims_m": [
+   "0.8854",
+   "0.5439",
+   "1.894"
+  ],
+  "source": "https://mint.gg/free-3d-models/purple-coupe-car",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/compact-pickup-truck.glb",
+  "name": "Compact Pickup Truck",
+  "triangles": 19786,
+  "dims_m": [
+   "0.9489",
+   "0.994",
+   "1.9252"
+  ],
+  "source": "https://mint.gg/free-3d-models/compact-pickup-truck",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/black-electric-pickup-truck.glb",
+  "name": "Black Electric Pickup Truck",
+  "triangles": 19788,
+  "dims_m": [
+   "0.7909",
+   "0.6468",
+   "1.9026"
+  ],
+  "source": "https://mint.gg/free-3d-models/black-electric-pickup-truck",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/electric-coupe.glb",
+  "name": "Electric Coupe",
+  "triangles": 19790,
+  "dims_m": [
+   "0.8969",
+   "0.5564",
+   "1.8992"
+  ],
+  "source": "https://mint.gg/free-3d-models/electric-coupe",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/amphibious-car.glb",
+  "name": "Amphibious Car",
+  "triangles": 19794,
+  "dims_m": [
+   "0.7709",
+   "0.5365",
+   "1.8979"
+  ],
+  "source": "https://mint.gg/free-3d-models/amphibious-car",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/electric-pickup-truck.glb",
+  "name": "Electric Pickup Truck",
+  "triangles": 19796,
+  "dims_m": [
+   "0.8069",
+   "0.673",
+   "1.9029"
+  ],
+  "source": "https://mint.gg/free-3d-models/electric-pickup-truck",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/bronze-sedan-car.glb",
+  "name": "Bronze Sedan Car",
+  "triangles": 19798,
+  "dims_m": [
+   "0.8256",
+   "0.6049",
+   "1.8976"
+  ],
+  "source": "https://mint.gg/free-3d-models/bronze-sedan-car",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/roll-off-dumpster-truck.glb",
+  "name": "Roll-Off Dumpster Truck",
+  "triangles": 19798,
+  "dims_m": [
+   "0.8808",
+   "0.9486",
+   "1.9087"
+  ],
+  "source": "https://mint.gg/free-3d-models/roll-off-dumpster-truck",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/navy-blue-sedan-car.glb",
+  "name": "Navy Blue Sedan Car",
+  "triangles": 19800,
+  "dims_m": [
+   "0.8195",
+   "0.5849",
+   "1.8987"
+  ],
+  "source": "https://mint.gg/free-3d-models/navy-blue-sedan-car",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/classic-rally-car.glb",
+  "name": "Classic Rally Car",
+  "triangles": 19804,
+  "dims_m": [
+   "0.8344",
+   "0.7846",
+   "1.8913"
+  ],
+  "source": "https://mint.gg/free-3d-models/classic-rally-car",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/hot-rod-roadster.glb",
+  "name": "Hot Rod Roadster",
+  "triangles": 19804,
+  "dims_m": [
+   "1.0707",
+   "0.7338",
+   "1.8972"
+  ],
+  "source": "https://mint.gg/free-3d-models/hot-rod-roadster",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/silver-crossover-suv.glb",
+  "name": "Silver Crossover SUV",
+  "triangles": 19804,
+  "dims_m": [
+   "0.8677",
+   "0.723",
+   "1.9017"
+  ],
+  "source": "https://mint.gg/free-3d-models/silver-crossover-suv",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/teal-lowrider.glb",
+  "name": "Teal Lowrider",
+  "triangles": 19810,
+  "dims_m": [
+   "0.7133",
+   "0.5808",
+   "1.9051"
+  ],
+  "source": "https://mint.gg/free-3d-models/teal-lowrider",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/red-three-wheel-car.glb",
+  "name": "Red Three-Wheel Car",
+  "triangles": 19812,
+  "dims_m": [
+   "1.0988",
+   "1.1291",
+   "1.8961"
+  ],
+  "source": "https://mint.gg/free-3d-models/red-three-wheel-car",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/burgundy-luxury-sedan.glb",
+  "name": "Burgundy Luxury Sedan",
+  "triangles": 19814,
+  "dims_m": [
+   "0.8262",
+   "0.5969",
+   "1.8942"
+  ],
+  "source": "https://mint.gg/free-3d-models/burgundy-luxury-sedan",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/electric-camper-van.glb",
+  "name": "Electric Camper Van",
+  "triangles": 19816,
+  "dims_m": [
+   "1.0499",
+   "0.9783",
+   "1.9018"
+  ],
+  "source": "https://mint.gg/free-3d-models/electric-camper-van",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/small-camper-minivan.glb",
+  "name": "Small Camper Minivan",
+  "triangles": 19816,
+  "dims_m": [
+   "0.8966",
+   "1.0382",
+   "1.8944"
+  ],
+  "source": "https://mint.gg/free-3d-models/small-camper-minivan",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/boat-trailer.glb",
+  "name": "Boat Trailer",
+  "triangles": 19818,
+  "dims_m": [
+   "1.3823",
+   "0.9903",
+   "1.8957"
+  ],
+  "source": "https://mint.gg/free-3d-models/boat-trailer",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/two-door-soft-top-4x4.glb",
+  "name": "Two-Door Soft-Top 4x4",
+  "triangles": 19818,
+  "dims_m": [
+   "0.9675",
+   "1.1167",
+   "1.9084"
+  ],
+  "source": "https://mint.gg/free-3d-models/two-door-soft-top-4x4",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/1950s-european-sports-car.glb",
+  "name": "1950s European Sports Car",
+  "triangles": 19822,
+  "dims_m": [
+   "0.7901",
+   "0.5582",
+   "1.8964"
+  ],
+  "source": "https://mint.gg/free-3d-models/1950s-european-sports-car",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/beverage-delivery-truck.glb",
+  "name": "Beverage Delivery Truck",
+  "triangles": 19824,
+  "dims_m": [
+   "0.6834",
+   "0.9593",
+   "1.9068"
+  ],
+  "source": "https://mint.gg/free-3d-models/beverage-delivery-truck",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/red-double-decker-bus.glb",
+  "name": "Red Double-Decker Bus",
+  "triangles": 19826,
+  "dims_m": [
+   "0.7239",
+   "1.265",
+   "1.9063"
+  ],
+  "source": "https://mint.gg/free-3d-models/red-double-decker-bus",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/overland-expedition-truck.glb",
+  "name": "Overland Expedition Truck",
+  "triangles": 19830,
+  "dims_m": [
+   "0.9656",
+   "1.2826",
+   "1.8919"
+  ],
+  "source": "https://mint.gg/free-3d-models/overland-expedition-truck",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/airport-shuttle-bus.glb",
+  "name": "Airport Shuttle Bus",
+  "triangles": 19832,
+  "dims_m": [
+   "0.7105",
+   "0.7955",
+   "1.9091"
+  ],
+  "source": "https://mint.gg/free-3d-models/airport-shuttle-bus",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/unmarked-police-sedan.glb",
+  "name": "Unmarked Police Sedan",
+  "triangles": 19834,
+  "dims_m": [
+   "1.1458",
+   "0.7757",
+   "1.8854"
+  ],
+  "source": "https://mint.gg/free-3d-models/unmarked-police-sedan",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/red-coupe-suv.glb",
+  "name": "Red Coupe SUV",
+  "triangles": 19836,
+  "dims_m": [
+   "0.8487",
+   "0.6292",
+   "1.9009"
+  ],
+  "source": "https://mint.gg/free-3d-models/red-coupe-suv",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/rotator-tow-truck.glb",
+  "name": "Rotator Tow Truck",
+  "triangles": 19836,
+  "dims_m": [
+   "1.185",
+   "0.7582",
+   "1.8889"
+  ],
+  "source": "https://mint.gg/free-3d-models/rotator-tow-truck",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/utility-service-truck.glb",
+  "name": "Utility Service Truck",
+  "triangles": 19836,
+  "dims_m": [
+   "0.867",
+   "0.8737",
+   "1.9014"
+  ],
+  "source": "https://mint.gg/free-3d-models/utility-service-truck",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/beige-vintage-pickup-truck.glb",
+  "name": "Beige Vintage Pickup Truck",
+  "triangles": 19850,
+  "dims_m": [
+   "0.9174",
+   "0.9135",
+   "1.9134"
+  ],
+  "source": "https://mint.gg/free-3d-models/beige-vintage-pickup-truck",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/burgundy-coupe-car.glb",
+  "name": "Burgundy Coupe Car",
+  "triangles": 19850,
+  "dims_m": [
+   "0.8764",
+   "0.5538",
+   "1.8994"
+  ],
+  "source": "https://mint.gg/free-3d-models/burgundy-coupe-car",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/green-sedan-car.glb",
+  "name": "Green Sedan Car",
+  "triangles": 19856,
+  "dims_m": [
+   "0.8233",
+   "0.6082",
+   "1.8973"
+  ],
+  "source": "https://mint.gg/free-3d-models/green-sedan-car",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/blue-sedan-car.glb",
+  "name": "Blue Sedan Car",
+  "triangles": 19858,
+  "dims_m": [
+   "0.8175",
+   "0.5944",
+   "1.9062"
+  ],
+  "source": "https://mint.gg/free-3d-models/blue-sedan-car",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/silver-electric-suv.glb",
+  "name": "Silver Electric SUV",
+  "triangles": 19860,
+  "dims_m": [
+   "0.7864",
+   "0.683",
+   "1.9025"
+  ],
+  "source": "https://mint.gg/free-3d-models/silver-electric-suv",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/1960s-italian-sports-car.glb",
+  "name": "1960s Italian Sports Car",
+  "triangles": 19864,
+  "dims_m": [
+   "0.7772",
+   "0.5828",
+   "1.8864"
+  ],
+  "source": "https://mint.gg/free-3d-models/1960s-italian-sports-car",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/box-ambulance-truck.glb",
+  "name": "Box Ambulance Truck",
+  "triangles": 19864,
+  "dims_m": [
+   "0.7337",
+   "0.8883",
+   "1.904"
+  ],
+  "source": "https://mint.gg/free-3d-models/box-ambulance-truck",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/fifth-wheel-trailer.glb",
+  "name": "Fifth Wheel Trailer",
+  "triangles": 19864,
+  "dims_m": [
+   "0.7892",
+   "0.7962",
+   "1.9086"
+  ],
+  "source": "https://mint.gg/free-3d-models/fifth-wheel-trailer",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/vintage-delivery-truck.glb",
+  "name": "Vintage Delivery Truck",
+  "triangles": 19872,
+  "dims_m": [
+   "0.7849",
+   "0.8783",
+   "1.9055"
+  ],
+  "source": "https://mint.gg/free-3d-models/vintage-delivery-truck",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/park-ranger-suv.glb",
+  "name": "Park Ranger SUV",
+  "triangles": 19874,
+  "dims_m": [
+   "0.8646",
+   "0.9981",
+   "1.8992"
+  ],
+  "source": "https://mint.gg/free-3d-models/park-ranger-suv",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/cargo-bike.glb",
+  "name": "Cargo Bike",
+  "triangles": 19876,
+  "dims_m": [
+   "0.65",
+   "1.1058",
+   "1.9006"
+  ],
+  "source": "https://mint.gg/free-3d-models/cargo-bike",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/lowrider-pickup-truck.glb",
+  "name": "Lowrider Pickup Truck",
+  "triangles": 19878,
+  "dims_m": [
+   "0.8781",
+   "0.7009",
+   "1.9145"
+  ],
+  "source": "https://mint.gg/free-3d-models/lowrider-pickup-truck",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/silver-retro-camper-trailer.glb",
+  "name": "Silver Retro Camper Trailer",
+  "triangles": 19878,
+  "dims_m": [
+   "0.8748",
+   "1.0081",
+   "1.8953"
+  ],
+  "source": "https://mint.gg/free-3d-models/silver-retro-camper-trailer",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/white-box-truck.glb",
+  "name": "White Box Truck",
+  "triangles": 19880,
+  "dims_m": [
+   "0.7719",
+   "0.9791",
+   "1.904"
+  ],
+  "source": "https://mint.gg/free-3d-models/white-box-truck",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/1990s-boxy-suv.glb",
+  "name": "1990s Boxy SUV",
+  "triangles": 19882,
+  "dims_m": [
+   "0.8917",
+   "0.8112",
+   "1.8949"
+  ],
+  "source": "https://mint.gg/free-3d-models/1990s-boxy-suv",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/baja-trophy-truck.glb",
+  "name": "Baja Trophy Truck",
+  "triangles": 19882,
+  "dims_m": [
+   "0.8305",
+   "0.7992",
+   "1.889"
+  ],
+  "source": "https://mint.gg/free-3d-models/baja-trophy-truck",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/black-sedan-car.glb",
+  "name": "Black Sedan Car",
+  "triangles": 19884,
+  "dims_m": [
+   "0.8103",
+   "0.6154",
+   "1.8989"
+  ],
+  "source": "https://mint.gg/free-3d-models/black-sedan-car",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/grand-tourer-coupe.glb",
+  "name": "Grand Tourer Coupe",
+  "triangles": 19884,
+  "dims_m": [
+   "0.8604",
+   "0.5936",
+   "1.8997"
+  ],
+  "source": "https://mint.gg/free-3d-models/grand-tourer-coupe",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/vintage-police-car.glb",
+  "name": "Vintage Police Car",
+  "triangles": 19884,
+  "dims_m": [
+   "0.7141",
+   "0.76",
+   "1.9088"
+  ],
+  "source": "https://mint.gg/free-3d-models/vintage-police-car",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/champagne-gold-suv.glb",
+  "name": "Champagne Gold SUV",
+  "triangles": 19886,
+  "dims_m": [
+   "0.8744",
+   "0.7784",
+   "1.9017"
+  ],
+  "source": "https://mint.gg/free-3d-models/champagne-gold-suv",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/green-city-car.glb",
+  "name": "Green City Car",
+  "triangles": 19886,
+  "dims_m": [
+   "1.16",
+   "1.2513",
+   "1.8981"
+  ],
+  "source": "https://mint.gg/free-3d-models/green-city-car",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/white-coupe-suv.glb",
+  "name": "White Coupe SUV",
+  "triangles": 19888,
+  "dims_m": [
+   "0.8454",
+   "0.6329",
+   "1.8947"
+  ],
+  "source": "https://mint.gg/free-3d-models/white-coupe-suv",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/electric-bike.glb",
+  "name": "Electric Bike",
+  "triangles": 19898,
+  "dims_m": [
+   "0.7504",
+   "1.2547",
+   "1.9004"
+  ],
+  "source": "https://mint.gg/free-3d-models/electric-bike",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/pink-convertible-car.glb",
+  "name": "Pink Convertible Car",
+  "triangles": 19898,
+  "dims_m": [
+   "0.796",
+   "0.6434",
+   "1.9008"
+  ],
+  "source": "https://mint.gg/free-3d-models/pink-convertible-car",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/plumber-work-van.glb",
+  "name": "Plumber Work Van",
+  "triangles": 19900,
+  "dims_m": [
+   "0.8446",
+   "1.0068",
+   "1.897"
+  ],
+  "source": "https://mint.gg/free-3d-models/plumber-work-van",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/electric-school-bus.glb",
+  "name": "Electric School Bus",
+  "triangles": 19906,
+  "dims_m": [
+   "0.6619",
+   "0.7224",
+   "1.8887"
+  ],
+  "source": "https://mint.gg/free-3d-models/electric-school-bus",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/teardrop-camper-trailer.glb",
+  "name": "Teardrop Camper Trailer",
+  "triangles": 19908,
+  "dims_m": [
+   "0.8848",
+   "1.1825",
+   "1.8965"
+  ],
+  "source": "https://mint.gg/free-3d-models/teardrop-camper-trailer",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/brown-suv.glb",
+  "name": "Brown SUV",
+  "triangles": 19916,
+  "dims_m": [
+   "0.9217",
+   "1.0819",
+   "1.9013"
+  ],
+  "source": "https://mint.gg/free-3d-models/brown-suv",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/1950s-classic-station-wagon.glb",
+  "name": "1950s Classic Station Wagon",
+  "triangles": 19918,
+  "dims_m": [
+   "0.7194",
+   "0.6053",
+   "1.9052"
+  ],
+  "source": "https://mint.gg/free-3d-models/1950s-classic-station-wagon",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/vintage-army-scout-car.glb",
+  "name": "Vintage Army Scout Car",
+  "triangles": 19920,
+  "dims_m": [
+   "1.1955",
+   "1.2344",
+   "1.9092"
+  ],
+  "source": "https://mint.gg/free-3d-models/vintage-army-scout-car",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/yellow-subcompact-crossover.glb",
+  "name": "Yellow Subcompact Crossover",
+  "triangles": 19926,
+  "dims_m": [
+   "0.9859",
+   "0.8846",
+   "1.9048"
+  ],
+  "source": "https://mint.gg/free-3d-models/yellow-subcompact-crossover",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/1950s-tailfin-convertible.glb",
+  "name": "1950s Tailfin Convertible",
+  "triangles": 19932,
+  "dims_m": [
+   "0.7073",
+   "0.4858",
+   "1.9114"
+  ],
+  "source": "https://mint.gg/free-3d-models/1950s-tailfin-convertible",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/cafe-racer-motorcycle.glb",
+  "name": "Cafe Racer Motorcycle",
+  "triangles": 19932,
+  "dims_m": [
+   "0.906",
+   "1.2028",
+   "1.8994"
+  ],
+  "source": "https://mint.gg/free-3d-models/cafe-racer-motorcycle",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/mining-haul-truck.glb",
+  "name": "Mining Haul Truck",
+  "triangles": 19934,
+  "dims_m": [
+   "0.9415",
+   "1.4872",
+   "1.8897"
+  ],
+  "source": "https://mint.gg/free-3d-models/mining-haul-truck",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/1990s-family-sedan.glb",
+  "name": "1990s Family Sedan",
+  "triangles": 19938,
+  "dims_m": [
+   "0.8039",
+   "0.6113",
+   "1.8994"
+  ],
+  "source": "https://mint.gg/free-3d-models/1990s-family-sedan",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/black-car.glb",
+  "name": "Black Car",
+  "triangles": 19940,
+  "dims_m": [
+   "0.8496",
+   "0.5962",
+   "1.8952"
+  ],
+  "source": "https://mint.gg/free-3d-models/black-car",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/luxury-station-wagon.glb",
+  "name": "Luxury Station Wagon",
+  "triangles": 19944,
+  "dims_m": [
+   "0.7774",
+   "0.5413",
+   "1.8978"
+  ],
+  "source": "https://mint.gg/free-3d-models/luxury-station-wagon",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/1960s-british-roadster.glb",
+  "name": "1960s British Roadster",
+  "triangles": 19946,
+  "dims_m": [
+   "0.76",
+   "0.5992",
+   "1.9123"
+  ],
+  "source": "https://mint.gg/free-3d-models/1960s-british-roadster",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/camper-van-with-awning.glb",
+  "name": "Camper Van With Awning",
+  "triangles": 19946,
+  "dims_m": [
+   "1.1856",
+   "0.8585",
+   "1.91"
+  ],
+  "source": "https://mint.gg/free-3d-models/camper-van-with-awning",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/vintage-tow-truck.glb",
+  "name": "Vintage Tow Truck",
+  "triangles": 19948,
+  "dims_m": [
+   "0.7386",
+   "0.8231",
+   "1.9002"
+  ],
+  "source": "https://mint.gg/free-3d-models/vintage-tow-truck",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/green-compact-crossover-suv.glb",
+  "name": "Green Compact Crossover SUV",
+  "triangles": 19952,
+  "dims_m": [
+   "0.9183",
+   "0.8281",
+   "1.9025"
+  ],
+  "source": "https://mint.gg/free-3d-models/green-compact-crossover-suv",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/teal-compact-hatchback.glb",
+  "name": "Teal Compact Hatchback",
+  "triangles": 19954,
+  "dims_m": [
+   "0.9164",
+   "0.7427",
+   "1.899"
+  ],
+  "source": "https://mint.gg/free-3d-models/teal-compact-hatchback",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/blue-recycling-truck.glb",
+  "name": "Blue Recycling Truck",
+  "triangles": 19956,
+  "dims_m": [
+   "1.4933",
+   "0.8377",
+   "1.895"
+  ],
+  "source": "https://mint.gg/free-3d-models/blue-recycling-truck",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/drag-racing-muscle-car.glb",
+  "name": "Drag Racing Muscle Car",
+  "triangles": 19956,
+  "dims_m": [
+   "0.7514",
+   "0.6196",
+   "1.9107"
+  ],
+  "source": "https://mint.gg/free-3d-models/drag-racing-muscle-car",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/black-city-taxi.glb",
+  "name": "Black City Taxi",
+  "triangles": 19958,
+  "dims_m": [
+   "0.817",
+   "0.8483",
+   "1.9091"
+  ],
+  "source": "https://mint.gg/free-3d-models/black-city-taxi",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/brown-sedan-car.glb",
+  "name": "Brown Sedan Car",
+  "triangles": 19968,
+  "dims_m": [
+   "0.8038",
+   "0.594",
+   "1.8978"
+  ],
+  "source": "https://mint.gg/free-3d-models/brown-sedan-car",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/shooting-brake-wagon.glb",
+  "name": "Shooting Brake Wagon",
+  "triangles": 19968,
+  "dims_m": [
+   "0.8347",
+   "0.5548",
+   "1.8947"
+  ],
+  "source": "https://mint.gg/free-3d-models/shooting-brake-wagon",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/black-suv.glb",
+  "name": "Black SUV",
+  "triangles": 19974,
+  "dims_m": [
+   "0.8823",
+   "0.8337",
+   "1.8845"
+  ],
+  "source": "https://mint.gg/free-3d-models/black-suv",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/gold-sports-car.glb",
+  "name": "Gold Sports Car",
+  "triangles": 19974,
+  "dims_m": [
+   "0.9102",
+   "0.5388",
+   "1.9007"
+  ],
+  "source": "https://mint.gg/free-3d-models/gold-sports-car",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/1980s-wedge-sports-car.glb",
+  "name": "1980s Wedge Sports Car",
+  "triangles": 19976,
+  "dims_m": [
+   "0.9254",
+   "0.5341",
+   "1.8944"
+  ],
+  "source": "https://mint.gg/free-3d-models/1980s-wedge-sports-car",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/rally-raid-suv.glb",
+  "name": "Rally Raid SUV",
+  "triangles": 19978,
+  "dims_m": [
+   "0.8673",
+   "0.9532",
+   "1.8912"
+  ],
+  "source": "https://mint.gg/free-3d-models/rally-raid-suv",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/white-compact-coupe.glb",
+  "name": "White Compact Coupe",
+  "triangles": 19978,
+  "dims_m": [
+   "0.8537",
+   "0.63",
+   "1.8953"
+  ],
+  "source": "https://mint.gg/free-3d-models/white-compact-coupe",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/military-utility-4x4.glb",
+  "name": "Military Utility 4x4",
+  "triangles": 19980,
+  "dims_m": [
+   "0.9722",
+   "1.0196",
+   "1.9001"
+  ],
+  "source": "https://mint.gg/free-3d-models/military-utility-4x4",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/police-pickup-truck.glb",
+  "name": "Police Pickup Truck",
+  "triangles": 19982,
+  "dims_m": [
+   "0.7887",
+   "0.6963",
+   "1.8971"
+  ],
+  "source": "https://mint.gg/free-3d-models/police-pickup-truck",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/1990s-supercar.glb",
+  "name": "1990s Supercar",
+  "triangles": 19984,
+  "dims_m": [
+   "0.8615",
+   "0.5585",
+   "1.9019"
+  ],
+  "source": "https://mint.gg/free-3d-models/1990s-supercar",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/yellow-taxi-van.glb",
+  "name": "Yellow Taxi Van",
+  "triangles": 19984,
+  "dims_m": [
+   "0.9086",
+   "0.8069",
+   "1.8997"
+  ],
+  "source": "https://mint.gg/free-3d-models/yellow-taxi-van",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/white-sports-car.glb",
+  "name": "White Sports Car",
+  "triangles": 19986,
+  "dims_m": [
+   "0.9189",
+   "0.5456",
+   "1.8996"
+  ],
+  "source": "https://mint.gg/free-3d-models/white-sports-car",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/japanese-style-police-car.glb",
+  "name": "Japanese-Style Police Car",
+  "triangles": 19990,
+  "dims_m": [
+   "0.8205",
+   "0.7184",
+   "1.899"
+  ],
+  "source": "https://mint.gg/free-3d-models/japanese-style-police-car",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/passenger-minibus.glb",
+  "name": "Passenger Minibus",
+  "triangles": 19990,
+  "dims_m": [
+   "0.5977",
+   "0.7721",
+   "1.8982"
+  ],
+  "source": "https://mint.gg/free-3d-models/passenger-minibus",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/orange-city-car.glb",
+  "name": "Orange City Car",
+  "triangles": 19992,
+  "dims_m": [
+   "1.3426",
+   "1.3707",
+   "1.8931"
+  ],
+  "source": "https://mint.gg/free-3d-models/orange-city-car",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/orange-dirt-bike.glb",
+  "name": "Orange Dirt Bike",
+  "triangles": 19994,
+  "dims_m": [
+   "0.8654",
+   "1.3429",
+   "1.8972"
+  ],
+  "source": "https://mint.gg/free-3d-models/orange-dirt-bike",
+  "license": "CC0-1.0"
+ },
+ {
+  "file": "vehicles/realistic/champagne-luxury-sedan.glb",
+  "name": "Champagne Luxury Sedan",
+  "triangles": 19996,
+  "dims_m": [
+   "0.7913",
+   "0.5633",
+   "1.9024"
+  ],
+  "source": "https://mint.gg/free-3d-models/champagne-luxury-sedan",
+  "license": "CC0-1.0"
+ }
+]
