@@ -240,6 +240,9 @@ bool loadGltfModel(VulkanEngine* engine, const std::string& path, const std::str
 
     // ---------- Materiaux ----------
     std::vector<std::string> materialIds(data->materials_count);
+    // Rocketbox : le materiau "*_opacity" (cheveux en meches, cils) a perdu sa texture a l'export glTF.
+    // Rendu tel quel, il dessine un quadrillage blanc sur la tete : on masque ces primitives.
+    std::vector<bool> hiddenMaterial(data->materials_count, false);
     for (cgltf_size m = 0; m < data->materials_count; ++m) {
         const cgltf_material& mat = data->materials[m];
         PbrMaterialDesc desc;
@@ -257,10 +260,16 @@ bool loadGltfModel(VulkanEngine* engine, const std::string& path, const std::str
         if (mat.has_emissive_strength) desc.emissive = desc.emissive * mat.emissive_strength.emissive_strength;
         desc.doubleSided = mat.double_sided;
         desc.alphaBlend = mat.alpha_mode == cgltf_alpha_mode_blend;
+        if (mat.alpha_mode == cgltf_alpha_mode_mask) desc.alphaCutoff = std::max(0.01f, mat.alpha_cutoff);
         if (mat.has_transmission && mat.transmission.transmission_factor > 0.01f) {
             // Vitres : approximation de la transmission par de la transparence
             desc.alphaBlend = true;
             desc.baseColor.w = std::min(desc.baseColor.w, 1.0f - 0.7f * mat.transmission.transmission_factor);
+        }
+        {
+            std::string name = mat.name ? mat.name : "";
+            bool noTexture = !(mat.has_pbr_metallic_roughness && mat.pbr_metallic_roughness.base_color_texture.texture);
+            if (noTexture && name.size() >= 8 && name.compare(name.size() - 8, 8, "_opacity") == 0) hiddenMaterial[m] = true;
         }
         materialIds[m] = modelId + "/mat" + std::to_string(m);
         engine->registerPbrMaterial(materialIds[m], desc);
@@ -278,6 +287,7 @@ bool loadGltfModel(VulkanEngine* engine, const std::string& path, const std::str
         for (cgltf_size pi = 0; pi < mesh.primitives_count; ++pi) {
             const cgltf_primitive& prim = mesh.primitives[pi];
             if (prim.type != cgltf_primitive_type_triangles) continue;
+            if (prim.material && hiddenMaterial[prim.material - data->materials]) continue;
 
             const cgltf_accessor *aPos = nullptr, *aNrm = nullptr, *aUV0 = nullptr, *aUV1 = nullptr, *aJ = nullptr, *aW = nullptr;
             for (cgltf_size a = 0; a < prim.attributes_count; ++a) {

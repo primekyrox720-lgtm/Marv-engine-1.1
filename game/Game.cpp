@@ -247,7 +247,10 @@ void Game::buildWorld() {
         }
         people_.push_back(std::move(p));
     }
-    if (player_) camYaw_ = player_->yaw;
+    if (player_) {
+        camYaw_ = player_->yaw;
+        camPivot_ = player_->pos + Vec3{0, 1.48f, 0};
+    }
     LOGI("Monde construit: %zu voitures, %zu personnages", cars_.size(), people_.size());
 }
 
@@ -339,7 +342,7 @@ void Game::onTouchMove(int id, float x, float y) {
         if (t.id != id) continue;
         if (t.role == BTN_CAMERA) {
             camYaw_ -= (x - t.x) * 0.006f;
-            camPitch_ = clampf(camPitch_ + (y - t.y) * 0.004f, -0.1f, 1.2f);
+            camPitch_ = clampf(camPitch_ + (y - t.y) * 0.004f, -0.45f, 1.1f);
             camIdle_ = 0.0f;
         }
         t.x = x; t.y = y;
@@ -774,34 +777,96 @@ void Game::computeCarGlobals(CarInstance& car) {
 }
 
 void Game::updateCamera(float dt) {
+    // Camera inspiree de Rockstar (GTA IV / V) :
+    //  - a pied : camera par-dessus l'epaule droite, perso decale a gauche de l'ecran, proche et basse ;
+    //    elle recule et elargit le champ quand on sprinte, se recentre derriere le perso apres 1,5 s sans toucher.
+    //  - en voiture : camera de poursuite avec du retard (inertie), qui anticipe la trajectoire,
+    //    recule, monte et elargit le champ avec la vitesse ; leger tremblement a grande vitesse.
+    //  - anti-collision : un rayon du pivot vers la camera raccourcit le bras s'il touche un mur ou une voiture
+    //    (instantane), puis le bras se rallonge doucement.
     if (!player_) return;
     camIdle_ += dt;
-    Vec3 target;
-    float dist = camDist_;
+    auto damp = [dt](float rate) { return 1.0f - std::exp(-rate * dt); };
+
+    const bool inCar = playerCar_ && player_->state != PersonState::OnFoot && player_->state != PersonState::WalkToCar &&
+                       player_->state != PersonState::GettingUp && player_->state != PersonState::Ragdoll;
+    const bool driving = inCar && player_->state == PersonState::Driving;
+
+    Vec3 pivotTarget;
+    float wantDist, wantShoulder, wantFov, pivotRate;
+    float pitch = camPitch_;
+    uint32_t ignoreBody = 0xffffffff;
+
     if (player_->state == PersonState::Ragdoll) {
-        target = player_->ragdoll.pelvisPosition() + Vec3{0, 0.6f, 0};
-        dist = 5.0f;
-    } else if (playerCar_ && player_->state != PersonState::OnFoot && player_->state != PersonState::WalkToCar &&
-               player_->state != PersonState::GettingUp) {
+        pivotTarget = player_->ragdoll.pelvisPosition() + Vec3{0, 0.7f, 0};
+        wantDist = 4.2f; wantShoulder = 0.0f; wantFov = 55.0f; pivotRate = 6.0f;
+    } else if (inCar) {
         Mat4 cw = playerCar_->vehicle.transform();
-        target = cw.transformPoint({0, 1.1f, 0.5f});
-        dist = player_->state == PersonState::Driving ? 7.0f : 5.0f;
-        if (player_->state == PersonState::Driving && camIdle_ > 1.2f) {
+        ignoreBody = playerCar_->vehicle.bodyId();
+        float spd = playerCar_->vehicle.speedKmh();
+        float t = clampf(spd / 140.0f, 0.0f, 1.0f);
+        // Anticipation : on regarde un peu la ou va la voiture (vitesse laterale en virage)
+        Vec3 vel = playerCar_->vehicle.velocity();
+        vel.y = 0;
+        camLookAhead_ = lerp(camLookAhead_, vel * 0.12f, damp(3.0f));
+        pivotTarget = cw.transformPoint({0, 1.35f, 0.3f}) + camLookAhead_;
+        wantDist = driving ? 6.2f + 2.0f * t : 5.0f;
+        wantShoulder = 0.0f;
+        wantFov = driving ? 55.0f + 17.0f * t : 52.0f;
+        pivotRate = driving ? 7.0f : 10.0f;
+        // Retour automatique derriere la voiture, d'autant plus vite qu'on roule vite
+        if (driving && camIdle_ > 1.0f) {
             float carYaw = yawOf(cw);
-            float spd = playerCar_->vehicle.speedKmh();
-            if (spd > 3.0f) camYaw_ = approachAngle(camYaw_, carYaw, (1.5f + spd * 0.03f) * dt);
+            Vec3 fwd = playerCar_->vehicle.forward();
+            float fwdSpeed = vel.x * fwd.x + vel.z * fwd.z;
+            if (spd > 4.0f && fwdSpeed > -1.0f) camYaw_ = approachAngle(camYaw_, carYaw, (0.9f + spd * 0.025f) * dt);
+            pitch = camPitch_ = camPitch_ + (0.16f - camPitch_) * damp(1.5f);
         }
+        camCarPitch_ += (0.05f * t - camCarPitch_) * damp(2.0f);
+        pitch += camCarPitch_;
     } else {
-        target = player_->pos + Vec3{0, 1.55f, 0};
+        pivotTarget = player_->pos + Vec3{0, 1.48f, 0};
         float sp = length(Vec3{player_->velocity.x, 0, player_->velocity.z});
-        if (camIdle_ > 1.5f && sp > 0.5f) camYaw_ = approachAngle(camYaw_, player_->yaw, 1.2f * dt);
+        bool sprinting = held(BTN_SPRINT) && sp > 3.0f;
+        wantDist = camDist_ + (sprinting ? 0.6f : 0.0f);
+        wantShoulder = 0.45f;
+        wantFov = sprinting ? 58.0f : 52.0f;
+        pivotRate = 14.0f;
+        if (camIdle_ > 1.5f && sp > 0.5f) camYaw_ = approachAngle(camYaw_, player_->yaw, 1.4f * dt);
+        if (camIdle_ > 2.5f) camPitch_ += (0.18f - camPitch_) * damp(0.8f);
     }
+
+    camPivot_ = lerp(camPivot_, pivotTarget, damp(pivotRate));
+    camShoulder_ += (wantShoulder - camShoulder_) * damp(5.0f);
+    camFov_ += (wantFov - camFov_) * damp(3.0f);
+
     Vec3 look = yawDir(camYaw_);
-    Vec3 desired = target - look * (dist * std::cos(camPitch_)) + Vec3{0, dist * std::sin(camPitch_), 0};
-    desired.y = std::max(desired.y, 0.3f);
-    float k = 1.0f - std::exp(-10.0f * dt);
-    camPos_ = lerp(camPos_, desired, k);
-    camTarget_ = lerp(camTarget_, target, std::min(1.0f, k * 1.5f));
+    Vec3 right = cross(look, Vec3{0, 1, 0});
+    Vec3 pivot = camPivot_ + right * camShoulder_;
+    Vec3 back = look * (-std::cos(pitch)) + Vec3{0, std::sin(pitch), 0};
+
+    // Anti-collision (sphere approximee par une marge de 0,25 m)
+    float allowed = wantDist;
+    float frac = 1.0f;
+    if (physics_.castRay(pivot, pivot + back * (wantDist + 0.25f), frac, ignoreBody))
+        allowed = std::max(0.6f, frac * (wantDist + 0.25f) - 0.25f);
+    if (allowed < camDistSmooth_) camDistSmooth_ = allowed;               // rentre tout de suite
+    else camDistSmooth_ += (allowed - camDistSmooth_) * damp(2.5f);        // ressort doucement
+
+    Vec3 pos = pivot + back * camDistSmooth_;
+    pos.y = std::max(pos.y, 0.25f);
+
+    // Tremblement leger a grande vitesse (voiture)
+    if (driving) {
+        float spd = playerCar_->vehicle.speedKmh();
+        float shake = clampf((spd - 90.0f) / 80.0f, 0.0f, 1.0f) * 0.025f;
+        pos.y += shake * std::sin(time_ * 37.0f);
+        pos = pos + right * (shake * 0.7f * std::sin(time_ * 23.0f + 1.3f));
+    }
+
+    camPos_ = pos;
+    // On vise devant le pivot pour que le perso reste decale a gauche (epaule) et l'horizon bien visible
+    camTarget_ = pivot + look * (2.0f * std::cos(pitch)) + Vec3{0, -0.05f, 0};
 }
 
 // ---------------------------------------------------------------------------
@@ -809,9 +874,7 @@ void Game::updateCamera(float dt) {
 // ---------------------------------------------------------------------------
 void Game::render(float dt) {
     if (!engine_) return;
-    float fov = 60.0f;
-    if (playerCar_ && player_ && player_->state == PersonState::Driving) fov = 60.0f + std::min(15.0f, playerCar_->vehicle.speedKmh() * 0.08f);
-    engine_->setCamera(camPos_, camTarget_, fov);
+    engine_->setCamera(camPos_, camTarget_, camFov_);
 
     for (auto& c : cars_) {
         computeCarGlobals(*c);

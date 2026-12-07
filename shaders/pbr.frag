@@ -76,7 +76,15 @@ vec3 aces(vec3 x) {
 
 void main() {
     vec4 albedo = texture(uAlbedo, inUV0) * pc.baseColor;
-    if (pc.emissive.w > 0.0 && albedo.a < pc.emissive.w) discard;
+    // Alpha : -1 = transparent (verre), 0 = opaque, > 0 = alpha test (cheveux, grillages, feuillages).
+    // Avec le MSAA + alpha-to-coverage, on "aiguise" l'alpha autour du seuil : bords lisses sans tri.
+    float outAlpha = 1.0;
+    if (pc.emissive.w > 0.0) {
+        outAlpha = clamp((albedo.a - pc.emissive.w) / max(fwidth(albedo.a), 1e-4) + 0.5, 0.0, 1.0);
+        if (outAlpha <= 0.0) discard;
+    } else if (pc.emissive.w < 0.0) {
+        outAlpha = albedo.a;
+    }
 
     vec3 N = normalize(inNormal);
     if (!gl_FrontFacing) N = -N;
@@ -113,7 +121,15 @@ void main() {
     float shadow = shadowFactor(inWorldPos, N, NdL);
     vec3 direct = (diffuse + spec) * frame.sunColor.rgb * NdL * shadow;
     vec3 hemi = mix(frame.groundAmbient.rgb, frame.skyAmbient.rgb, N.y * 0.5 + 0.5);
-    vec3 ambient = hemi * (albedo.rgb * (1.0 - metal) + F0 * (1.0 - rough) * 0.5) * ao;
+    // Reflet du ciel (approximation d'environnement) : carrosseries, vitres et sol lisse captent l'horizon.
+    // Fresnel dependant de la rugosite : fort en incidence rasante, quasi nul sur les surfaces mates.
+    vec3 R = reflect(-V, N);
+    vec3 envSky = mix(frame.groundAmbient.rgb, frame.skyAmbient.rgb * 1.25, smoothstep(-0.25, 0.45, R.y));
+    vec3 Fr = F0 + (max(vec3(1.0 - rough), F0) - F0) * pow(1.0 - NdV, 5.0);
+    float specOcc = clamp(ao * (1.0 - rough * 0.6), 0.0, 1.0);
+    // Le soleil masque par l'ombre portee assombrit aussi un peu le reflet (evite les carrosseries "fluo" a l'ombre)
+    float envShadow = mix(0.55, 1.0, shadow);
+    vec3 ambient = hemi * albedo.rgb * (1.0 - metal) * ao + envSky * Fr * specOcc * envShadow;
     vec3 color = direct + ambient;
 
     // Lumieres dynamiques : lampadaires, phares (spots), gyrophares...
@@ -145,5 +161,5 @@ void main() {
     color = aces(color);
     color = mix(frame.fog.rgb, color, inFog);
     if (frame.camPos.w > 0.5) color = pow(color, vec3(1.0 / 2.2));
-    outColor = vec4(color, albedo.a);
+    outColor = vec4(color, outAlpha);
 }

@@ -42,6 +42,9 @@ public:
     JPH::TempAllocator* temp() { return temp_.get(); }
     JPH::BodyInterface& bodies();
     Vec3 gravity() const;
+    // Lancer de rayon contre le decor et les vehicules (ignore les ragdolls et le corps ignoreBody).
+    // Retourne true si touche, fraction = position de l'impact entre from (0) et to (1).
+    bool castRay(Vec3 from, Vec3 to, float& fraction, uint32_t ignoreBody = 0xffffffff) const;
 
 private:
     std::unique_ptr<JPH::TempAllocator> temp_;

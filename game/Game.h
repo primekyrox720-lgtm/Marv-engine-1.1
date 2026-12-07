@@ -130,10 +130,16 @@ private:
     Person* player_ = nullptr;
     phys::Character playerController_;
 
-    // Camera
+    // Camera facon Rockstar (GTA) : epaule a pied, poursuite en voiture, anti-collision
     Vec3 camPos_{0, 3, -8}, camTarget_{0, 1, 0};
-    float camYaw_ = 3.14159f, camPitch_ = 0.3f, camDist_ = 4.5f;
+    float camYaw_ = 3.14159f, camPitch_ = 0.18f, camDist_ = 3.4f;
     float camIdle_ = 0.0f;
+    Vec3 camPivot_{0, 1.5f, 0};    // point suivi, lisse (amorti)
+    float camDistSmooth_ = 3.4f;   // distance courante (raccourcie par les murs, revient doucement)
+    float camShoulder_ = 0.45f;    // decalage epaule droite (lisse)
+    float camFov_ = 52.0f;         // champ de vision courant (lisse)
+    float camCarPitch_ = 0.0f;     // inclinaison supplementaire en voiture (vitesse)
+    Vec3 camLookAhead_;            // anticipation de la trajectoire en voiture
 
     // Tactile
     std::vector<TouchState> touches_;
