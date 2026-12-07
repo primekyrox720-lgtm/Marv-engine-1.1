@@ -8,10 +8,8 @@
 #define LOGI(...) __android_log_print(ANDROID_LOG_INFO, "MarvGame", __VA_ARGS__)
 
 namespace {
-// Points d'interaction avec la portiere conducteur (espace voiture, avant = +Z, gauche = +X)
-const Vec3 kDoorStand{1.32f, 0.0f, 0.05f};   // devant la portiere, a l'exterieur
-const Vec3 kDoorIn{0.98f, 0.0f, -0.25f};     // dans l'ouverture de la portiere
-const Vec3 kSeat{0.37f, 0.08f, -0.38f};      // siege conducteur
+// Les points d'interaction avec la portiere conducteur (espace voiture, avant = +Z, gauche = +X)
+// sont calcules par voiture dans addCar (CarInstance::doorStand / doorIn / seat).
 const float kDoorOpenAngle = 1.15f;          // ~66 degres
 const float kBailOutKmh = 28.0f;
 
@@ -29,6 +27,11 @@ Quat yawQuat(float yaw) { return Quat::fromAxisAngle({0, 1, 0}, yaw); }
 Vec3 yawDir(float yaw) { return {std::sin(yaw), 0.0f, std::cos(yaw)}; }
 float yawOf(const Mat4& m) { Vec3 f = m.transformDir({0, 0, 1}); return std::atan2(f.x, f.z); }
 Mat4 rigid(Vec3 p, float yaw) { return Mat4::fromTRS(p, yawQuat(yaw), Vec3{1, 1, 1}); }
+Vec3 nodeWorldPos(const Model& m, int n) {
+    Mat4 w = m.localMatrix(n);
+    for (int p = m.nodes[n].parent; p >= 0; p = m.nodes[p].parent) w = m.localMatrix(p) * w;
+    return w.transformPoint(Vec3{0, 0, 0});
+}
 
 MeshData makeGroundTile(float size, float uvRepeat) {
     MeshData m;
@@ -189,7 +192,10 @@ void Game::buildWorld() {
     }
     e.registerWorldChunks(chunks);
 
-    auto addCar = [&](Model& model, Vec3 pos, float yaw) -> CarInstance* {
+    // animatedDoors = false : modele dont les portieres sont inutilisables. C'est le cas des LOD2 de la
+    // berline et de la police : la simplification a fondu la tole des portes dans la carrosserie et
+    // reduit chaque portiere a quelques triangles de 2,3 m de long (les "pics" quand elles s'ouvraient).
+    auto addCar = [&](Model& model, Vec3 pos, float yaw, bool animatedDoors) -> CarInstance* {
         if (model.nodes.empty()) return nullptr;
         auto car = std::make_unique<CarInstance>();
         car->model = &model;
@@ -197,17 +203,31 @@ void Game::buildWorld() {
         const char* doors[4] = {"door_FL", "door_FR", "door_RL", "door_RR"};
         const char* wheels[4] = {"steer_FL", "steer_FR", "wheel_RL", "wheel_RR"};
         for (int i = 0; i < 4; ++i) {
-            car->doorNodes[i] = model.findNode(doors[i]);
+            car->doorNodes[i] = animatedDoors ? model.findNode(doors[i]) : -1;
             car->wheelNodes[i] = model.findNode(wheels[i]);
         }
         car->steeringWheelNode = model.findNode("steering_wheel");
+        // Cote conducteur = cote du volant (le taxi est en conduite a droite). Les points sont
+        // places par rapport a la charniere de la portiere (X) et au volant (Z), calibres sur la berline.
+        if (car->steeringWheelNode >= 0) {
+            Vec3 wheel = nodeWorldPos(model, car->steeringWheelNode);
+            float side = wheel.x >= 0.0f ? 1.0f : -1.0f;
+            car->driverSide = side;
+            car->driverDoor = side > 0.0f ? 0 : 1;
+            int hingeNode = model.findNode(doors[car->driverDoor]);
+            float hingeX = hingeNode >= 0 ? std::fabs(nodeWorldPos(model, hingeNode).x) : 0.86f;
+            car->seat = {wheel.x, 0.08f, wheel.z - 0.365f};
+            car->doorIn = {side * (hingeX + 0.12f), 0.0f, car->seat.z + 0.13f};
+            car->doorStand = {side * (hingeX + 0.46f), 0.0f, car->seat.z + 0.43f};
+        }
         car->vehicle.setInput(0, 0, 0, true);
         cars_.push_back(std::move(car));
         return cars_.back().get();
     };
-    playerCar_ = addCar(sedan_, {0.0f, 0.3f, 0.0f}, 0.0f);
-    addCar(taxi_, {-6.5f, 0.3f, 5.0f}, 0.25f);
-    if (CarInstance* cop = addCar(police_, {7.0f, 0.3f, -7.0f}, -0.5f)) cop->siren = true;
+    // Le taxi (LOD1, vraies portieres) est la voiture du joueur. Berline et police : decor, portes fermees.
+    playerCar_ = addCar(taxi_, {0.0f, 0.3f, 0.0f}, 0.0f, true);
+    addCar(sedan_, {-6.5f, 0.3f, 5.0f}, 0.25f, false);
+    if (CarInstance* cop = addCar(police_, {7.0f, 0.3f, -7.0f}, -0.5f, false)) cop->siren = true;
 
     // Joueur + pietons
     const Vec3 npcPaths[3][2] = {{{-12, 0, 14}, {12, 0, 14}}, {{-9, 0, -16}, {-9, 0, 16}}, {{16, 0, -12}, {3, 0, -12}}};
@@ -343,7 +363,7 @@ Mat4 Game::personWorld(const Person& p) const {
 
 bool Game::nearDriverDoor() const {
     if (!player_ || !playerCar_ || player_->state != PersonState::OnFoot) return false;
-    Vec3 door = playerCar_->vehicle.transform().transformPoint(kDoorStand);
+    Vec3 door = playerCar_->vehicle.transform().transformPoint(playerCar_->doorStand);
     Vec3 d = door - player_->pos;
     d.y = 0;
     return length(d) < 3.0f;
@@ -407,6 +427,12 @@ void Game::updatePlayer(float dt) {
     p.stateTime += dt;
     CarInstance* car = playerCar_;
     Mat4 carWorld = car ? car->vehicle.transform() : Mat4::identity();
+    // Portiere conducteur : les angles sont ecrits pour une conduite a gauche (+X) et inverses (miroir X) sinon
+    const int dd = car ? car->driverDoor : 0;
+    const float sd = car ? car->driverSide : 1.0f;
+    const Vec3 kDoorStand = car ? car->doorStand : Vec3{};
+    const Vec3 kDoorIn = car ? car->doorIn : Vec3{};
+    const Vec3 kSeat = car ? car->seat : Vec3{};
 
     switch (p.state) {
     case PersonState::OnFoot: {
@@ -442,17 +468,17 @@ void Game::updatePlayer(float dt) {
             p.stateTime = 0;
             p.pos = kDoorStand;
             p.yaw = wrapAngle(p.yaw - yawOf(carWorld));
-            car->doorTarget[0] = kDoorOpenAngle;
+            car->doorTarget[dd] = kDoorOpenAngle;
             if (audioReady_) audio_.doorOpen();
         }
         break;
     }
     case PersonState::OpeningDoor:
-        p.yaw = approachAngle(p.yaw, -kPi * 0.5f, 6.0f * dt);
+        p.yaw = approachAngle(p.yaw, sd * -kPi * 0.5f, 6.0f * dt);
         if (p.stateTime > 0.55f) {
             p.state = PersonState::GettingIn;
             p.stateTime = 0;
-            p.yaw = -kPi * 0.5f;
+            p.yaw = sd * -kPi * 0.5f;
         }
         break;
     case PersonState::GettingIn: {
@@ -461,11 +487,11 @@ void Game::updatePlayer(float dt) {
         if (t < turn) {
             float k = smoothstep01(t / turn);
             p.pos = lerp(kDoorStand, kDoorIn, k);
-            p.yaw = -kPi * 0.5f - kPi * k;            // se retourne pour s'asseoir dos au siege
+            p.yaw = sd * (-kPi * 0.5f - kPi * k);            // se retourne pour s'asseoir dos au siege
         } else {
             float k = smoothstep01((t - turn) / (total - turn));
             p.pos = lerp(kDoorIn, kSeat, k);
-            p.yaw = -kPi * 1.5f - kPi * 0.5f * k;     // pivote les jambes vers l'avant
+            p.yaw = sd * (-kPi * 1.5f - kPi * 0.5f * k);     // pivote les jambes vers l'avant
             if (p.anim.currentClip() != p.clips.sitDown && p.clips.sitDown >= 0) {
                 float dur = clips_[3].duration > 0 ? clips_[3].duration : 1.0f;
                 p.anim.play(p.clips.sitDown, 0.2f, dur / (total - turn), true);
@@ -476,12 +502,12 @@ void Game::updatePlayer(float dt) {
             p.stateTime = 0;
             p.pos = kSeat;
             p.yaw = 0.0f;
-            car->doorTarget[0] = 0.0f;
+            car->doorTarget[dd] = 0.0f;
         }
         break;
     }
     case PersonState::ClosingDoorIn:
-        if (car->doorAngle[0] <= 0.001f) {
+        if (car->doorAngle[dd] <= 0.001f) {
             if (audioReady_) audio_.doorClose();
             p.state = PersonState::Driving;
             p.stateTime = 0;
@@ -497,11 +523,11 @@ void Game::updatePlayer(float dt) {
         if (actionPressed_) {
             if (car->vehicle.speedKmh() > kBailOutKmh) {
                 // Sortie en marche : la portiere s'ouvre et le corps est ejecte (ragdoll)
-                car->doorAngle[0] = car->doorTarget[0] = kDoorOpenAngle;
-                Vec3 out = carWorld.transformPoint(kDoorIn + Vec3{0.55f, 0.0f, 0.0f});
-                Vec3 side = carWorld.transformDir({1, 0, 0});
+                car->doorAngle[dd] = car->doorTarget[dd] = kDoorOpenAngle;
+                Vec3 out = carWorld.transformPoint(kDoorIn + Vec3{sd * 0.55f, 0.0f, 0.0f});
+                Vec3 side = carWorld.transformDir({sd, 0, 0});
                 p.pos = {out.x, 0.0f, out.z};
-                p.yaw = yawOf(carWorld) + kPi * 0.5f;
+                p.yaw = yawOf(carWorld) + sd * kPi * 0.5f;
                 p.state = PersonState::OnFoot;  // pour personWorld
                 startRagdoll(p, car->vehicle.velocity() * 0.9f + side * 3.0f + Vec3{0, 1.5f, 0});
                 car->throttle = 0.0f;
@@ -517,12 +543,12 @@ void Game::updatePlayer(float dt) {
     case PersonState::OpeningDoorOut:
         car->throttle = 0.0f;
         car->vehicle.setInput(0, 0, 1.0f, true);
-        if (car->vehicle.speedKmh() < 3.0f && car->doorTarget[0] == 0.0f) {
-            car->doorTarget[0] = kDoorOpenAngle;
+        if (car->vehicle.speedKmh() < 3.0f && car->doorTarget[dd] == 0.0f) {
+            car->doorTarget[dd] = kDoorOpenAngle;
             if (audioReady_) audio_.doorOpen();
             p.stateTime = 0;
         }
-        if (car->doorTarget[0] > 0.0f && p.stateTime > 0.5f) {
+        if (car->doorTarget[dd] > 0.0f && p.stateTime > 0.5f) {
             p.state = PersonState::GettingOut;
             p.stateTime = 0;
             if (p.clips.standUp >= 0) {
@@ -538,21 +564,21 @@ void Game::updatePlayer(float dt) {
         if (t < stand) {
             float k = smoothstep01(t / stand);
             p.pos = lerp(kSeat, kDoorIn, k);
-            p.yaw = kPi * 0.5f * k;                   // pivote vers la portiere
+            p.yaw = sd * kPi * 0.5f * k;                   // pivote vers la portiere
         } else {
             float k = smoothstep01((t - stand) / (total - stand));
-            p.pos = lerp(kDoorIn, kDoorStand + Vec3{0.25f, 0, -0.3f}, k);
-            p.yaw = kPi * 0.5f + 0.6f * k;
+            p.pos = lerp(kDoorIn, kDoorStand + Vec3{sd * 0.25f, 0, -0.3f}, k);
+            p.yaw = sd * (kPi * 0.5f + 0.6f * k);
         }
         if (t >= total) {
             p.state = PersonState::ClosingDoorOut;
             p.stateTime = 0;
-            car->doorTarget[0] = 0.0f;
+            car->doorTarget[dd] = 0.0f;
         }
         break;
     }
     case PersonState::ClosingDoorOut:
-        if (car->doorAngle[0] <= 0.001f) {
+        if (car->doorAngle[dd] <= 0.001f) {
             if (audioReady_) audio_.doorClose();
             Vec3 w = carWorld.transformPoint(p.pos);
             p.yaw = wrapAngle(p.yaw + yawOf(carWorld));
@@ -704,9 +730,9 @@ void Game::updateCar(CarInstance& car, float dt) {
     }
     // Referme la portiere apres une ejection
     if (&car == playerCar_ && player_ && (player_->state == PersonState::Ragdoll || player_->state == PersonState::GettingUp ||
-                                          player_->state == PersonState::OnFoot) && car.doorTarget[0] > 0.0f &&
+                                          player_->state == PersonState::OnFoot) && car.doorTarget[car.driverDoor] > 0.0f &&
         player_->stateTime > 1.0f) {
-        car.doorTarget[0] = 0.0f;
+        car.doorTarget[car.driverDoor] = 0.0f;
     }
 }
 

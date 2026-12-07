@@ -21,6 +21,12 @@ struct CarInstance {
     int doorNodes[4] = {-1, -1, -1, -1};  // FL, FR, RL, RR
     int wheelNodes[4] = {-1, -1, -1, -1}; // steer_FL, steer_FR, wheel_RL, wheel_RR
     int steeringWheelNode = -1;
+    // Portiere conducteur (calculee depuis le modele : gauche = +X, droite = -X pour les conduites a droite)
+    int driverDoor = 0;        // index dans doorNodes (0 = FL, 1 = FR)
+    float driverSide = 1.0f;   // +1 = conducteur a gauche (+X), -1 = a droite (-X)
+    Vec3 doorStand{1.32f, 0.0f, 0.05f};   // devant la portiere, a l'exterieur
+    Vec3 doorIn{0.98f, 0.0f, -0.25f};     // dans l'ouverture de la portiere
+    Vec3 seat{0.37f, 0.08f, -0.38f};      // siege conducteur
     float throttle = 0.0f;
     bool engineOn = false;
     bool siren = false;  // gyrophares (voiture de police)
