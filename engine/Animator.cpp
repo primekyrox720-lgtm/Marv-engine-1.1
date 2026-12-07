@@ -141,6 +141,32 @@ void Animator::update(float dt) {
     } else {
         previous_.clip = -1;
     }
+
+    if (frozenFade_ > 0.0f) {
+        frozenTime_ += dt;
+        float w = clampf(frozenTime_ / frozenFade_, 0.0f, 1.0f);
+        w = w * w * (3.0f - 2.0f * w);
+        for (size_t i = 0; i < pose_.r.size() && i < frozen_.r.size(); ++i) {
+            pose_.r[i] = slerp(frozen_.r[i], pose_.r[i], w);
+            pose_.t[i] = lerp(frozen_.t[i], pose_.t[i], w);
+        }
+        if (frozenTime_ >= frozenFade_) frozenFade_ = 0.0f;
+    }
+}
+
+void Animator::blendFromPose(const Pose& pose, float fadeSeconds) {
+    frozen_ = pose;
+    frozenTime_ = 0.0f;
+    frozenFade_ = std::max(0.001f, fadeSeconds);
+}
+
+void Animator::poseFromGlobals(const std::vector<Mat4>& globals, Pose& out) const {
+    out.resize(model_->nodes.size());
+    for (size_t n = 0; n < model_->nodes.size(); ++n) {
+        int p = model_->nodes[n].parent;
+        Mat4 local = p >= 0 ? Mat4::inverse(globals[p]) * globals[n] : globals[n];
+        local.decompose(out.t[n], out.r[n], out.s[n]);
+    }
 }
 
 void Animator::computeGlobals(const Pose& pose, std::vector<Mat4>& globals) const {

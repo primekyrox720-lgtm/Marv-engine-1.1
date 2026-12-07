@@ -1,9 +1,66 @@
 #pragma once
-// Scene de jeu : route + garage + berline + personnage anime, charges depuis les vrais assets GLB/KTX2.
+// Jeu : monde ouvert, voiture physique (Jolt), personnage controle au tactile, entree/sortie de voiture
+// animee avec ouverture des portieres, pietons a corps actif (ragdoll motorise) et son procedural.
 #include "../engine/Animator.h"
 #include "../engine/Model.h"
 #include "../engine/VulkanEngine.h"
+#include "Audio.h"
+#include "Physics.h"
 #include <memory>
+#include <string>
+#include <vector>
+
+struct CarInstance {
+    Model* model = nullptr;
+    phys::Vehicle vehicle;
+    float doorAngle[4] = {0, 0, 0, 0};   // radians, + = ouverte
+    float doorTarget[4] = {0, 0, 0, 0};
+    float doorSpeed = 2.6f;
+    std::vector<Mat4> globals;
+    int doorNodes[4] = {-1, -1, -1, -1};  // FL, FR, RL, RR
+    int wheelNodes[4] = {-1, -1, -1, -1}; // steer_FL, steer_FR, wheel_RL, wheel_RR
+    int steeringWheelNode = -1;
+    float throttle = 0.0f;
+    bool engineOn = false;
+};
+
+enum class PersonState {
+    OnFoot,
+    WalkToCar, OpeningDoor, GettingIn, ClosingDoorIn, Driving,
+    OpeningDoorOut, GettingOut, ClosingDoorOut,
+    Ragdoll, GettingUp,
+};
+
+struct Clips {
+    int idle = -1, walk = -1, run = -1, sitDown = -1, sitIdle = -1, standUp = -1, crouchIdle = -1, crouchOut = -1;
+};
+
+struct Person {
+    Model* model = nullptr;
+    Animator anim;
+    Clips clips;
+    phys::ActiveRagdoll ragdoll;
+    PersonState state = PersonState::OnFoot;
+    float stateTime = 0.0f;
+    Vec3 pos;
+    float yaw = 0.0f;
+    Vec3 velocity;
+    std::vector<Mat4> animGlobals, globals;
+    std::vector<std::vector<Mat4>> palettes;
+    float stillTime = 0.0f;
+    float stepTimer = 0.0f;
+    // PNJ : patrouille entre deux points
+    bool npc = false;
+    Vec3 pathA, pathB;
+    bool toB = true;
+    float hitCooldown = 0.0f;
+};
+
+struct TouchState {
+    int id = -1;
+    int role = 0;
+    float x = 0, y = 0, sx = 0, sy = 0;
+};
 
 class Game {
 public:
@@ -13,22 +70,61 @@ public:
     void shutdown();
     bool ready() const { return engine_ != nullptr; }
 
-    // Entrees tactiles (coordonnees ecran en pixels)
     void onTouchDown(int id, float x, float y);
     void onTouchMove(int id, float x, float y);
     void onTouchUp(int id, float x, float y);
 
 private:
+    enum Button { BTN_NONE = 0, BTN_STICK, BTN_CAMERA, BTN_ACTION, BTN_SPRINT, BTN_JUMP, BTN_RAGDOLL, BTN_GAS, BTN_BRAKE, BTN_HANDBRAKE, BTN_COUNT };
+    struct ButtonDef { Button id; float x, y, r; Vec4 color; bool visible; };
+
+    void loadAssets();
+    bool loadClip(const std::string& name);
+    void setupPerson(Person& p, Model* model, Vec3 pos, float yaw);
     void buildWorld();
+    void layoutButtons();
+    Button hitButton(float x, float y) const;
+    bool held(Button b) const;
+    Vec3 stickVector() const;  // x = droite, y = haut (-1..1)
+
+    void updatePlayer(float dt);
+    void updateNpc(Person& p, float dt);
+    void updatePersonAnimation(Person& p, float dt);
+    void updateCar(CarInstance& car, float dt);
+    void updateCamera(float dt);
+    void startRagdoll(Person& p, Vec3 velocity);
+    void updateRagdoll(Person& p, float dt);
+    void computeCarGlobals(CarInstance& car);
+    Mat4 personWorld(const Person& p) const;
+    bool nearDriverDoor() const;
 
     std::unique_ptr<VulkanEngine> engine_;
-    Model car_, garage_, avatar_;
-    std::vector<AnimClip> walkClips_;
-    Animator avatarAnim_;
-    std::vector<Mat4> avatarGlobals_;
-    std::vector<std::vector<Mat4>> avatarPalettes_;
+    phys::World physics_;
+    Audio audio_;
+    bool audioReady_ = false;
+
+    Model sedan_, taxi_, police_, garage_;
+    std::vector<std::unique_ptr<Model>> avatars_;
+    std::vector<AnimClip> clips_;
+    std::vector<std::string> clipNames_;
+
+    std::vector<std::unique_ptr<CarInstance>> cars_;
+    CarInstance* playerCar_ = nullptr;
+    std::vector<std::unique_ptr<Person>> people_;
+    Person* player_ = nullptr;
+    phys::Character playerController_;
+
+    // Camera
+    Vec3 camPos_{0, 3, -8}, camTarget_{0, 1, 0};
+    float camYaw_ = 3.14159f, camPitch_ = 0.3f, camDist_ = 4.5f;
+    float camIdle_ = 0.0f;
+
+    // Tactile
+    std::vector<TouchState> touches_;
+    std::vector<ButtonDef> buttons_;
+    float stickCx_ = 0, stickCy_ = 0;
+    bool actionPressed_ = false, jumpPressed_ = false, ragdollPressed_ = false;
     float time_ = 0.0f;
-    float camYaw_ = 0.6f, camPitch_ = 0.25f, camDist_ = 7.0f;
-    int dragId_ = -1;
-    float lastX_ = 0, lastY_ = 0;
+    float lastImpactSpeed_ = 0.0f;
+    Vec3 lastCarVel_;
 };

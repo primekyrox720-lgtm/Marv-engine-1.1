@@ -19,6 +19,10 @@ public:
     int addClip(const AnimClip* clip, bool loop, bool inPlace = true);
     void play(int clipIndex, float fadeSeconds = 0.25f, float speed = 1.0f, bool restart = false);
     void update(float dt);
+    // Fondu depuis une pose figee (ex: sortie de ragdoll vers une animation de relevage)
+    void blendFromPose(const Pose& pose, float fadeSeconds);
+    // Convertit des matrices globales (espace modele) en pose locale
+    void poseFromGlobals(const std::vector<Mat4>& globals, Pose& out) const;
 
     int currentClip() const { return current_.clip; }
     float currentTime() const { return current_.time; }
@@ -55,5 +59,6 @@ private:
     std::vector<BoundClip> clips_;
     Layer current_, previous_;
     float fade_ = 0.0f, fadeDuration_ = 0.0f;
-    Pose pose_, scratch_;
+    Pose pose_, scratch_, frozen_;
+    float frozenTime_ = 0.0f, frozenFade_ = 0.0f;
 };

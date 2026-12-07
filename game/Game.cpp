@@ -2,11 +2,35 @@
 #include "../engine/GltfLoader.h"
 #include "../engine/TextureLoader.h"
 #include <android/log.h>
+#include <algorithm>
 #include <cmath>
 
 #define LOGI(...) __android_log_print(ANDROID_LOG_INFO, "MarvGame", __VA_ARGS__)
 
-static MeshData makeGroundTile(float size, float uvRepeat) {
+namespace {
+// Points d'interaction avec la portiere conducteur (espace voiture, avant = +Z, gauche = +X)
+const Vec3 kDoorStand{1.32f, 0.0f, 0.05f};   // devant la portiere, a l'exterieur
+const Vec3 kDoorIn{0.98f, 0.0f, -0.25f};     // dans l'ouverture de la portiere
+const Vec3 kSeat{0.37f, 0.08f, -0.38f};      // siege conducteur
+const float kDoorOpenAngle = 1.15f;          // ~66 degres
+const float kBailOutKmh = 28.0f;
+
+float smoothstep01(float t) { t = clampf(t, 0.0f, 1.0f); return t * t * (3.0f - 2.0f * t); }
+float wrapAngle(float a) {
+    while (a > kPi) a -= 2 * kPi;
+    while (a < -kPi) a += 2 * kPi;
+    return a;
+}
+float approachAngle(float a, float target, float maxStep) {
+    float d = wrapAngle(target - a);
+    return a + clampf(d, -maxStep, maxStep);
+}
+Quat yawQuat(float yaw) { return Quat::fromAxisAngle({0, 1, 0}, yaw); }
+Vec3 yawDir(float yaw) { return {std::sin(yaw), 0.0f, std::cos(yaw)}; }
+float yawOf(const Mat4& m) { Vec3 f = m.transformDir({0, 0, 1}); return std::atan2(f.x, f.z); }
+Mat4 rigid(Vec3 p, float yaw) { return Mat4::fromTRS(p, yawQuat(yaw), Vec3{1, 1, 1}); }
+
+MeshData makeGroundTile(float size, float uvRepeat) {
     MeshData m;
     float h = size * 0.5f;
     Vec3 n{0, 1, 0};
@@ -20,53 +44,102 @@ static MeshData makeGroundTile(float size, float uvRepeat) {
     return m;
 }
 
+const char* kClipFiles[] = {
+    "m_idle_neutral_01", "m_walk_neutral", "m_run_neutral", "m_sit_down_chair_01",
+    "m_sit_chair_idle_neutral_01", "m_sit_stand_up_chair_01", "m_crouch_idle", "m_crouch_out",
+};
+const bool kClipLoop[] = {true, true, true, false, true, false, true, false};
+}  // namespace
+
+// ---------------------------------------------------------------------------
+// Initialisation
+// ---------------------------------------------------------------------------
 bool Game::init(ANativeWindow* window, uint32_t width, uint32_t height) {
     WorldConfig cfg;
     cfg.chunkSize = 128.0f;
-    cfg.viewRadiusChunks = 2;
+    cfg.viewRadiusChunks = 1;
     engine_ = std::make_unique<VulkanEngine>(cfg);
     if (!engine_->init(window, width, height)) {
         engine_.reset();
         return false;
     }
+    physics_.init();
+    audioReady_ = audio_.init();
+    loadAssets();
     buildWorld();
     return true;
 }
 
-void Game::buildWorld() {
+bool Game::loadClip(const std::string& name) {
+    std::vector<AnimClip> loaded;
+    if (!loadGltfAnimations("characters/rocketbox/animations/" + name + ".glb", loaded) || loaded.empty()) {
+        LOGI("Animation manquante: %s", name.c_str());
+        return false;
+    }
+    clips_.push_back(std::move(loaded[0]));
+    clipNames_.push_back(name);
+    return true;
+}
+
+void Game::loadAssets() {
     VulkanEngine& e = *engine_;
 
-    // Sol en asphalte : textures KTX2 (Basis) de assets/materials/asphalt
+    // Asphalte KTX2 avec normal map et ORM
     TextureData tex;
     PbrMaterialDesc asphalt;
-    asphalt.roughness = 1.0f;
-    if (tex::loadTexture("materials/asphalt/color-1k.ktx2", tex) && e.registerTexture("asphalt/color", tex, true))
-        asphalt.albedoTex = "asphalt/color";
-    else
-        asphalt.baseColor = {0.25f, 0.25f, 0.27f, 1.0f};
-    if (tex::loadTexture("materials/asphalt/normal-1k.ktx2", tex) && e.registerTexture("asphalt/normal", tex, false))
-        asphalt.normalTex = "asphalt/normal";
-    if (tex::loadTexture("materials/asphalt/orm-1k.ktx2", tex) && e.registerTexture("asphalt/orm", tex, false))
-        asphalt.ormTex = "asphalt/orm";
+    if (tex::loadTexture("materials/asphalt/color-1k.ktx2", tex) && e.registerTexture("asphalt/color", tex, true)) asphalt.albedoTex = "asphalt/color";
+    else asphalt.baseColor = {0.25f, 0.25f, 0.27f, 1.0f};
+    if (tex::loadTexture("materials/asphalt/normal-1k.ktx2", tex) && e.registerTexture("asphalt/normal", tex, false)) asphalt.normalTex = "asphalt/normal";
+    if (tex::loadTexture("materials/asphalt/orm-1k.ktx2", tex) && e.registerTexture("asphalt/orm", tex, false)) asphalt.ormTex = "asphalt/orm";
     e.registerPbrMaterial("mat_asphalt", asphalt);
-    e.registerMesh("ground_tile", makeGroundTile(128.0f, 24.0f));
+    e.registerMesh("ground_tile", makeGroundTile(128.0f, 32.0f));
 
-    // Modeles glTF
     GltfLoadOptions collide;
     collide.keepCollisionMesh = true;
-    if (loadGltfModel(&e, "models/vehicles/family-sedan_lod2.glb", "sedan", car_, collide)) e.registerModel(&car_);
+    loadGltfModel(&e, "models/vehicles/family-sedan_lod2.glb", "sedan", sedan_);
+    loadGltfModel(&e, "models/vehicles/city-taxi_lod1.glb", "taxi", taxi_);
+    loadGltfModel(&e, "models/vehicles/police-car_lod2.glb", "police", police_);
     if (loadGltfModel(&e, "models/buildings/garage_lod0.glb", "garage", garage_, collide)) e.registerModel(&garage_);
-    if (loadGltfModel(&e, "characters/rocketbox/avatars/Male_Adult_04.glb", "male04", avatar_)) {
-        avatarAnim_.bind(&avatar_);
-        if (loadGltfAnimations("characters/rocketbox/animations/m_walk_neutral.glb", walkClips_) && !walkClips_.empty()) {
-            int c = avatarAnim_.addClip(&walkClips_[0], true, true);
-            avatarAnim_.play(c, 0.0f);
-        }
+
+    // Animations partagees (reciblees par nom d'os sur tous les avatars Rocketbox)
+    clips_.reserve(16);
+    for (const char* name : kClipFiles) {
+        if (!loadClip(name)) clips_.push_back(AnimClip{}), clipNames_.push_back(name);
     }
 
+    const char* avatarFiles[] = {"Male_Adult_04", "Business_Male_01", "Female_Adult_01", "Construction_Male_01"};
+    for (const char* name : avatarFiles) {
+        auto m = std::make_unique<Model>();
+        if (loadGltfModel(&e, std::string("characters/rocketbox/avatars/") + name + ".glb", name, *m)) avatars_.push_back(std::move(m));
+    }
+}
+
+void Game::setupPerson(Person& p, Model* model, Vec3 pos, float yaw) {
+    p.model = model;
+    p.pos = pos;
+    p.yaw = yaw;
+    p.anim.bind(model);
+    int* slots[] = {&p.clips.idle, &p.clips.walk, &p.clips.run, &p.clips.sitDown,
+                    &p.clips.sitIdle, &p.clips.standUp, &p.clips.crouchIdle, &p.clips.crouchOut};
+    for (size_t i = 0; i < clips_.size() && i < 8; ++i) {
+        int idx = p.anim.addClip(&clips_[i], kClipLoop[i], true);
+        *slots[i] = clips_[i].channels.empty() ? -1 : idx;
+    }
+    p.anim.play(p.clips.idle >= 0 ? p.clips.idle : p.clips.walk, 0.0f);
+    static uint32_t group = 1;
+    p.ragdoll.build(physics_, *model, group++);
+    p.anim.update(0.0f);
+    p.anim.computeGlobals(p.anim.pose(), p.animGlobals);
+    p.globals = p.animGlobals;
+}
+
+void Game::buildWorld() {
+    VulkanEngine& e = *engine_;
+    physics_.addGroundPlane(128.0f);
+
     std::vector<ChunkDef> chunks;
-    for (int cz = -2; cz <= 1; ++cz) {
-        for (int cx = -1; cx <= 1; ++cx) {
+    for (int cz = -1; cz <= 0; ++cz) {
+        for (int cx = -1; cx <= 0; ++cx) {
             ChunkDef ch;
             ch.cx = cx;
             ch.cz = cz;
@@ -78,61 +151,661 @@ void Game::buildWorld() {
             chunks.push_back(ch);
         }
     }
-    // Garage dans le chunk (0,0)
-    for (auto& ch : chunks) {
-        if (ch.cx == 0 && ch.cz == 0 && !garage_.nodes.empty()) {
-            EntitySpawn g;
-            g.modelId = "garage";
-            g.position = {6.0f, 0.0f, 4.0f};
-            g.rotationEuler = {0.0f, -1.57f, 0.0f};
-            ch.entities.push_back(g);
-        }
+    if (!garage_.nodes.empty()) {
+        EntitySpawn g;
+        g.modelId = "garage";
+        g.position = {12.0f, 0.0f, 10.0f};
+        g.rotationEuler = {0.0f, -1.5708f, 0.0f};
+        for (auto& ch : chunks) if (ch.cx == 0 && ch.cz == 0) ch.entities.push_back(g);
+        physics_.addStaticModel(garage_, Mat4::fromTRS(g.position, g.rotationEuler, g.scale));
     }
     e.registerWorldChunks(chunks);
-    LOGI("Monde construit");
+
+    auto addCar = [&](Model& model, Vec3 pos, float yaw) -> CarInstance* {
+        if (model.nodes.empty()) return nullptr;
+        auto car = std::make_unique<CarInstance>();
+        car->model = &model;
+        if (!car->vehicle.create(physics_, model, pos, yaw)) return nullptr;
+        const char* doors[4] = {"door_FL", "door_FR", "door_RL", "door_RR"};
+        const char* wheels[4] = {"steer_FL", "steer_FR", "wheel_RL", "wheel_RR"};
+        for (int i = 0; i < 4; ++i) {
+            car->doorNodes[i] = model.findNode(doors[i]);
+            car->wheelNodes[i] = model.findNode(wheels[i]);
+        }
+        car->steeringWheelNode = model.findNode("steering_wheel");
+        car->vehicle.setInput(0, 0, 0, true);
+        cars_.push_back(std::move(car));
+        return cars_.back().get();
+    };
+    playerCar_ = addCar(sedan_, {0.0f, 0.3f, 0.0f}, 0.0f);
+    addCar(taxi_, {-6.5f, 0.3f, 5.0f}, 0.25f);
+    addCar(police_, {7.0f, 0.3f, -7.0f}, -0.5f);
+
+    // Joueur + pietons
+    const Vec3 npcPaths[3][2] = {{{-12, 0, 14}, {12, 0, 14}}, {{-9, 0, -16}, {-9, 0, 16}}, {{16, 0, -12}, {3, 0, -12}}};
+    for (size_t i = 0; i < avatars_.size(); ++i) {
+        auto p = std::make_unique<Person>();
+        if (i == 0) {
+            setupPerson(*p, avatars_[i].get(), {3.2f, 0.0f, -1.2f}, -1.2f);
+            player_ = p.get();
+            playerController_.create(physics_, p->pos);
+        } else {
+            const Vec3* path = npcPaths[(i - 1) % 3];
+            setupPerson(*p, avatars_[i].get(), path[0], 0.0f);
+            p->npc = true;
+            p->pathA = path[0];
+            p->pathB = path[1];
+            if (p->clips.walk >= 0) p->anim.play(p->clips.walk, 0.0f);
+        }
+        people_.push_back(std::move(p));
+    }
+    if (player_) camYaw_ = player_->yaw;
+    LOGI("Monde construit: %zu voitures, %zu personnages", cars_.size(), people_.size());
 }
 
-void Game::update(float dt) {
-    time_ += dt;
-    if (!avatar_.nodes.empty()) {
-        avatarAnim_.update(dt);
-        avatarAnim_.computeGlobals(avatarAnim_.pose(), avatarGlobals_);
-        avatarPalettes_.resize(avatar_.skins.size());
-        for (size_t s = 0; s < avatar_.skins.size(); ++s)
-            avatarAnim_.computeSkinPalette(avatarGlobals_, static_cast<int>(s), avatarPalettes_[s]);
+void Game::shutdown() {
+    audio_.shutdown();
+    audioReady_ = false;
+    people_.clear();
+    player_ = nullptr;
+    playerController_.destroy();
+    cars_.clear();
+    playerCar_ = nullptr;
+    physics_.shutdown();
+    if (engine_) engine_->shutdown();
+    engine_.reset();
+}
+
+// ---------------------------------------------------------------------------
+// Tactile
+// ---------------------------------------------------------------------------
+void Game::layoutButtons() {
+    float W = engine_ ? static_cast<float>(engine_->width()) : 1920.0f;
+    float H = engine_ ? static_cast<float>(engine_->height()) : 1080.0f;
+    float r = H * 0.075f;
+    bool driving = player_ && player_->state == PersonState::Driving;
+    bool onFoot = player_ && player_->state == PersonState::OnFoot;
+    buttons_.clear();
+    if (driving) {
+        buttons_.push_back({BTN_GAS, W - H * 0.14f, H - H * 0.17f, r * 1.35f, {0.2f, 0.85f, 0.35f, 0.55f}, true});
+        buttons_.push_back({BTN_BRAKE, W - H * 0.40f, H - H * 0.13f, r, {0.9f, 0.25f, 0.2f, 0.55f}, true});
+        buttons_.push_back({BTN_HANDBRAKE, W - H * 0.40f, H - H * 0.36f, r * 0.85f, {0.95f, 0.8f, 0.2f, 0.5f}, true});
+        buttons_.push_back({BTN_ACTION, W - H * 0.14f, H - H * 0.45f, r * 0.85f, {0.25f, 0.55f, 1.0f, 0.6f}, true});
+    } else if (onFoot) {
+        buttons_.push_back({BTN_SPRINT, W - H * 0.14f, H - H * 0.15f, r, {0.95f, 0.8f, 0.2f, 0.5f}, true});
+        buttons_.push_back({BTN_JUMP, W - H * 0.36f, H - H * 0.13f, r * 0.9f, {0.2f, 0.85f, 0.35f, 0.5f}, true});
+        buttons_.push_back({BTN_RAGDOLL, W - H * 0.36f, H - H * 0.35f, r * 0.8f, {0.7f, 0.35f, 0.95f, 0.5f}, true});
+        buttons_.push_back({BTN_ACTION, W - H * 0.14f, H - H * 0.38f, r * 0.9f, {0.25f, 0.55f, 1.0f, 0.65f}, nearDriverDoor()});
     }
 }
 
-void Game::render(float dt) {
-    if (!engine_) return;
-    Vec3 target{0.0f, 0.9f, 0.0f};
-    Vec3 cam{target.x + std::sin(camYaw_) * std::cos(camPitch_) * camDist_,
-             target.y + std::sin(camPitch_) * camDist_,
-             target.z + std::cos(camYaw_) * std::cos(camPitch_) * camDist_};
-    engine_->setCamera(cam, target, 60.0f);
-
-    if (!car_.nodes.empty()) engine_->drawModel(car_, Mat4::fromTRS(Vec3{0, 0, 0}, Vec3{0, 0.3f, 0}, Vec3{1, 1, 1}));
-    if (!avatar_.nodes.empty()) {
-        // Le personnage marche en cercle autour de la voiture
-        float a = time_ * 0.35f;
-        Vec3 p{std::cos(a) * 3.5f, 0.0f, std::sin(a) * 3.5f};
-        engine_->drawModel(avatar_, Mat4::fromTRS(p, Vec3{0, -a, 0}, Vec3{1, 1, 1}), &avatarGlobals_, &avatarPalettes_);
+Game::Button Game::hitButton(float x, float y) const {
+    for (const auto& b : buttons_) {
+        if (!b.visible) continue;
+        float dx = x - b.x, dy = y - b.y;
+        if (dx * dx + dy * dy <= b.r * b.r * 1.3f) return b.id;
     }
-    engine_->renderFrame(dt);
+    return BTN_NONE;
+}
+
+bool Game::held(Button b) const {
+    for (const auto& t : touches_) if (t.role == b) return true;
+    return false;
+}
+
+Vec3 Game::stickVector() const {
+    float H = engine_ ? static_cast<float>(engine_->height()) : 1080.0f;
+    float R = H * 0.12f;
+    for (const auto& t : touches_) {
+        if (t.role != BTN_STICK) continue;
+        float dx = (t.x - t.sx) / R, dy = (t.sy - t.y) / R;
+        float len = std::sqrt(dx * dx + dy * dy);
+        if (len > 1.0f) { dx /= len; dy /= len; }
+        if (len < 0.12f) return {};
+        return {dx, dy, 0};
+    }
+    return {};
 }
 
 void Game::onTouchDown(int id, float x, float y) {
-    if (dragId_ < 0) { dragId_ = id; lastX_ = x; lastY_ = y; }
+    float W = engine_ ? static_cast<float>(engine_->width()) : 1920.0f;
+    TouchState t;
+    t.id = id; t.x = t.sx = x; t.y = t.sy = y;
+    Button b = hitButton(x, y);
+    if (b != BTN_NONE) {
+        t.role = b;
+        if (b == BTN_ACTION) actionPressed_ = true;
+        if (b == BTN_JUMP) jumpPressed_ = true;
+        if (b == BTN_RAGDOLL) ragdollPressed_ = true;
+    } else if (x < W * 0.42f && !held(BTN_STICK)) {
+        t.role = BTN_STICK;
+        stickCx_ = x; stickCy_ = y;
+    } else {
+        t.role = BTN_CAMERA;
+    }
+    touches_.push_back(t);
 }
-void Game::onTouchMove(int id, float x, float y) {
-    if (id != dragId_) return;
-    camYaw_ -= (x - lastX_) * 0.005f;
-    camPitch_ = clampf(camPitch_ + (y - lastY_) * 0.004f, 0.05f, 1.3f);
-    lastX_ = x; lastY_ = y;
-}
-void Game::onTouchUp(int id, float, float) { if (id == dragId_) dragId_ = -1; }
 
-void Game::shutdown() {
-    if (engine_) engine_->shutdown();
-    engine_.reset();
+void Game::onTouchMove(int id, float x, float y) {
+    for (auto& t : touches_) {
+        if (t.id != id) continue;
+        if (t.role == BTN_CAMERA) {
+            camYaw_ -= (x - t.x) * 0.006f;
+            camPitch_ = clampf(camPitch_ + (y - t.y) * 0.004f, -0.1f, 1.2f);
+            camIdle_ = 0.0f;
+        }
+        t.x = x; t.y = y;
+    }
+}
+
+void Game::onTouchUp(int id, float, float) {
+    touches_.erase(std::remove_if(touches_.begin(), touches_.end(), [id](const TouchState& t) { return t.id == id; }), touches_.end());
+}
+
+// ---------------------------------------------------------------------------
+// Logique
+// ---------------------------------------------------------------------------
+Mat4 Game::personWorld(const Person& p) const {
+    bool inCar = p.state == PersonState::OpeningDoor || p.state == PersonState::GettingIn || p.state == PersonState::ClosingDoorIn ||
+                 p.state == PersonState::Driving || p.state == PersonState::OpeningDoorOut || p.state == PersonState::GettingOut ||
+                 p.state == PersonState::ClosingDoorOut;
+    if (inCar && playerCar_) return playerCar_->vehicle.transform() * rigid(p.pos, p.yaw);
+    return rigid(p.pos, p.yaw);
+}
+
+bool Game::nearDriverDoor() const {
+    if (!player_ || !playerCar_ || player_->state != PersonState::OnFoot) return false;
+    Vec3 door = playerCar_->vehicle.transform().transformPoint(kDoorStand);
+    Vec3 d = door - player_->pos;
+    d.y = 0;
+    return length(d) < 3.0f;
+}
+
+void Game::update(float dt) {
+    if (!engine_) return;
+    time_ += dt;
+    layoutButtons();
+
+    if (player_) updatePlayer(dt);
+    for (auto& p : people_) if (p->npc) updateNpc(*p, dt);
+    for (auto& c : cars_) updateCar(*c, dt);
+
+    physics_.step(dt);
+
+    // Chocs voiture -> pietons (corps actif)
+    for (auto& c : cars_) {
+        Vec3 v = c->vehicle.velocity();
+        float speed = length(v);
+        if (speed < 2.0f) continue;
+        Mat4 inv = Mat4::inverse(c->vehicle.transform());
+        Vec3 bmin = c->model->boundsMin, bmax = c->model->boundsMax;
+        for (auto& p : people_) {
+            if (p->state != PersonState::OnFoot && p->state != PersonState::GettingUp && p->state != PersonState::WalkToCar) continue;
+            if (p->hitCooldown > 0.0f) continue;
+            Vec3 l = inv.transformPoint(p->pos + Vec3{0, 0.9f, 0});
+            if (l.x > bmin.x - 0.3f && l.x < bmax.x + 0.3f && l.z > bmin.z - 0.3f && l.z < bmax.z + 0.3f && l.y < bmax.y + 0.5f) {
+                Vec3 push = v * 1.05f + Vec3{0, 1.5f + speed * 0.12f, 0};
+                startRagdoll(*p, push);
+                if (audioReady_) audio_.bodyHit(speed / 15.0f);
+            }
+        }
+    }
+
+    for (auto& p : people_) {
+        if (p->hitCooldown > 0) p->hitCooldown -= dt;
+        if (p->state == PersonState::Ragdoll) updateRagdoll(*p, dt);
+        updatePersonAnimation(*p, dt);
+    }
+
+    // Son
+    if (audioReady_ && playerCar_) {
+        CarInstance& c = *playerCar_;
+        audio_.setEngine(c.vehicle.engineRpm(), c.throttle, c.engineOn);
+        float skid = c.vehicle.speedKmh() > 8.0f ? c.vehicle.wheelSlip() : 0.0f;
+        audio_.setTireSkid(skid > 0.35f ? (skid - 0.35f) * 1.5f : 0.0f);
+        Vec3 v = c.vehicle.velocity();
+        float dv = length(v - lastCarVel_);
+        if (dv > 3.5f) audio_.impact(dv / 15.0f);
+        lastCarVel_ = v;
+    }
+
+    updateCamera(dt);
+    actionPressed_ = jumpPressed_ = ragdollPressed_ = false;
+}
+
+void Game::updatePlayer(float dt) {
+    Person& p = *player_;
+    p.stateTime += dt;
+    CarInstance* car = playerCar_;
+    Mat4 carWorld = car ? car->vehicle.transform() : Mat4::identity();
+
+    switch (p.state) {
+    case PersonState::OnFoot: {
+        Vec3 stick = stickVector();
+        Vec3 look = yawDir(camYaw_);
+        Vec3 right = cross(look, Vec3{0, 1, 0});
+        Vec3 move = look * stick.y + right * stick.x;
+        float amount = std::min(1.0f, length(move));
+        float speed = held(BTN_SPRINT) ? 5.0f : (amount > 0.85f ? 2.4f : 1.5f);
+        Vec3 desired = amount > 0.01f ? normalize(move) * (speed * amount) : Vec3{};
+        playerController_.update(physics_, dt, desired, jumpPressed_);
+        p.pos = playerController_.position();
+        p.velocity = playerController_.velocity();
+        if (amount > 0.05f) p.yaw = wrapAngle(approachAngle(p.yaw, std::atan2(move.x, move.z), 10.0f * dt));
+
+        if (actionPressed_ && nearDriverDoor()) { p.state = PersonState::WalkToCar; p.stateTime = 0; }
+        if (ragdollPressed_) startRagdoll(p, p.velocity + yawDir(p.yaw) * 2.5f + Vec3{0, 1.0f, 0});
+        break;
+    }
+    case PersonState::WalkToCar: {
+        Vec3 target = carWorld.transformPoint(kDoorStand);
+        Vec3 d = target - p.pos;
+        d.y = 0;
+        float dist = length(d);
+        Vec3 desired = dist > 0.05f ? normalize(d) * std::min(1.6f, dist * 4.0f) : Vec3{};
+        playerController_.update(physics_, dt, desired, false);
+        p.pos = playerController_.position();
+        p.velocity = playerController_.velocity();
+        if (dist > 0.1f) p.yaw = approachAngle(p.yaw, std::atan2(d.x, d.z), 8.0f * dt);
+        if (dist < 0.12f || p.stateTime > 4.0f) {
+            // Passage en coordonnees voiture : face a la portiere (-X)
+            p.state = PersonState::OpeningDoor;
+            p.stateTime = 0;
+            p.pos = kDoorStand;
+            p.yaw = wrapAngle(p.yaw - yawOf(carWorld));
+            car->doorTarget[0] = kDoorOpenAngle;
+            if (audioReady_) audio_.doorOpen();
+        }
+        break;
+    }
+    case PersonState::OpeningDoor:
+        p.yaw = approachAngle(p.yaw, -kPi * 0.5f, 6.0f * dt);
+        if (p.stateTime > 0.55f) {
+            p.state = PersonState::GettingIn;
+            p.stateTime = 0;
+            p.yaw = -kPi * 0.5f;
+        }
+        break;
+    case PersonState::GettingIn: {
+        const float turn = 0.4f, total = 1.6f;
+        float t = p.stateTime;
+        if (t < turn) {
+            float k = smoothstep01(t / turn);
+            p.pos = lerp(kDoorStand, kDoorIn, k);
+            p.yaw = -kPi * 0.5f - kPi * k;            // se retourne pour s'asseoir dos au siege
+        } else {
+            float k = smoothstep01((t - turn) / (total - turn));
+            p.pos = lerp(kDoorIn, kSeat, k);
+            p.yaw = -kPi * 1.5f - kPi * 0.5f * k;     // pivote les jambes vers l'avant
+            if (p.anim.currentClip() != p.clips.sitDown && p.clips.sitDown >= 0) {
+                float dur = clips_[3].duration > 0 ? clips_[3].duration : 1.0f;
+                p.anim.play(p.clips.sitDown, 0.2f, dur / (total - turn), true);
+            }
+        }
+        if (t >= total) {
+            p.state = PersonState::ClosingDoorIn;
+            p.stateTime = 0;
+            p.pos = kSeat;
+            p.yaw = 0.0f;
+            car->doorTarget[0] = 0.0f;
+        }
+        break;
+    }
+    case PersonState::ClosingDoorIn:
+        if (car->doorAngle[0] <= 0.001f) {
+            if (audioReady_) audio_.doorClose();
+            p.state = PersonState::Driving;
+            p.stateTime = 0;
+            car->engineOn = true;
+        }
+        break;
+    case PersonState::Driving: {
+        Vec3 stick = stickVector();
+        float gas = held(BTN_GAS) ? 1.0f : std::max(0.0f, stick.y);
+        float brake = held(BTN_BRAKE) ? 1.0f : std::max(0.0f, -stick.y);
+        car->throttle = gas;
+        car->vehicle.setInput(gas, stick.x, brake, held(BTN_HANDBRAKE));
+        if (actionPressed_) {
+            if (car->vehicle.speedKmh() > kBailOutKmh) {
+                // Sortie en marche : la portiere s'ouvre et le corps est ejecte (ragdoll)
+                car->doorAngle[0] = car->doorTarget[0] = kDoorOpenAngle;
+                Vec3 out = carWorld.transformPoint(kDoorIn + Vec3{0.55f, 0.0f, 0.0f});
+                Vec3 side = carWorld.transformDir({1, 0, 0});
+                p.pos = {out.x, 0.0f, out.z};
+                p.yaw = yawOf(carWorld) + kPi * 0.5f;
+                p.state = PersonState::OnFoot;  // pour personWorld
+                startRagdoll(p, car->vehicle.velocity() * 0.9f + side * 3.0f + Vec3{0, 1.5f, 0});
+                car->throttle = 0.0f;
+                car->vehicle.setInput(0, 0, 0, false);
+                if (audioReady_) audio_.doorOpen();
+            } else {
+                p.state = PersonState::OpeningDoorOut;
+                p.stateTime = 0;
+            }
+        }
+        break;
+    }
+    case PersonState::OpeningDoorOut:
+        car->throttle = 0.0f;
+        car->vehicle.setInput(0, 0, 1.0f, true);
+        if (car->vehicle.speedKmh() < 3.0f && car->doorTarget[0] == 0.0f) {
+            car->doorTarget[0] = kDoorOpenAngle;
+            if (audioReady_) audio_.doorOpen();
+            p.stateTime = 0;
+        }
+        if (car->doorTarget[0] > 0.0f && p.stateTime > 0.5f) {
+            p.state = PersonState::GettingOut;
+            p.stateTime = 0;
+            if (p.clips.standUp >= 0) {
+                float dur = clips_[5].duration > 0 ? clips_[5].duration : 1.0f;
+                p.anim.play(p.clips.standUp, 0.2f, dur / 1.2f, true);
+            }
+        }
+        break;
+    case PersonState::GettingOut: {
+        car->vehicle.setInput(0, 0, 0, true);
+        const float stand = 1.2f, total = 1.7f;
+        float t = p.stateTime;
+        if (t < stand) {
+            float k = smoothstep01(t / stand);
+            p.pos = lerp(kSeat, kDoorIn, k);
+            p.yaw = kPi * 0.5f * k;                   // pivote vers la portiere
+        } else {
+            float k = smoothstep01((t - stand) / (total - stand));
+            p.pos = lerp(kDoorIn, kDoorStand + Vec3{0.25f, 0, -0.3f}, k);
+            p.yaw = kPi * 0.5f + 0.6f * k;
+        }
+        if (t >= total) {
+            p.state = PersonState::ClosingDoorOut;
+            p.stateTime = 0;
+            car->doorTarget[0] = 0.0f;
+        }
+        break;
+    }
+    case PersonState::ClosingDoorOut:
+        if (car->doorAngle[0] <= 0.001f) {
+            if (audioReady_) audio_.doorClose();
+            Vec3 w = carWorld.transformPoint(p.pos);
+            p.yaw = wrapAngle(p.yaw + yawOf(carWorld));
+            p.pos = {w.x, 0.0f, w.z};
+            playerController_.teleport(p.pos);
+            p.state = PersonState::OnFoot;
+            p.stateTime = 0;
+            car->engineOn = false;
+        }
+        break;
+    case PersonState::Ragdoll:
+    case PersonState::GettingUp:
+        if (p.state == PersonState::GettingUp && (p.anim.finished() || p.stateTime > 3.0f)) {
+            p.state = PersonState::OnFoot;
+            p.stateTime = 0;
+        }
+        break;
+    }
+
+    // Pas
+    if ((p.state == PersonState::OnFoot || p.state == PersonState::WalkToCar) && audioReady_) {
+        float sp = length(Vec3{p.velocity.x, 0, p.velocity.z});
+        if (sp > 0.3f && playerController_.onGround()) {
+            p.stepTimer -= dt * sp / 1.4f;
+            if (p.stepTimer <= 0.0f) { audio_.footstep(); p.stepTimer = 0.55f; }
+        }
+    }
+}
+
+void Game::updateNpc(Person& p, float dt) {
+    p.stateTime += dt;
+    if (p.state == PersonState::GettingUp) {
+        if (p.anim.finished() || p.stateTime > 3.0f) { p.state = PersonState::OnFoot; p.stateTime = 0; }
+        return;
+    }
+    if (p.state != PersonState::OnFoot) return;
+    Vec3 target = p.toB ? p.pathB : p.pathA;
+    Vec3 d = target - p.pos;
+    d.y = 0;
+    float dist = length(d);
+    if (dist < 0.3f) { p.toB = !p.toB; return; }
+    Vec3 dir = d * (1.0f / dist);
+    p.yaw = approachAngle(p.yaw, std::atan2(dir.x, dir.z), 3.0f * dt);
+    Vec3 fwd = yawDir(p.yaw);
+    p.velocity = fwd * 1.25f;
+    p.pos += p.velocity * dt;
+    p.pos.y = 0.0f;
+}
+
+void Game::updatePersonAnimation(Person& p, float dt) {
+    if (!p.model) return;
+    switch (p.state) {
+    case PersonState::OnFoot:
+    case PersonState::WalkToCar: {
+        float sp = length(Vec3{p.velocity.x, 0, p.velocity.z});
+        if (sp < 0.15f && p.clips.idle >= 0) p.anim.play(p.clips.idle, 0.25f);
+        else if (sp < 3.0f && p.clips.walk >= 0) p.anim.play(p.clips.walk, 0.25f, std::max(0.6f, sp / 1.35f));
+        else if (p.clips.run >= 0) p.anim.play(p.clips.run, 0.25f, std::max(0.7f, sp / 3.8f));
+        break;
+    }
+    case PersonState::OpeningDoor:
+    case PersonState::OpeningDoorOut:
+        if (p.state == PersonState::OpeningDoor && p.clips.idle >= 0) p.anim.play(p.clips.idle, 0.2f);
+        if (p.state == PersonState::OpeningDoorOut && p.clips.sitIdle >= 0) p.anim.play(p.clips.sitIdle, 0.2f);
+        break;
+    case PersonState::GettingIn:
+        if (p.anim.currentClip() != p.clips.sitDown && p.clips.walk >= 0) p.anim.play(p.clips.walk, 0.15f, 0.7f);
+        break;
+    case PersonState::ClosingDoorIn:
+    case PersonState::Driving:
+        if (p.clips.sitIdle >= 0 && (p.anim.finished() || p.anim.currentClip() != p.clips.sitDown)) p.anim.play(p.clips.sitIdle, 0.3f);
+        break;
+    case PersonState::GettingOut:
+        if (p.stateTime > 1.2f && p.clips.walk >= 0) p.anim.play(p.clips.walk, 0.25f, 0.8f);
+        break;
+    case PersonState::ClosingDoorOut:
+        if (p.clips.idle >= 0) p.anim.play(p.clips.idle, 0.3f);
+        break;
+    case PersonState::Ragdoll:
+        if (p.clips.crouchIdle >= 0) p.anim.play(p.clips.crouchIdle, 0.3f);
+        break;
+    case PersonState::GettingUp:
+        break;
+    }
+    p.anim.update(dt);
+    p.anim.computeGlobals(p.anim.pose(), p.animGlobals);
+    if (p.state == PersonState::Ragdoll) p.ragdoll.readPose(personWorld(p), *p.model, p.animGlobals, p.globals);
+    else p.globals = p.animGlobals;
+    p.palettes.resize(p.model->skins.size());
+    for (size_t s = 0; s < p.model->skins.size(); ++s) p.anim.computeSkinPalette(p.globals, static_cast<int>(s), p.palettes[s]);
+}
+
+void Game::startRagdoll(Person& p, Vec3 velocity) {
+    if (!p.ragdoll.active()) {
+        if (p.animGlobals.empty()) p.anim.computeGlobals(p.anim.pose(), p.animGlobals);
+        p.ragdoll.activate(personWorld(p), p.animGlobals, velocity);
+    }
+    p.state = PersonState::Ragdoll;
+    p.stateTime = 0.0f;
+    p.stillTime = 0.0f;
+    p.velocity = {};
+}
+
+void Game::updateRagdoll(Person& p, float dt) {
+    p.stateTime += (&p == player_) ? 0.0f : dt;  // le joueur avance deja son chrono dans updatePlayer
+    float t = p.stateTime;
+    // Reaction "Euphoria" : muscles tendus au choc (se protege), puis relachement progressif,
+    // avec un tonus residuel pour que le corps ne soit jamais une poupee de chiffon inerte.
+    float strength = 0.85f * std::exp(-3.0f * t) + 0.12f;
+    p.ragdoll.drive(personWorld(p), p.animGlobals, strength);
+
+    float sp = length(p.ragdoll.pelvisVelocity());
+    p.stillTime = sp < 0.35f ? p.stillTime + dt : 0.0f;
+    if ((p.stillTime > 0.8f && t > 1.5f) || t > 8.0f) {
+        // Relevage : le personnage reprend le controle depuis la pose physique
+        Mat4 oldWorld = personWorld(p);
+        std::vector<Mat4> phys;
+        p.ragdoll.readPose(oldWorld, *p.model, p.animGlobals, phys);
+        Vec3 pelvis = p.ragdoll.pelvisPosition();
+        Vec3 head = p.ragdoll.headPosition();
+        Vec3 along = head - pelvis;
+        along.y = 0;
+        float yaw = length(along) > 0.05f ? std::atan2(along.x, along.z) : p.yaw;
+        p.pos = {pelvis.x, 0.0f, pelvis.z};
+        p.yaw = yaw;
+        Mat4 rel = Mat4::inverse(personWorld(p)) * oldWorld;
+        for (auto& g : phys) g = rel * g;
+        p.ragdoll.deactivate();
+        Pose frozen;
+        p.anim.poseFromGlobals(phys, frozen);
+        if (p.clips.crouchOut >= 0) p.anim.play(p.clips.crouchOut, 0.0f, 0.9f, true);
+        p.anim.blendFromPose(frozen, 0.7f);
+        p.state = PersonState::GettingUp;
+        p.stateTime = 0.0f;
+        p.hitCooldown = 1.5f;
+        if (&p == player_) playerController_.teleport(p.pos);
+    }
+}
+
+void Game::updateCar(CarInstance& car, float dt) {
+    for (int i = 0; i < 4; ++i) {
+        float d = car.doorTarget[i] - car.doorAngle[i];
+        float step = car.doorSpeed * dt;
+        car.doorAngle[i] += clampf(d, -step, step);
+    }
+    if (&car != playerCar_ || !player_ || player_->state != PersonState::Driving) {
+        if (&car != playerCar_) car.vehicle.setInput(0, 0, 0, true);
+        else if (player_ && player_->state == PersonState::OnFoot) car.vehicle.setInput(0, 0, 0, car.vehicle.speedKmh() < 5.0f);
+    }
+    // Referme la portiere apres une ejection
+    if (&car == playerCar_ && player_ && (player_->state == PersonState::Ragdoll || player_->state == PersonState::GettingUp ||
+                                          player_->state == PersonState::OnFoot) && car.doorTarget[0] > 0.0f &&
+        player_->stateTime > 1.0f) {
+        car.doorTarget[0] = 0.0f;
+    }
+}
+
+void Game::computeCarGlobals(CarInstance& car) {
+    const Model& m = *car.model;
+    std::vector<Mat4> locals(m.nodes.size());
+    for (size_t n = 0; n < m.nodes.size(); ++n) locals[n] = m.localMatrix(static_cast<int>(n));
+    // Portieres : rotation autour de la charniere (origine du noeud), vers l'exterieur
+    for (int i = 0; i < 4; ++i) {
+        int n = car.doorNodes[i];
+        if (n < 0 || car.doorAngle[i] <= 0.0f) continue;
+        float sign = (i % 2 == 0) ? -1.0f : 1.0f;  // gauche (+X) : rotation negative
+        const NodeDesc& nd = m.nodes[n];
+        locals[n] = Mat4::fromTRS(nd.translation, nd.rotation * Quat::fromAxisAngle({0, 1, 0}, sign * car.doorAngle[i]), nd.scale);
+    }
+    if (car.steeringWheelNode >= 0) {
+        const NodeDesc& nd = m.nodes[car.steeringWheelNode];
+        locals[car.steeringWheelNode] = Mat4::fromTRS(nd.translation, nd.rotation * Quat::fromAxisAngle({0, 1, 0}, -car.vehicle.steerAngle() * 2.2f), nd.scale);
+    }
+    // Roues : transformation Jolt (suspension, braquage, rotation)
+    std::vector<int> overrideIdx(m.nodes.size(), -1);
+    std::vector<Mat4> overrides;
+    for (int i = 0; i < 4; ++i) {
+        int n = car.wheelNodes[i];
+        if (n < 0) continue;
+        const NodeDesc& nd = m.nodes[n];
+        overrideIdx[n] = static_cast<int>(overrides.size());
+        overrides.push_back(car.vehicle.wheelLocalTransform(i) * Mat4::fromTRS(Vec3{}, nd.rotation, nd.scale));
+    }
+    car.globals.assign(m.nodes.size(), Mat4::identity());
+    std::vector<std::pair<int, Mat4>> work;
+    for (int r : m.roots) work.push_back({r, Mat4::identity()});
+    while (!work.empty()) {
+        auto [n, parent] = work.back();
+        work.pop_back();
+        car.globals[n] = overrideIdx[n] >= 0 ? overrides[overrideIdx[n]] : parent * locals[n];
+        for (int c : m.nodes[n].children) work.push_back({c, car.globals[n]});
+    }
+}
+
+void Game::updateCamera(float dt) {
+    if (!player_) return;
+    camIdle_ += dt;
+    Vec3 target;
+    float dist = camDist_;
+    if (player_->state == PersonState::Ragdoll) {
+        target = player_->ragdoll.pelvisPosition() + Vec3{0, 0.6f, 0};
+        dist = 5.0f;
+    } else if (playerCar_ && player_->state != PersonState::OnFoot && player_->state != PersonState::WalkToCar &&
+               player_->state != PersonState::GettingUp) {
+        Mat4 cw = playerCar_->vehicle.transform();
+        target = cw.transformPoint({0, 1.1f, 0.5f});
+        dist = player_->state == PersonState::Driving ? 7.0f : 5.0f;
+        if (player_->state == PersonState::Driving && camIdle_ > 1.2f) {
+            float carYaw = yawOf(cw);
+            float spd = playerCar_->vehicle.speedKmh();
+            if (spd > 3.0f) camYaw_ = approachAngle(camYaw_, carYaw, (1.5f + spd * 0.03f) * dt);
+        }
+    } else {
+        target = player_->pos + Vec3{0, 1.55f, 0};
+        float sp = length(Vec3{player_->velocity.x, 0, player_->velocity.z});
+        if (camIdle_ > 1.5f && sp > 0.5f) camYaw_ = approachAngle(camYaw_, player_->yaw, 1.2f * dt);
+    }
+    Vec3 look = yawDir(camYaw_);
+    Vec3 desired = target - look * (dist * std::cos(camPitch_)) + Vec3{0, dist * std::sin(camPitch_), 0};
+    desired.y = std::max(desired.y, 0.3f);
+    float k = 1.0f - std::exp(-10.0f * dt);
+    camPos_ = lerp(camPos_, desired, k);
+    camTarget_ = lerp(camTarget_, target, std::min(1.0f, k * 1.5f));
+}
+
+// ---------------------------------------------------------------------------
+// Rendu
+// ---------------------------------------------------------------------------
+void Game::render(float dt) {
+    if (!engine_) return;
+    float fov = 60.0f;
+    if (playerCar_ && player_ && player_->state == PersonState::Driving) fov = 60.0f + std::min(15.0f, playerCar_->vehicle.speedKmh() * 0.08f);
+    engine_->setCamera(camPos_, camTarget_, fov);
+
+    for (auto& c : cars_) {
+        computeCarGlobals(*c);
+        engine_->drawModel(*c->model, c->vehicle.transform(), &c->globals);
+    }
+    for (auto& p : people_) {
+        if (!p->model || p->palettes.empty()) continue;
+        engine_->drawModel(*p->model, personWorld(*p), &p->globals, &p->palettes);
+    }
+
+    // Interface tactile
+    float H = static_cast<float>(engine_->height());
+    float W = static_cast<float>(engine_->width());
+    float R = H * 0.12f;
+    bool showStick = player_ && (player_->state == PersonState::OnFoot || player_->state == PersonState::Driving);
+    if (showStick) {
+        float cx = W * 0.15f, cy = H * 0.72f, kx = cx, ky = cy;
+        for (const auto& t : touches_) {
+            if (t.role != BTN_STICK) continue;
+            cx = t.sx; cy = t.sy;
+            float dx = t.x - t.sx, dy = t.y - t.sy, len = std::sqrt(dx * dx + dy * dy);
+            if (len > R) { dx *= R / len; dy *= R / len; }
+            kx = cx + dx; ky = cy + dy;
+        }
+        UIShape ring; ring.cx = cx; ring.cy = cy; ring.radius = R; ring.ring = 0.08f; ring.color = {1, 1, 1, 0.45f};
+        engine_->drawUI(ring);
+        UIShape knob; knob.cx = kx; knob.cy = ky; knob.radius = R * 0.42f; knob.color = {1, 1, 1, 0.5f};
+        engine_->drawUI(knob);
+    }
+    for (const auto& b : buttons_) {
+        if (!b.visible) continue;
+        bool down = held(b.id);
+        UIShape s; s.cx = b.x; s.cy = b.y; s.radius = b.r;
+        s.color = b.color;
+        if (down) s.color.w = std::min(1.0f, s.color.w + 0.3f);
+        engine_->drawUI(s);
+        UIShape ring = s; ring.ring = 0.12f; ring.color = {1, 1, 1, 0.6f};
+        if (b.id == BTN_ACTION) ring.radius = b.r * (1.08f + 0.05f * std::sin(time_ * 6.0f));
+        engine_->drawUI(ring);
+    }
+    // Compteur de vitesse (barre)
+    if (playerCar_ && player_ && player_->state == PersonState::Driving) {
+        float kmh = playerCar_->vehicle.speedKmh();
+        float maxW = W * 0.25f, w = maxW * clampf(kmh / 180.0f, 0.0f, 1.0f);
+        UIShape bg; bg.rect = true; bg.cx = W * 0.5f; bg.cy = H * 0.06f; bg.radius = maxW * 0.5f + 4; bg.ring = H * 0.012f + 4; bg.color = {0, 0, 0, 0.35f};
+        engine_->drawUI(bg);
+        UIShape bar; bar.rect = true; bar.cx = W * 0.5f - maxW * 0.5f + w * 0.5f; bar.cy = H * 0.06f; bar.radius = w * 0.5f; bar.ring = H * 0.012f;
+        bar.color = {1.0f, 0.75f - 0.5f * kmh / 180.0f, 0.2f, 0.85f};
+        if (w > 1.0f) engine_->drawUI(bar);
+    }
+    engine_->renderFrame(dt);
 }
