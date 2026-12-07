@@ -30,6 +30,14 @@ jobs:
         run: |
           ls -la android/app/build/outputs/apk/debug/
           unzip -l android/app/build/outputs/apk/debug/*.apk | sort -k1 -n | tail -25
+      - name: Limite de taille (50 Mo)
+        run: |
+          SIZE=$(stat -c%s android/app/build/outputs/apk/debug/*.apk)
+          echo "APK : $((SIZE / 1048576)) Mo (limite 50 Mo)"
+          if [ "$SIZE" -gt 52428800 ]; then
+            echo "::error::APK trop lourd ($((SIZE / 1048576)) Mo > 50 Mo). Verifier android/demo-assets.txt : n'y lister que les assets charges par le jeu."
+            exit 1
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: marv-engine-debug-apk
