@@ -1,0 +1,111 @@
+{
+  "joueur": {
+    "principal": "Male_Adult_04",
+    "tenue_alternative": "Male_Adult_17"
+  },
+  "boss_final": {
+    "perso": "Business_Male_01",
+    "gardes_du_corps": [
+      "Security_Male_01",
+      "Business_Male_03"
+    ]
+  },
+  "boss_rival": {
+    "perso": "Business_Male_05",
+    "bras_droit": "Female_Adult_12"
+  },
+  "gang_1_rue": {
+    "chef": "Male_Adult_10",
+    "membres": [
+      "Male_Adult_02",
+      "Male_Adult_18",
+      "Male_Adult_12",
+      "Male_Adult_20"
+    ]
+  },
+  "gang_2_cartel": {
+    "chef": "Male_Adult_05",
+    "membres": [
+      "Male_Adult_06",
+      "Male_Adult_13",
+      "Male_Adult_09"
+    ]
+  },
+  "police": {
+    "patrouille": [
+      "Police_Male_01",
+      "Police_Male_02",
+      "Police_Male_03",
+      "Police_Male_04",
+      "Police_Male_05",
+      "Police_Male_06",
+      "Police_Male_07",
+      "Police_Female_01"
+    ],
+    "swat_armee": [
+      "Military_Male_01",
+      "Military_Male_02"
+    ],
+    "securite_privee": [
+      "Security_Female_01"
+    ]
+  },
+  "pnj_civils": {
+    "hommes": [
+      "Male_Adult_01",
+      "Male_Adult_03",
+      "Male_Adult_07",
+      "Male_Adult_08",
+      "Male_Adult_11",
+      "Male_Adult_14",
+      "Male_Adult_15",
+      "Male_Adult_16"
+    ],
+    "femmes": [
+      "Female_Adult_01",
+      "Female_Adult_02",
+      "Female_Adult_03",
+      "Female_Adult_04",
+      "Female_Adult_05",
+      "Female_Adult_07",
+      "Female_Adult_08",
+      "Female_Adult_09",
+      "Female_Adult_11",
+      "Female_Adult_13",
+      "Female_Adult_14",
+      "Female_Adult_15",
+      "Female_Adult_17"
+    ],
+    "enfants": [
+      "Male_Child_01",
+      "Female_Child_01"
+    ],
+    "business": [
+      "Business_Female_01",
+      "Business_Female_02"
+    ],
+    "sport_plage": [
+      "Sports_Male_01",
+      "Sports_Female_01"
+    ]
+  },
+  "pnj_metiers": {
+    "chantier": [
+      "Construction_Male_01",
+      "Construction_Male_02"
+    ],
+    "ambulanciers": [
+      "Medical_Male_01",
+      "Medical_Female_01"
+    ],
+    "pompier": [
+      "Fire_Male_01"
+    ],
+    "livreur": [
+      "Delivery_Male_01"
+    ],
+    "cuisiniere": [
+      "Chef_Female_01"
+    ]
+  }
+}
