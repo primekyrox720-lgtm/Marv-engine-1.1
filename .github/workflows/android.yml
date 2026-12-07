@@ -26,6 +26,10 @@ jobs:
           gradle-version: '8.7'
       - name: Build APK
         run: gradle -p android assembleDebug --no-daemon
+      - name: Taille de l'APK
+        run: |
+          ls -la android/app/build/outputs/apk/debug/
+          unzip -l android/app/build/outputs/apk/debug/*.apk | sort -k1 -n | tail -25
       - uses: actions/upload-artifact@v4
         with:
           name: marv-engine-debug-apk

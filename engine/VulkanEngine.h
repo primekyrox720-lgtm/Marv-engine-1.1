@@ -150,6 +150,7 @@ private:
     bool createTextureSampler();
     bool createPipelines();
     VkPipeline createPipeline(bool skinned, bool blend, bool doubleSided);
+    bool createMsaaColor();
     bool createUIPipeline();
     bool createShadowResources();
     VkPipeline createShadowPipeline(bool skinned, bool alphaTest);
@@ -197,6 +198,11 @@ private:
     VkImage depthImage_ = VK_NULL_HANDLE;
     VkDeviceMemory depthMemory_ = VK_NULL_HANDLE;
     VkImageView depthImageView_ = VK_NULL_HANDLE;
+    // Anticrenelage MSAA (4x si le GPU le permet) : image couleur multi-echantillons resolue dans la swapchain
+    VkSampleCountFlagBits msaaSamples_ = VK_SAMPLE_COUNT_1_BIT;
+    VkImage msaaColorImage_ = VK_NULL_HANDLE;
+    VkDeviceMemory msaaColorMemory_ = VK_NULL_HANDLE;
+    VkImageView msaaColorView_ = VK_NULL_HANDLE;
 
     VkRenderPass renderPass_ = VK_NULL_HANDLE;
     std::vector<VkFramebuffer> framebuffers_;

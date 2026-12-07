@@ -72,7 +72,8 @@ bool VulkanEngine::init(ANativeWindow* window, uint32_t width, uint32_t height) 
     if (!createDefaultTextures()) { LOGE("createDefaultTextures"); return false; }
 
     initialized_ = true;
-    LOGI("Moteur Vulkan initialise (%ux%u, GPU %s)", swapchainExtent_.width, swapchainExtent_.height, deviceProps_.deviceName);
+    LOGI("Moteur Vulkan initialise (%ux%u, GPU %s, MSAA %dx)", swapchainExtent_.width, swapchainExtent_.height, deviceProps_.deviceName,
+         static_cast<int>(msaaSamples_));
     return true;
 }
 
@@ -155,6 +156,11 @@ bool VulkanEngine::pickPhysicalDevice() {
                 VkPhysicalDeviceFeatures feats{};
                 vkGetPhysicalDeviceFeatures(dev, &feats);
                 anisotropySupported_ = feats.samplerAnisotropy == VK_TRUE;
+                // MSAA 4x : bords nets sur les voitures, persos et (plus tard) les feuillages via alpha-to-coverage.
+                // Quasi gratuit sur les GPU mobiles a tuiles (Mali, Adreno) : la resolution se fait en memoire tuile.
+                VkSampleCountFlags counts = deviceProps_.limits.framebufferColorSampleCounts &
+                                            deviceProps_.limits.framebufferDepthSampleCounts;
+                msaaSamples_ = (counts & VK_SAMPLE_COUNT_4_BIT) ? VK_SAMPLE_COUNT_4_BIT : VK_SAMPLE_COUNT_1_BIT;
                 return true;
             }
         }
@@ -272,7 +278,7 @@ bool VulkanEngine::createDepthResources() {
     imageInfo.tiling = VK_IMAGE_TILING_OPTIMAL;
     imageInfo.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED;
     imageInfo.usage = VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT;
-    imageInfo.samples = VK_SAMPLE_COUNT_1_BIT;
+    imageInfo.samples = msaaSamples_;
     if (vkCreateImage(device_, &imageInfo, nullptr, &depthImage_) != VK_SUCCESS) return false;
 
     VkMemoryRequirements memReq;
@@ -292,23 +298,83 @@ bool VulkanEngine::createDepthResources() {
     viewInfo.subresourceRange.aspectMask = VK_IMAGE_ASPECT_DEPTH_BIT;
     viewInfo.subresourceRange.levelCount = 1;
     viewInfo.subresourceRange.layerCount = 1;
-    return vkCreateImageView(device_, &viewInfo, nullptr, &depthImageView_) == VK_SUCCESS;
+    if (vkCreateImageView(device_, &viewInfo, nullptr, &depthImageView_) != VK_SUCCESS) return false;
+    return createMsaaColor();
+}
+
+bool VulkanEngine::createMsaaColor() {
+    if (msaaSamples_ == VK_SAMPLE_COUNT_1_BIT) return true;
+    VkImageCreateInfo ci{};
+    ci.sType = VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO;
+    ci.imageType = VK_IMAGE_TYPE_2D;
+    ci.extent = {swapchainExtent_.width, swapchainExtent_.height, 1};
+    ci.mipLevels = 1;
+    ci.arrayLayers = 1;
+    ci.format = swapchainFormat_;
+    ci.tiling = VK_IMAGE_TILING_OPTIMAL;
+    ci.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED;
+    ci.usage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_TRANSIENT_ATTACHMENT_BIT;
+    ci.samples = msaaSamples_;
+    if (vkCreateImage(device_, &ci, nullptr, &msaaColorImage_) != VK_SUCCESS) return false;
+
+    VkMemoryRequirements mr;
+    vkGetImageMemoryRequirements(device_, msaaColorImage_, &mr);
+    // Memoire "lazily allocated" si dispo : sur mobile l'image multi-echantillons ne quitte jamais la tuile
+    VkPhysicalDeviceMemoryProperties memProps;
+    vkGetPhysicalDeviceMemoryProperties(physicalDevice_, &memProps);
+    uint32_t typeIndex = UINT32_MAX;
+    for (uint32_t i = 0; i < memProps.memoryTypeCount; ++i) {
+        VkMemoryPropertyFlags f = memProps.memoryTypes[i].propertyFlags;
+        if ((mr.memoryTypeBits & (1u << i)) && (f & VK_MEMORY_PROPERTY_LAZILY_ALLOCATED_BIT)) { typeIndex = i; break; }
+    }
+    if (typeIndex == UINT32_MAX) typeIndex = findMemoryType(mr.memoryTypeBits, VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT);
+    VkMemoryAllocateInfo ai{};
+    ai.sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO;
+    ai.allocationSize = mr.size;
+    ai.memoryTypeIndex = typeIndex;
+    if (vkAllocateMemory(device_, &ai, nullptr, &msaaColorMemory_) != VK_SUCCESS) return false;
+    vkBindImageMemory(device_, msaaColorImage_, msaaColorMemory_, 0);
+
+    VkImageViewCreateInfo vi{};
+    vi.sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO;
+    vi.image = msaaColorImage_;
+    vi.viewType = VK_IMAGE_VIEW_TYPE_2D;
+    vi.format = swapchainFormat_;
+    vi.subresourceRange.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
+    vi.subresourceRange.levelCount = 1;
+    vi.subresourceRange.layerCount = 1;
+    return vkCreateImageView(device_, &vi, nullptr, &msaaColorView_) == VK_SUCCESS;
 }
 
 bool VulkanEngine::createRenderPass() {
+    const bool msaa = msaaSamples_ != VK_SAMPLE_COUNT_1_BIT;
     VkAttachmentDescription colorAttachment{};
     colorAttachment.format = swapchainFormat_;
-    colorAttachment.samples = VK_SAMPLE_COUNT_1_BIT;
+    colorAttachment.samples = msaaSamples_;
     colorAttachment.loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR;
     colorAttachment.storeOp = VK_ATTACHMENT_STORE_OP_STORE;
     colorAttachment.stencilLoadOp = VK_ATTACHMENT_LOAD_OP_DONT_CARE;
     colorAttachment.stencilStoreOp = VK_ATTACHMENT_STORE_OP_DONT_CARE;
     colorAttachment.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED;
     colorAttachment.finalLayout = VK_IMAGE_LAYOUT_PRESENT_SRC_KHR;
+    if (msaa) {
+        // L'image multi-echantillons n'est pas conservee : seule la resolution (attachement 2) est presentee
+        colorAttachment.storeOp = VK_ATTACHMENT_STORE_OP_DONT_CARE;
+        colorAttachment.finalLayout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
+    }
+    VkAttachmentDescription resolveAttachment{};
+    resolveAttachment.format = swapchainFormat_;
+    resolveAttachment.samples = VK_SAMPLE_COUNT_1_BIT;
+    resolveAttachment.loadOp = VK_ATTACHMENT_LOAD_OP_DONT_CARE;
+    resolveAttachment.storeOp = VK_ATTACHMENT_STORE_OP_STORE;
+    resolveAttachment.stencilLoadOp = VK_ATTACHMENT_LOAD_OP_DONT_CARE;
+    resolveAttachment.stencilStoreOp = VK_ATTACHMENT_STORE_OP_DONT_CARE;
+    resolveAttachment.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED;
+    resolveAttachment.finalLayout = VK_IMAGE_LAYOUT_PRESENT_SRC_KHR;
 
     VkAttachmentDescription depthAttachment{};
     depthAttachment.format = depthFormat_;
-    depthAttachment.samples = VK_SAMPLE_COUNT_1_BIT;
+    depthAttachment.samples = msaaSamples_;
     depthAttachment.loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR;
     depthAttachment.storeOp = VK_ATTACHMENT_STORE_OP_DONT_CARE;
     depthAttachment.stencilLoadOp = VK_ATTACHMENT_LOAD_OP_DONT_CARE;
@@ -318,12 +384,14 @@ bool VulkanEngine::createRenderPass() {
 
     VkAttachmentReference colorRef{0, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL};
     VkAttachmentReference depthRef{1, VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL};
+    VkAttachmentReference resolveRef{2, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL};
 
     VkSubpassDescription subpass{};
     subpass.pipelineBindPoint = VK_PIPELINE_BIND_POINT_GRAPHICS;
     subpass.colorAttachmentCount = 1;
     subpass.pColorAttachments = &colorRef;
     subpass.pDepthStencilAttachment = &depthRef;
+    if (msaa) subpass.pResolveAttachments = &resolveRef;
 
     VkSubpassDependency dependency{};
     dependency.srcSubpass = VK_SUBPASS_EXTERNAL;
@@ -332,10 +400,10 @@ bool VulkanEngine::createRenderPass() {
     dependency.dstStageMask = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT | VK_PIPELINE_STAGE_EARLY_FRAGMENT_TESTS_BIT;
     dependency.dstAccessMask = VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT | VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT;
 
-    VkAttachmentDescription attachments[2] = {colorAttachment, depthAttachment};
+    VkAttachmentDescription attachments[3] = {colorAttachment, depthAttachment, resolveAttachment};
     VkRenderPassCreateInfo rpInfo{};
     rpInfo.sType = VK_STRUCTURE_TYPE_RENDER_PASS_CREATE_INFO;
-    rpInfo.attachmentCount = 2;
+    rpInfo.attachmentCount = msaa ? 3 : 2;
     rpInfo.pAttachments = attachments;
     rpInfo.subpassCount = 1;
     rpInfo.pSubpasses = &subpass;
@@ -347,11 +415,12 @@ bool VulkanEngine::createRenderPass() {
 bool VulkanEngine::createFramebuffers() {
     framebuffers_.resize(swapchainImageViews_.size());
     for (size_t i = 0; i < swapchainImageViews_.size(); ++i) {
-        VkImageView attachments[2] = {swapchainImageViews_[i], depthImageView_};
+        const bool msaa = msaaSamples_ != VK_SAMPLE_COUNT_1_BIT;
+        VkImageView attachments[3] = {msaa ? msaaColorView_ : swapchainImageViews_[i], depthImageView_, swapchainImageViews_[i]};
         VkFramebufferCreateInfo fbInfo{};
         fbInfo.sType = VK_STRUCTURE_TYPE_FRAMEBUFFER_CREATE_INFO;
         fbInfo.renderPass = renderPass_;
-        fbInfo.attachmentCount = 2;
+        fbInfo.attachmentCount = msaa ? 3 : 2;
         fbInfo.pAttachments = attachments;
         fbInfo.width = swapchainExtent_.width;
         fbInfo.height = swapchainExtent_.height;
@@ -423,7 +492,7 @@ bool VulkanEngine::createTextureSampler() {
     samplerInfo.addressModeV = VK_SAMPLER_ADDRESS_MODE_REPEAT;
     samplerInfo.addressModeW = VK_SAMPLER_ADDRESS_MODE_REPEAT;
     samplerInfo.anisotropyEnable = anisotropySupported_ ? VK_TRUE : VK_FALSE;
-    samplerInfo.maxAnisotropy = anisotropySupported_ ? std::min(4.0f, deviceProps_.limits.maxSamplerAnisotropy) : 1.0f;
+    samplerInfo.maxAnisotropy = anisotropySupported_ ? std::min(16.0f, deviceProps_.limits.maxSamplerAnisotropy) : 1.0f;
     samplerInfo.mipmapMode = VK_SAMPLER_MIPMAP_MODE_LINEAR;
     samplerInfo.minLod = 0.0f;
     samplerInfo.maxLod = VK_LOD_CLAMP_NONE;
@@ -754,7 +823,9 @@ VkPipeline VulkanEngine::createPipeline(bool skinned, bool blend, bool doubleSid
 
     VkPipelineMultisampleStateCreateInfo multisampling{};
     multisampling.sType = VK_STRUCTURE_TYPE_PIPELINE_MULTISAMPLE_STATE_CREATE_INFO;
-    multisampling.rasterizationSamples = VK_SAMPLE_COUNT_1_BIT;
+    multisampling.rasterizationSamples = msaaSamples_;
+    // Alpha-to-coverage sur les opaques : bords doux pour les cheveux, grillages et feuillages en alpha test
+    multisampling.alphaToCoverageEnable = (!blend && msaaSamples_ != VK_SAMPLE_COUNT_1_BIT) ? VK_TRUE : VK_FALSE;
 
     VkPipelineDepthStencilStateCreateInfo depthStencil{};
     depthStencil.sType = VK_STRUCTURE_TYPE_PIPELINE_DEPTH_STENCIL_STATE_CREATE_INFO;
@@ -851,7 +922,7 @@ bool VulkanEngine::createUIPipeline() {
     rs.cullMode = VK_CULL_MODE_NONE;
     VkPipelineMultisampleStateCreateInfo ms{};
     ms.sType = VK_STRUCTURE_TYPE_PIPELINE_MULTISAMPLE_STATE_CREATE_INFO;
-    ms.rasterizationSamples = VK_SAMPLE_COUNT_1_BIT;
+    ms.rasterizationSamples = msaaSamples_;
     VkPipelineDepthStencilStateCreateInfo ds{};
     ds.sType = VK_STRUCTURE_TYPE_PIPELINE_DEPTH_STENCIL_STATE_CREATE_INFO;
     VkPipelineColorBlendAttachmentState cba{};
@@ -1505,7 +1576,8 @@ void VulkanEngine::renderFrame(double /*deltaTime*/) {
         pc.params[2] = md.normalScale;
         pc.params[3] = md.lightmapStrength;
         pc.emissive[0] = md.emissive.x; pc.emissive[1] = md.emissive.y; pc.emissive[2] = md.emissive.z;
-        pc.emissive[3] = md.alphaCutoff;
+        // -1 = transparent (alpha conserve pour le melange), 0 = opaque (alpha force a 1), > 0 = seuil d'alpha test
+        pc.emissive[3] = md.alphaBlend ? -1.0f : md.alphaCutoff;
         vkCmdPushConstants(cmd, pipelineLayout_, VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT, 0, sizeof(pc), &pc);
 
         if (d.mesh != boundMesh) {
@@ -1583,6 +1655,12 @@ void VulkanEngine::cleanupSwapchain() {
     depthImageView_ = VK_NULL_HANDLE;
     depthImage_ = VK_NULL_HANDLE;
     depthMemory_ = VK_NULL_HANDLE;
+    if (msaaColorView_ != VK_NULL_HANDLE) vkDestroyImageView(device_, msaaColorView_, nullptr);
+    if (msaaColorImage_ != VK_NULL_HANDLE) vkDestroyImage(device_, msaaColorImage_, nullptr);
+    if (msaaColorMemory_ != VK_NULL_HANDLE) vkFreeMemory(device_, msaaColorMemory_, nullptr);
+    msaaColorView_ = VK_NULL_HANDLE;
+    msaaColorImage_ = VK_NULL_HANDLE;
+    msaaColorMemory_ = VK_NULL_HANDLE;
     for (auto view : swapchainImageViews_) if (view != VK_NULL_HANDLE) vkDestroyImageView(device_, view, nullptr);
     swapchainImageViews_.clear();
     swapchainImages_.clear();

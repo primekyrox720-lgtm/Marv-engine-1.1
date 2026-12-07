@@ -1,0 +1,32 @@
+# Assets embarques dans l'APK de la demo (chemins relatifs a assets/).
+# Seuls ces fichiers sont copies dans l'APK : le reste du dossier assets/ (~480 Mo) reste dans le depot.
+# Quand le jeu charge un nouveau fichier (modele, texture, animation), l'ajouter ici.
+# Pour tout embarquer quand meme : gradle -p android assembleDebug -PfullAssets
+
+# Sol
+materials/asphalt/color-1k.ktx2
+materials/asphalt/normal-1k.ktx2
+materials/asphalt/orm-1k.ktx2
+
+# Vehicules et decor
+models/vehicles/family-sedan_lod2.glb
+models/vehicles/city-taxi_lod1.glb
+models/vehicles/police-car_lod2.glb
+models/buildings/garage_lod0.glb
+models/road/city-street-lamp_lod0.glb
+
+# Animations (kClipFiles dans game/Game.cpp)
+characters/rocketbox/animations/m_idle_neutral_01.glb
+characters/rocketbox/animations/m_walk_neutral.glb
+characters/rocketbox/animations/m_run_neutral.glb
+characters/rocketbox/animations/m_sit_down_chair_01.glb
+characters/rocketbox/animations/m_sit_chair_idle_neutral_01.glb
+characters/rocketbox/animations/m_sit_stand_up_chair_01.glb
+characters/rocketbox/animations/m_crouch_idle.glb
+characters/rocketbox/animations/m_crouch_out.glb
+
+# Personnages (avatarFiles dans game/Game.cpp)
+characters/rocketbox/avatars/Male_Adult_04.glb
+characters/rocketbox/avatars/Business_Male_01.glb
+characters/rocketbox/avatars/Female_Adult_01.glb
+characters/rocketbox/avatars/Construction_Male_01.glb

@@ -9,6 +9,9 @@
 #include <Jolt/Physics/Collision/BroadPhase/BroadPhaseLayerInterfaceTable.h>
 #include <Jolt/Physics/Collision/BroadPhase/ObjectVsBroadPhaseLayerFilterTable.h>
 #include <Jolt/Physics/Collision/ObjectLayerPairFilterTable.h>
+#include <Jolt/Physics/Collision/CastResult.h>
+#include <Jolt/Physics/Collision/RayCast.h>
+#include <Jolt/Physics/Body/BodyFilter.h>
 #include <Jolt/Physics/Collision/Shape/BoxShape.h>
 #include <Jolt/Physics/Collision/Shape/CapsuleShape.h>
 #include <Jolt/Physics/Collision/Shape/MeshShape.h>
@@ -119,6 +122,29 @@ void World::shutdown() {
 
 JPH::BodyInterface& World::bodies() { return system_->GetBodyInterface(); }
 Vec3 World::gravity() const { return fromJ(system_->GetGravity()); }
+
+namespace {
+// Le rayon de camera ne doit pas buter sur les ragdolls (passants, joueur au sol)
+class NoRagdollLayerFilter final : public JPH::ObjectLayerFilter {
+public:
+    bool ShouldCollide(JPH::ObjectLayer layer) const override { return layer != RAGDOLL; }
+};
+}
+
+bool World::castRay(Vec3 from, Vec3 to, float& fraction, uint32_t ignoreBody) const {
+    fraction = 1.0f;
+    if (!ready_ || !system_) return false;
+    JPH::RRayCast ray(JPH::RVec3(from.x, from.y, from.z), toJ(to - from));
+    JPH::RayCastResult hit;
+    NoRagdollLayerFilter layerFilter;
+    JPH::BroadPhaseLayerFilter bpFilter;
+    JPH::IgnoreSingleBodyFilter ignoreOne{JPH::BodyID(ignoreBody)};
+    JPH::BodyFilter acceptAll;
+    const JPH::BodyFilter& bodyFilter = ignoreBody != 0xffffffff ? static_cast<const JPH::BodyFilter&>(ignoreOne) : acceptAll;
+    if (!system_->GetNarrowPhaseQuery().CastRay(ray, hit, bpFilter, layerFilter, bodyFilter)) return false;
+    fraction = hit.mFraction;
+    return true;
+}
 
 void World::step(float dt) {
     if (!ready_) return;
