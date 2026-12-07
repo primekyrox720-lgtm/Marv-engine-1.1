@@ -64,7 +64,7 @@ find_program(GLSLC glslc HINTS ${GLSLC_HINTS} REQUIRED)
 set(SHADER_OUT ${CMAKE_CURRENT_BINARY_DIR}/shaders)
 file(MAKE_DIRECTORY ${SHADER_OUT})
 set(SHADER_INCS "")
-foreach(sh static.vert skinned.vert pbr.frag ui.vert ui.frag)
+foreach(sh static.vert skinned.vert pbr.frag shadow.vert shadow_skinned.vert shadow.frag ui.vert ui.frag)
     set(src ${CMAKE_CURRENT_SOURCE_DIR}/shaders/${sh})
     set(out ${SHADER_OUT}/${sh}.inc)
     add_custom_command(OUTPUT ${out}

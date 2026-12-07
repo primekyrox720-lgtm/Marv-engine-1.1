@@ -3,6 +3,7 @@
 #include <android/log.h>
 #include <algorithm>
 #include <cstddef>
+#include <cmath>
 #include <cstring>
 
 #define LOG_TAG "VulkanEngine"
@@ -18,6 +19,15 @@ static const uint32_t kSkinnedVertSpv[] = {
 };
 static const uint32_t kPbrFragSpv[] = {
 #include "pbr.frag.inc"
+};
+static const uint32_t kShadowVertSpv[] = {
+#include "shadow.vert.inc"
+};
+static const uint32_t kShadowSkinnedVertSpv[] = {
+#include "shadow_skinned.vert.inc"
+};
+static const uint32_t kShadowFragSpv[] = {
+#include "shadow.frag.inc"
 };
 static const uint32_t kUiVertSpv[] = {
 #include "ui.vert.inc"
@@ -53,6 +63,7 @@ bool VulkanEngine::init(ANativeWindow* window, uint32_t width, uint32_t height) 
     if (!createFramebuffers()) { LOGE("createFramebuffers"); return false; }
     if (!createDescriptorLayoutsAndPool()) { LOGE("createDescriptorLayoutsAndPool"); return false; }
     if (!createTextureSampler()) { LOGE("createTextureSampler"); return false; }
+    if (!createShadowResources()) { LOGE("createShadowResources"); return false; }
     if (!createPipelines()) { LOGE("createPipelines"); return false; }
     if (!createUIPipeline()) { LOGE("createUIPipeline"); return false; }
     if (!createCommandPoolAndBuffers()) { LOGE("createCommandPoolAndBuffers"); return false; }
@@ -63,6 +74,15 @@ bool VulkanEngine::init(ANativeWindow* window, uint32_t width, uint32_t height) 
     initialized_ = true;
     LOGI("Moteur Vulkan initialise (%ux%u, GPU %s)", swapchainExtent_.width, swapchainExtent_.height, deviceProps_.deviceName);
     return true;
+}
+
+void VulkanEngine::setLighting(const LightingState& l) {
+    config_.sunDirection = l.sunDirection;
+    config_.sunColor = l.sunColor;
+    config_.skyAmbient = l.skyAmbient;
+    config_.groundAmbient = l.groundAmbient;
+    config_.skyFogColor = l.skyFogColor;
+    config_.shadowStrength = l.shadowStrength;
 }
 
 void VulkanEngine::registerWorldChunks(const std::vector<ChunkDef>& chunks) { culler_.registerChunks(chunks); }
@@ -348,10 +368,15 @@ bool VulkanEngine::createDescriptorLayoutsAndPool() {
     frameBinding.descriptorType = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER;
     frameBinding.descriptorCount = 1;
     frameBinding.stageFlags = VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT;
+    VkDescriptorSetLayoutBinding frameBindings[2] = {frameBinding, {}};
+    frameBindings[1].binding = 1;  // shadow map
+    frameBindings[1].descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
+    frameBindings[1].descriptorCount = 1;
+    frameBindings[1].stageFlags = VK_SHADER_STAGE_FRAGMENT_BIT;
     VkDescriptorSetLayoutCreateInfo li{};
     li.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO;
-    li.bindingCount = 1;
-    li.pBindings = &frameBinding;
+    li.bindingCount = 2;
+    li.pBindings = frameBindings;
     if (vkCreateDescriptorSetLayout(device_, &li, nullptr, &frameSetLayout_) != VK_SUCCESS) return false;
 
     // Set 1 : materiau (albedo, normal, ORM, lightmap)
@@ -377,7 +402,7 @@ bool VulkanEngine::createDescriptorLayoutsAndPool() {
     if (vkCreateDescriptorSetLayout(device_, &li, nullptr, &skinSetLayout_) != VK_SUCCESS) return false;
 
     VkDescriptorPoolSize poolSizes[3] = {
-        {VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, 4 * 4096},
+        {VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, 4 * 4096 + 16},
         {VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER, 16},
         {VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER_DYNAMIC, 16},
     };
@@ -434,7 +459,230 @@ bool VulkanEngine::createPipelines() {
         pipelines_[key] = createPipeline(key & 1, key & 2, key & 4);
         if (pipelines_[key] == VK_NULL_HANDLE) return false;
     }
+    for (int key = 0; key < 4; ++key) {
+        shadowPipelines_[key] = createShadowPipeline(key & 1, key & 2);
+        if (shadowPipelines_[key] == VK_NULL_HANDLE) return false;
+    }
     return true;
+}
+
+// ---------------------------------------------------------------------------
+// Ombres
+// ---------------------------------------------------------------------------
+bool VulkanEngine::createShadowResources() {
+    shadowSize_ = std::max<uint32_t>(512, config_.shadowMapSize);
+    // D16 est garanti par la norme Vulkan comme attachement de profondeur ET image echantillonnable
+    shadowFormat_ = VK_FORMAT_D16_UNORM;
+    VkFormatProperties fp;
+    vkGetPhysicalDeviceFormatProperties(physicalDevice_, shadowFormat_, &fp);
+    bool linearCompare = (fp.optimalTilingFeatures & VK_FORMAT_FEATURE_SAMPLED_IMAGE_FILTER_LINEAR_BIT) != 0;
+
+    VkImageCreateInfo ii{};
+    ii.sType = VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO;
+    ii.imageType = VK_IMAGE_TYPE_2D;
+    ii.extent = {shadowSize_, shadowSize_, 1};
+    ii.mipLevels = 1;
+    ii.arrayLayers = 1;
+    ii.format = shadowFormat_;
+    ii.tiling = VK_IMAGE_TILING_OPTIMAL;
+    ii.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED;
+    ii.usage = VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT | VK_IMAGE_USAGE_SAMPLED_BIT;
+    ii.samples = VK_SAMPLE_COUNT_1_BIT;
+    if (vkCreateImage(device_, &ii, nullptr, &shadowImage_) != VK_SUCCESS) return false;
+    VkMemoryRequirements mr;
+    vkGetImageMemoryRequirements(device_, shadowImage_, &mr);
+    VkMemoryAllocateInfo ai{};
+    ai.sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO;
+    ai.allocationSize = mr.size;
+    ai.memoryTypeIndex = findMemoryType(mr.memoryTypeBits, VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT);
+    if (vkAllocateMemory(device_, &ai, nullptr, &shadowMemory_) != VK_SUCCESS) return false;
+    vkBindImageMemory(device_, shadowImage_, shadowMemory_, 0);
+
+    VkImageViewCreateInfo vi{};
+    vi.sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO;
+    vi.image = shadowImage_;
+    vi.viewType = VK_IMAGE_VIEW_TYPE_2D;
+    vi.format = shadowFormat_;
+    vi.subresourceRange.aspectMask = VK_IMAGE_ASPECT_DEPTH_BIT;
+    vi.subresourceRange.levelCount = 1;
+    vi.subresourceRange.layerCount = 1;
+    if (vkCreateImageView(device_, &vi, nullptr, &shadowView_) != VK_SUCCESS) return false;
+
+    // Render pass profondeur seule ; l'image finit en lecture pour le shader PBR
+    VkAttachmentDescription depth{};
+    depth.format = shadowFormat_;
+    depth.samples = VK_SAMPLE_COUNT_1_BIT;
+    depth.loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR;
+    depth.storeOp = VK_ATTACHMENT_STORE_OP_STORE;
+    depth.stencilLoadOp = VK_ATTACHMENT_LOAD_OP_DONT_CARE;
+    depth.stencilStoreOp = VK_ATTACHMENT_STORE_OP_DONT_CARE;
+    depth.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED;
+    depth.finalLayout = VK_IMAGE_LAYOUT_DEPTH_STENCIL_READ_ONLY_OPTIMAL;
+    VkAttachmentReference depthRef{0, VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL};
+    VkSubpassDescription sub{};
+    sub.pipelineBindPoint = VK_PIPELINE_BIND_POINT_GRAPHICS;
+    sub.pDepthStencilAttachment = &depthRef;
+    VkSubpassDependency deps[2]{};
+    deps[0].srcSubpass = VK_SUBPASS_EXTERNAL;
+    deps[0].dstSubpass = 0;
+    deps[0].srcStageMask = VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT;
+    deps[0].dstStageMask = VK_PIPELINE_STAGE_EARLY_FRAGMENT_TESTS_BIT | VK_PIPELINE_STAGE_LATE_FRAGMENT_TESTS_BIT;
+    deps[0].srcAccessMask = VK_ACCESS_SHADER_READ_BIT;
+    deps[0].dstAccessMask = VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_READ_BIT | VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT;
+    deps[1].srcSubpass = 0;
+    deps[1].dstSubpass = VK_SUBPASS_EXTERNAL;
+    deps[1].srcStageMask = VK_PIPELINE_STAGE_LATE_FRAGMENT_TESTS_BIT;
+    deps[1].dstStageMask = VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT;
+    deps[1].srcAccessMask = VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT;
+    deps[1].dstAccessMask = VK_ACCESS_SHADER_READ_BIT;
+    VkRenderPassCreateInfo rp{};
+    rp.sType = VK_STRUCTURE_TYPE_RENDER_PASS_CREATE_INFO;
+    rp.attachmentCount = 1;
+    rp.pAttachments = &depth;
+    rp.subpassCount = 1;
+    rp.pSubpasses = &sub;
+    rp.dependencyCount = 2;
+    rp.pDependencies = deps;
+    if (vkCreateRenderPass(device_, &rp, nullptr, &shadowRenderPass_) != VK_SUCCESS) return false;
+
+    VkFramebufferCreateInfo fb{};
+    fb.sType = VK_STRUCTURE_TYPE_FRAMEBUFFER_CREATE_INFO;
+    fb.renderPass = shadowRenderPass_;
+    fb.attachmentCount = 1;
+    fb.pAttachments = &shadowView_;
+    fb.width = shadowSize_;
+    fb.height = shadowSize_;
+    fb.layers = 1;
+    if (vkCreateFramebuffer(device_, &fb, nullptr, &shadowFramebuffer_) != VK_SUCCESS) return false;
+
+    // Echantillonneur a comparaison (sampler2DShadow), bord blanc = hors zone eclairee
+    VkSamplerCreateInfo si{};
+    si.sType = VK_STRUCTURE_TYPE_SAMPLER_CREATE_INFO;
+    si.magFilter = linearCompare ? VK_FILTER_LINEAR : VK_FILTER_NEAREST;
+    si.minFilter = si.magFilter;
+    si.mipmapMode = VK_SAMPLER_MIPMAP_MODE_NEAREST;
+    si.addressModeU = VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_BORDER;
+    si.addressModeV = VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_BORDER;
+    si.addressModeW = VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_BORDER;
+    si.borderColor = VK_BORDER_COLOR_FLOAT_OPAQUE_WHITE;
+    si.compareEnable = VK_TRUE;
+    si.compareOp = VK_COMPARE_OP_LESS_OR_EQUAL;
+    si.maxLod = 0.0f;
+    return vkCreateSampler(device_, &si, nullptr, &shadowSampler_) == VK_SUCCESS;
+}
+
+VkPipeline VulkanEngine::createShadowPipeline(bool skinned, bool alphaTest) {
+    VkShaderModule vert = skinned ? createShaderModule(kShadowSkinnedVertSpv, sizeof(kShadowSkinnedVertSpv))
+                                  : createShaderModule(kShadowVertSpv, sizeof(kShadowVertSpv));
+    VkShaderModule frag = alphaTest ? createShaderModule(kShadowFragSpv, sizeof(kShadowFragSpv)) : VK_NULL_HANDLE;
+    if (!vert || (alphaTest && !frag)) return VK_NULL_HANDLE;
+
+    VkPipelineShaderStageCreateInfo stages[2]{};
+    stages[0].sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
+    stages[0].stage = VK_SHADER_STAGE_VERTEX_BIT;
+    stages[0].module = vert;
+    stages[0].pName = "main";
+    stages[1].sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
+    stages[1].stage = VK_SHADER_STAGE_FRAGMENT_BIT;
+    stages[1].module = frag;
+    stages[1].pName = "main";
+
+    VkVertexInputBindingDescription bindingDesc{};
+    std::vector<VkVertexInputAttributeDescription> attrs;
+    if (skinned) {
+        bindingDesc = {0, sizeof(SkinnedVertex), VK_VERTEX_INPUT_RATE_VERTEX};
+        attrs = {
+            {0, 0, VK_FORMAT_R32G32B32_SFLOAT, static_cast<uint32_t>(offsetof(SkinnedVertex, pos))},
+            {2, 0, VK_FORMAT_R32G32_SFLOAT, static_cast<uint32_t>(offsetof(SkinnedVertex, uv0))},
+            {3, 0, VK_FORMAT_R16G16B16A16_UINT, static_cast<uint32_t>(offsetof(SkinnedVertex, joints))},
+            {4, 0, VK_FORMAT_R32G32B32A32_SFLOAT, static_cast<uint32_t>(offsetof(SkinnedVertex, weights))},
+        };
+    } else {
+        bindingDesc = {0, sizeof(Vertex), VK_VERTEX_INPUT_RATE_VERTEX};
+        attrs = {
+            {0, 0, VK_FORMAT_R32G32B32_SFLOAT, static_cast<uint32_t>(offsetof(Vertex, pos))},
+            {2, 0, VK_FORMAT_R32G32_SFLOAT, static_cast<uint32_t>(offsetof(Vertex, uv0))},
+        };
+    }
+    VkPipelineVertexInputStateCreateInfo vertexInput{};
+    vertexInput.sType = VK_STRUCTURE_TYPE_PIPELINE_VERTEX_INPUT_STATE_CREATE_INFO;
+    vertexInput.vertexBindingDescriptionCount = 1;
+    vertexInput.pVertexBindingDescriptions = &bindingDesc;
+    vertexInput.vertexAttributeDescriptionCount = static_cast<uint32_t>(attrs.size());
+    vertexInput.pVertexAttributeDescriptions = attrs.data();
+
+    VkPipelineInputAssemblyStateCreateInfo ia{};
+    ia.sType = VK_STRUCTURE_TYPE_PIPELINE_INPUT_ASSEMBLY_STATE_CREATE_INFO;
+    ia.topology = VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST;
+    VkPipelineViewportStateCreateInfo vs{};
+    vs.sType = VK_STRUCTURE_TYPE_PIPELINE_VIEWPORT_STATE_CREATE_INFO;
+    vs.viewportCount = 1;
+    vs.scissorCount = 1;
+    VkDynamicState dynStates[2] = {VK_DYNAMIC_STATE_VIEWPORT, VK_DYNAMIC_STATE_SCISSOR};
+    VkPipelineDynamicStateCreateInfo dyn{};
+    dyn.sType = VK_STRUCTURE_TYPE_PIPELINE_DYNAMIC_STATE_CREATE_INFO;
+    dyn.dynamicStateCount = 2;
+    dyn.pDynamicStates = dynStates;
+    VkPipelineRasterizationStateCreateInfo rs{};
+    rs.sType = VK_STRUCTURE_TYPE_PIPELINE_RASTERIZATION_STATE_CREATE_INFO;
+    rs.polygonMode = VK_POLYGON_MODE_FILL;
+    rs.lineWidth = 1.0f;
+    rs.cullMode = VK_CULL_MODE_NONE;  // geometries fines (panneaux, feuillages) : les deux faces projettent une ombre
+    rs.frontFace = VK_FRONT_FACE_COUNTER_CLOCKWISE;
+    rs.depthBiasEnable = VK_TRUE;
+    rs.depthBiasConstantFactor = 1.25f;
+    rs.depthBiasSlopeFactor = 1.75f;
+    VkPipelineMultisampleStateCreateInfo ms{};
+    ms.sType = VK_STRUCTURE_TYPE_PIPELINE_MULTISAMPLE_STATE_CREATE_INFO;
+    ms.rasterizationSamples = VK_SAMPLE_COUNT_1_BIT;
+    VkPipelineDepthStencilStateCreateInfo ds{};
+    ds.sType = VK_STRUCTURE_TYPE_PIPELINE_DEPTH_STENCIL_STATE_CREATE_INFO;
+    ds.depthTestEnable = VK_TRUE;
+    ds.depthWriteEnable = VK_TRUE;
+    ds.depthCompareOp = VK_COMPARE_OP_LESS_OR_EQUAL;
+    VkPipelineColorBlendStateCreateInfo cb{};
+    cb.sType = VK_STRUCTURE_TYPE_PIPELINE_COLOR_BLEND_STATE_CREATE_INFO;
+    cb.attachmentCount = 0;
+
+    VkGraphicsPipelineCreateInfo pi{};
+    pi.sType = VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_CREATE_INFO;
+    pi.stageCount = alphaTest ? 2 : 1;
+    pi.pStages = stages;
+    pi.pVertexInputState = &vertexInput;
+    pi.pInputAssemblyState = &ia;
+    pi.pViewportState = &vs;
+    pi.pRasterizationState = &rs;
+    pi.pMultisampleState = &ms;
+    pi.pDepthStencilState = &ds;
+    pi.pColorBlendState = &cb;
+    pi.pDynamicState = &dyn;
+    pi.layout = pipelineLayout_;
+    pi.renderPass = shadowRenderPass_;
+    pi.subpass = 0;
+    VkPipeline pipeline = VK_NULL_HANDLE;
+    VkResult res = vkCreateGraphicsPipelines(device_, VK_NULL_HANDLE, 1, &pi, nullptr, &pipeline);
+    vkDestroyShaderModule(device_, vert, nullptr);
+    if (frag) vkDestroyShaderModule(device_, frag, nullptr);
+    return res == VK_SUCCESS ? pipeline : VK_NULL_HANDLE;
+}
+
+// Matrice de la shadow map : projection orthographique alignee sur la lumiere, centree devant la camera,
+// avec un centre arrondi au texel pour eviter le scintillement des bords d'ombre quand on bouge.
+Mat4 VulkanEngine::computeShadowMatrix(Vec3& center) const {
+    Vec3 fwd = cameraTarget_ - cameraPos_;
+    fwd.y = 0.0f;
+    float R = config_.shadowDistance;
+    center = cameraTarget_ + normalize(fwd) * (R * 0.4f);
+    Vec3 L = normalize(config_.sunDirection);
+    Vec3 up = std::fabs(L.y) > 0.99f ? Vec3{0.0f, 0.0f, 1.0f} : Vec3{0.0f, 1.0f, 0.0f};
+    Mat4 lightRot = Mat4::lookAt({0.0f, 0.0f, 0.0f}, L, up);
+    Vec3 c = lightRot.transformPoint(center);
+    float texel = (2.0f * R) / static_cast<float>(shadowSize_);
+    c.x = std::floor(c.x / texel) * texel;
+    c.y = std::floor(c.y / texel) * texel;
+    float d = -c.z;  // distance le long de la direction de la lumiere
+    Mat4 proj = Mat4::orthoVulkan(c.x - R, c.x + R, c.y - R, c.y + R, d - 250.0f, d + 250.0f);
+    return Mat4::multiply(proj, lightRot);
 }
 
 VkPipeline VulkanEngine::createPipeline(bool skinned, bool blend, bool doubleSided) {
@@ -703,7 +951,14 @@ bool VulkanEngine::createFrameResources() {
 
         VkDescriptorBufferInfo frameInfo{f.uniformBuffer, 0, sizeof(FrameUniforms)};
         VkDescriptorBufferInfo skinInfo{f.skinBuffer, 0, sizeof(float) * 16 * kMaxJoints};
-        VkWriteDescriptorSet writes[2]{};
+        VkDescriptorImageInfo shadowInfo{shadowSampler_, shadowView_, VK_IMAGE_LAYOUT_DEPTH_STENCIL_READ_ONLY_OPTIMAL};
+        VkWriteDescriptorSet writes[3]{};
+        writes[2].sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
+        writes[2].dstSet = f.frameSet;
+        writes[2].dstBinding = 1;
+        writes[2].descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
+        writes[2].descriptorCount = 1;
+        writes[2].pImageInfo = &shadowInfo;
         writes[0].sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
         writes[0].dstSet = f.frameSet;
         writes[0].descriptorType = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER;
@@ -714,7 +969,7 @@ bool VulkanEngine::createFrameResources() {
         writes[1].descriptorType = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER_DYNAMIC;
         writes[1].descriptorCount = 1;
         writes[1].pBufferInfo = &skinInfo;
-        vkUpdateDescriptorSets(device_, 2, writes, 0, nullptr);
+        vkUpdateDescriptorSets(device_, 3, writes, 0, nullptr);
     }
     return true;
 }
@@ -980,7 +1235,7 @@ void VulkanEngine::drawMesh(const std::string& meshId, const std::string& materi
     auto ma = materials_.find(materialId);
     if (mi == meshes_.end() || ma == materials_.end() || mi->second.skinned) return;
     Vec3 p = world.getTranslation() - cameraPos_;
-    drawQueue_.push_back({&mi->second, &ma->second, world, -1, dot(p, p)});
+    drawQueue_.push_back({&mi->second, &ma->second, world, -1, dot(p, p), world.getTranslation(), 1e6f});
 }
 
 void VulkanEngine::queueModel(const Model& model, const Mat4& world, const std::vector<Mat4>* nodeGlobals, int skinBase) {
@@ -1002,8 +1257,12 @@ void VulkanEngine::queueModel(const Model& model, const Mat4& world, const std::
             } else {
                 m = world * (*nodeGlobals)[n];
             }
-            Vec3 c = m.transformPoint((prim.boundsMin + prim.boundsMax) * 0.5f) - cameraPos_;
-            drawQueue_.push_back({&mi->second, &ma->second, m, skin, dot(c, c)});
+            Vec3 wc = m.transformPoint((prim.boundsMin + prim.boundsMax) * 0.5f);
+            Vec3 c = wc - cameraPos_;
+            float sx = length(Vec3{m.m[0], m.m[1], m.m[2]}), sy = length(Vec3{m.m[4], m.m[5], m.m[6]}), sz = length(Vec3{m.m[8], m.m[9], m.m[10]});
+            float radius = length(prim.boundsMax - prim.boundsMin) * 0.5f * std::max(sx, std::max(sy, sz));
+            if (prim.skinned) radius = std::max(radius, 2.5f);  // la pose animee peut sortir des bornes de repos
+            drawQueue_.push_back({&mi->second, &ma->second, m, skin, dot(c, c), wc, radius});
         }
     }
 }
@@ -1062,11 +1321,11 @@ void VulkanEngine::renderFrame(double /*deltaTime*/) {
     VkResult acq = vkAcquireNextImageKHR(device_, swapchain_, UINT64_MAX, imageAvailableSemaphores_[frameIdx], VK_NULL_HANDLE, &imageIndex);
     if (acq == VK_ERROR_OUT_OF_DATE_KHR) {
         recreateSwapchain();
-        drawQueue_.clear(); skinPalettes_.clear(); uiQueue_.clear();
+        drawQueue_.clear(); skinPalettes_.clear(); uiQueue_.clear(); lightQueue_.clear();
         return;
     }
     if (acq != VK_SUCCESS && acq != VK_SUBOPTIMAL_KHR) {
-        drawQueue_.clear(); skinPalettes_.clear(); uiQueue_.clear();
+        drawQueue_.clear(); skinPalettes_.clear(); uiQueue_.clear(); lightQueue_.clear();
         return;
     }
     vkResetFences(device_, 1, &inFlightFences_[frameIdx]);
@@ -1084,6 +1343,32 @@ void VulkanEngine::renderFrame(double /*deltaTime*/) {
     fu.skyAmbient[0] = config_.skyAmbient.x; fu.skyAmbient[1] = config_.skyAmbient.y; fu.skyAmbient[2] = config_.skyAmbient.z;
     fu.groundAmbient[0] = config_.groundAmbient.x; fu.groundAmbient[1] = config_.groundAmbient.y; fu.groundAmbient[2] = config_.groundAmbient.z;
     fu.fog[0] = config_.skyFogColor.x; fu.fog[1] = config_.skyFogColor.y; fu.fog[2] = config_.skyFogColor.z; fu.fog[3] = config_.skyFogColor.w;
+
+    // Ombres
+    Vec3 shadowCenter;
+    Mat4 lightViewProj = computeShadowMatrix(shadowCenter);
+    std::memcpy(fu.lightViewProj, lightViewProj.m, sizeof(fu.lightViewProj));
+    const bool shadowsOn = config_.shadowStrength > 0.01f;
+    fu.shadowParams[0] = shadowsOn ? clampf(config_.shadowStrength, 0.0f, 1.0f) : 0.0f;
+    fu.shadowParams[1] = 1.0f / static_cast<float>(shadowSize_);
+    fu.shadowParams[2] = 0.0015f;
+
+    // Lumieres dynamiques : on garde les plus proches de la camera (portee comprise)
+    std::sort(lightQueue_.begin(), lightQueue_.end(), [&](const PointLight& a, const PointLight& b) {
+        return length(a.position - cameraPos_) - a.radius < length(b.position - cameraPos_) - b.radius;
+    });
+    uint32_t lightCount = 0;
+    for (const PointLight& l : lightQueue_) {
+        if (lightCount >= kMaxLights) break;
+        if (l.intensity <= 0.0f || length(l.position - cameraPos_) - l.radius > 150.0f) continue;
+        GpuLight& g = fu.lights[lightCount++];
+        g.posRadius[0] = l.position.x; g.posRadius[1] = l.position.y; g.posRadius[2] = l.position.z; g.posRadius[3] = l.radius;
+        g.colorIntensity[0] = l.color.x * l.intensity; g.colorIntensity[1] = l.color.y * l.intensity; g.colorIntensity[2] = l.color.z * l.intensity;
+        Vec3 dir = normalize(l.direction);
+        g.dirCos[0] = dir.x; g.dirCos[1] = dir.y; g.dirCos[2] = dir.z; g.dirCos[3] = l.cosOuter;
+        g.params[0] = std::max(l.cosInner, l.cosOuter + 1e-3f);
+    }
+    fu.shadowParams[3] = static_cast<float>(lightCount);
     std::memcpy(fr.uniformMapped, &fu, sizeof(fu));
 
     // Palettes d'os
@@ -1113,6 +1398,65 @@ void VulkanEngine::renderFrame(double /*deltaTime*/) {
     VkCommandBufferBeginInfo beginInfo{};
     beginInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
     vkBeginCommandBuffer(cmd, &beginInfo);
+
+    // Passe d'ombre (avant la passe principale) : profondeur vue depuis le soleil/lune
+    {
+        VkClearValue shadowClear{};
+        shadowClear.depthStencil = {1.0f, 0};
+        VkRenderPassBeginInfo sb{};
+        sb.sType = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO;
+        sb.renderPass = shadowRenderPass_;
+        sb.framebuffer = shadowFramebuffer_;
+        sb.renderArea = {{0, 0}, {shadowSize_, shadowSize_}};
+        sb.clearValueCount = 1;
+        sb.pClearValues = &shadowClear;
+        vkCmdBeginRenderPass(cmd, &sb, VK_SUBPASS_CONTENTS_INLINE);
+        if (shadowsOn) {
+            VkViewport sv{0.0f, 0.0f, static_cast<float>(shadowSize_), static_cast<float>(shadowSize_), 0.0f, 1.0f};
+            VkRect2D ss{{0, 0}, {shadowSize_, shadowSize_}};
+            vkCmdSetViewport(cmd, 0, 1, &sv);
+            vkCmdSetScissor(cmd, 0, 1, &ss);
+            const float reach = config_.shadowDistance * 1.5f;
+            int boundKey = -1;
+            const GpuMaterial* boundMat = nullptr;
+            const GpuMesh* boundM = nullptr;
+            for (const DrawItem& d : drawQueue_) {
+                if (d.material->desc.alphaBlend) continue;  // le verre et les transparents ne projettent pas d'ombre
+                if (d.skinIndex >= static_cast<int>(skinCount)) continue;
+                if (length(d.boundCenter - shadowCenter) > reach + d.boundRadius) continue;
+                const bool alphaTest = d.material->desc.alphaCutoff > 0.0f;
+                int key = (d.mesh->skinned ? 1 : 0) | (alphaTest ? 2 : 0);
+                if (key != boundKey) {
+                    vkCmdBindPipeline(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, shadowPipelines_[key]);
+                    vkCmdBindDescriptorSets(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, pipelineLayout_, 0, 1, &fr.frameSet, 0, nullptr);
+                    boundKey = key;
+                    boundMat = nullptr;
+                }
+                if (alphaTest && d.material != boundMat) {
+                    vkCmdBindDescriptorSets(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, pipelineLayout_, 1, 1, &d.material->descriptorSet, 0, nullptr);
+                    boundMat = d.material;
+                }
+                if (d.skinIndex >= 0) {
+                    uint32_t offset = static_cast<uint32_t>(skinStride_ * d.skinIndex);
+                    vkCmdBindDescriptorSets(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, pipelineLayout_, 2, 1, &fr.skinSet, 1, &offset);
+                }
+                const PbrMaterialDesc& md = d.material->desc;
+                PushConstantData pc{};
+                std::memcpy(pc.model, d.world.m, sizeof(pc.model));
+                pc.baseColor[0] = md.baseColor.x; pc.baseColor[1] = md.baseColor.y; pc.baseColor[2] = md.baseColor.z; pc.baseColor[3] = md.baseColor.w;
+                pc.emissive[3] = md.alphaCutoff;
+                vkCmdPushConstants(cmd, pipelineLayout_, VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT, 0, sizeof(pc), &pc);
+                if (d.mesh != boundM) {
+                    VkDeviceSize offset = 0;
+                    vkCmdBindVertexBuffers(cmd, 0, 1, &d.mesh->vertexBuffer, &offset);
+                    vkCmdBindIndexBuffer(cmd, d.mesh->indexBuffer, 0, VK_INDEX_TYPE_UINT32);
+                    boundM = d.mesh;
+                }
+                vkCmdDrawIndexed(cmd, d.mesh->indexCount, 1, 0, 0, 0);
+            }
+        }
+        vkCmdEndRenderPass(cmd);
+    }
 
     VkClearValue clearValues[2]{};
     clearValues[0].color = {{config_.skyFogColor.x, config_.skyFogColor.y, config_.skyFogColor.z, 1.0f}};
@@ -1226,6 +1570,7 @@ void VulkanEngine::renderFrame(double /*deltaTime*/) {
     drawQueue_.clear();
     skinPalettes_.clear();
     uiQueue_.clear();
+    lightQueue_.clear();
     ++currentFrame_;
 }
 
@@ -1280,6 +1625,13 @@ void VulkanEngine::shutdown() {
         frames_.clear();
 
         for (auto& p : pipelines_) if (p) { vkDestroyPipeline(device_, p, nullptr); p = VK_NULL_HANDLE; }
+        for (auto& p : shadowPipelines_) if (p) { vkDestroyPipeline(device_, p, nullptr); p = VK_NULL_HANDLE; }
+        if (shadowSampler_) { vkDestroySampler(device_, shadowSampler_, nullptr); shadowSampler_ = VK_NULL_HANDLE; }
+        if (shadowFramebuffer_) { vkDestroyFramebuffer(device_, shadowFramebuffer_, nullptr); shadowFramebuffer_ = VK_NULL_HANDLE; }
+        if (shadowRenderPass_) { vkDestroyRenderPass(device_, shadowRenderPass_, nullptr); shadowRenderPass_ = VK_NULL_HANDLE; }
+        if (shadowView_) { vkDestroyImageView(device_, shadowView_, nullptr); shadowView_ = VK_NULL_HANDLE; }
+        if (shadowImage_) { vkDestroyImage(device_, shadowImage_, nullptr); shadowImage_ = VK_NULL_HANDLE; }
+        if (shadowMemory_) { vkFreeMemory(device_, shadowMemory_, nullptr); shadowMemory_ = VK_NULL_HANDLE; }
         if (uiPipeline_) vkDestroyPipeline(device_, uiPipeline_, nullptr);
         if (uiPipelineLayout_) vkDestroyPipelineLayout(device_, uiPipelineLayout_, nullptr);
         if (pipelineLayout_) vkDestroyPipelineLayout(device_, pipelineLayout_, nullptr);

@@ -56,6 +56,13 @@ struct PushConstantData {
     float emissive[4];
 };
 
+struct GpuLight {
+    float posRadius[4];
+    float colorIntensity[4];
+    float dirCos[4];
+    float params[4];
+};
+
 struct FrameUniforms {
     float viewProj[16];
     float camPos[4];
@@ -64,6 +71,9 @@ struct FrameUniforms {
     float skyAmbient[4];
     float groundAmbient[4];
     float fog[4];
+    float lightViewProj[16];
+    float shadowParams[4];  // x = force, y = taille texel, z = biais, w = nombre de lumieres
+    GpuLight lights[16];
 };
 
 // Element d'interface tactile (en pixels ecran)
@@ -77,6 +87,7 @@ struct UIShape {
 class VulkanEngine {
 public:
     static constexpr uint32_t kMaxJoints = 128;
+    static constexpr uint32_t kMaxLights = 16;  // doit correspondre a shaders/common.glsl
 
     explicit VulkanEngine(const WorldConfig& config);
     ~VulkanEngine();
@@ -96,6 +107,10 @@ public:
     void registerWorldChunks(const std::vector<ChunkDef>& chunks);
     void setCamera(Vec3 pos, Vec3 target, float fovDegrees = 60.0f);
     void setConfig(const WorldConfig& cfg) { config_ = cfg; }
+    // Eclairage global (soleil/lune, ambiance, brouillard, force des ombres) : voir engine/DayNight.h
+    void setLighting(const LightingState& l);
+    // Lumiere dynamique pour la frame en cours (videe apres renderFrame). Les plus proches de la camera sont gardees.
+    void addLight(const PointLight& light) { lightQueue_.push_back(light); }
 
     // Soumission pour la frame en cours (videe apres renderFrame)
     void drawMesh(const std::string& meshId, const std::string& materialId, const Mat4& world);
@@ -119,6 +134,8 @@ private:
         Mat4 world;
         int skinIndex;  // index dans skinPalettes_ ou -1
         float sortKey;
+        Vec3 boundCenter;   // sphere englobante (monde) pour le tri des ombres
+        float boundRadius;
     };
 
     bool createInstance();
@@ -134,6 +151,9 @@ private:
     bool createPipelines();
     VkPipeline createPipeline(bool skinned, bool blend, bool doubleSided);
     bool createUIPipeline();
+    bool createShadowResources();
+    VkPipeline createShadowPipeline(bool skinned, bool alphaTest);
+    Mat4 computeShadowMatrix(Vec3& center) const;
     bool createCommandPoolAndBuffers();
     bool createSyncObjects();
     bool createFrameResources();
@@ -189,6 +209,16 @@ private:
 
     VkPipelineLayout pipelineLayout_ = VK_NULL_HANDLE;
     VkPipeline pipelines_[8] = {};  // bit0 = skinned, bit1 = blend, bit2 = double face
+    // Ombres : shadow map de profondeur, render pass dediee, pipelines (bit0 = skinned, bit1 = alpha test)
+    VkFormat shadowFormat_ = VK_FORMAT_D16_UNORM;
+    VkImage shadowImage_ = VK_NULL_HANDLE;
+    VkDeviceMemory shadowMemory_ = VK_NULL_HANDLE;
+    VkImageView shadowView_ = VK_NULL_HANDLE;
+    VkRenderPass shadowRenderPass_ = VK_NULL_HANDLE;
+    VkFramebuffer shadowFramebuffer_ = VK_NULL_HANDLE;
+    VkSampler shadowSampler_ = VK_NULL_HANDLE;
+    VkPipeline shadowPipelines_[4] = {};
+    uint32_t shadowSize_ = 2048;
     VkPipelineLayout uiPipelineLayout_ = VK_NULL_HANDLE;
     VkPipeline uiPipeline_ = VK_NULL_HANDLE;
 
@@ -230,6 +260,7 @@ private:
     std::vector<DrawItem> drawQueue_;
     std::vector<std::vector<Mat4>> skinPalettes_;
     std::vector<UIShape> uiQueue_;
+    std::vector<PointLight> lightQueue_;
 
     Vec3 cameraPos_{0.0f, 3.0f, 10.0f};
     Mat4 viewProj_ = Mat4::identity();

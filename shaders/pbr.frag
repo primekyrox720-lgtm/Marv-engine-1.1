@@ -5,6 +5,7 @@ layout(set = 1, binding = 0) uniform sampler2D uAlbedo;
 layout(set = 1, binding = 1) uniform sampler2D uNormalMap;
 layout(set = 1, binding = 2) uniform sampler2D uORM;       // R = occlusion, G = rugosite, B = metal
 layout(set = 1, binding = 3) uniform sampler2D uLightmap;
+layout(set = 0, binding = 1) uniform sampler2DShadow uShadowMap;
 
 layout(location = 0) in vec3 inWorldPos;
 layout(location = 1) in vec3 inNormal;
@@ -28,6 +29,45 @@ vec3 perturbNormal(vec3 N, vec3 p, vec2 uv, vec3 mapN) {
     vec3 B = dp2perp * duv1.y + dp1perp * duv2.y;
     float invmax = inversesqrt(max(dot(T, T), dot(B, B)) + 1e-12);
     return normalize(mat3(T * invmax, B * invmax, N) * mapN);
+}
+
+// Ombre du soleil/lune : PCF 3x3 sur la shadow map (comparaison materielle), fondu en bord de zone.
+float shadowFactor(vec3 wp, vec3 N, float NdL) {
+    if (frame.shadowParams.x <= 0.0) return 1.0;
+    vec3 p = wp + N * (0.04 + 0.08 * (1.0 - NdL));  // decalage selon la normale (anti acne)
+    vec4 lp = frame.lightViewProj * vec4(p, 1.0);
+    vec3 c = lp.xyz / lp.w;
+    vec2 uv = c.xy * 0.5 + 0.5;
+    if (uv.x <= 0.0 || uv.x >= 1.0 || uv.y <= 0.0 || uv.y >= 1.0 || c.z >= 1.0) return 1.0;
+    float t = frame.shadowParams.y;
+    float z = c.z - frame.shadowParams.z;
+    float s = 0.0;
+    for (int x = -1; x <= 1; ++x)
+        for (int y = -1; y <= 1; ++y)
+            s += texture(uShadowMap, vec3(uv + vec2(x, y) * t, z));
+    s /= 9.0;
+    vec2 e = abs(uv - 0.5) * 2.0;
+    float fade = smoothstep(0.8, 1.0, max(e.x, e.y));
+    return mix(mix(1.0, s, frame.shadowParams.x), 1.0, fade);
+}
+
+// BRDF Cook-Torrance (GGX) pour une lumiere de direction L, deja multipliee par N.L
+vec3 brdf(vec3 N, vec3 V, vec3 L, vec3 albedo, float rough, float metal, vec3 F0) {
+    vec3 H = normalize(V + L);
+    float NdL = max(dot(N, L), 0.0);
+    float NdV = max(dot(N, V), 1e-3);
+    float NdH = max(dot(N, H), 0.0);
+    float VdH = max(dot(V, H), 0.0);
+    float a = rough * rough;
+    float a2 = a * a;
+    float d = NdH * NdH * (a2 - 1.0) + 1.0;
+    float D = a2 / (PI * d * d);
+    float k = (rough + 1.0) * (rough + 1.0) / 8.0;
+    float G = (NdL / (NdL * (1.0 - k) + k)) * (NdV / (NdV * (1.0 - k) + k));
+    vec3 F = F0 + (1.0 - F0) * pow(1.0 - VdH, 5.0);
+    vec3 spec = (D * G) * F / max(4.0 * NdL * NdV, 1e-3);
+    vec3 diffuse = (1.0 - F) * (1.0 - metal) * albedo / PI;
+    return (diffuse + spec) * NdL;
 }
 
 vec3 aces(vec3 x) {
@@ -70,15 +110,35 @@ void main() {
     vec3 spec = (D * G) * F / max(4.0 * NdL * NdV, 1e-3);
     vec3 diffuse = (1.0 - F) * (1.0 - metal) * albedo.rgb / PI;
 
-    vec3 direct = (diffuse + spec) * frame.sunColor.rgb * NdL;
+    float shadow = shadowFactor(inWorldPos, N, NdL);
+    vec3 direct = (diffuse + spec) * frame.sunColor.rgb * NdL * shadow;
     vec3 hemi = mix(frame.groundAmbient.rgb, frame.skyAmbient.rgb, N.y * 0.5 + 0.5);
     vec3 ambient = hemi * (albedo.rgb * (1.0 - metal) + F0 * (1.0 - rough) * 0.5) * ao;
     vec3 color = direct + ambient;
 
+    // Lumieres dynamiques : lampadaires, phares (spots), gyrophares...
+    vec3 local = vec3(0.0);
+    int lightCount = int(frame.shadowParams.w);
+    for (int i = 0; i < lightCount; ++i) {
+        vec3 Lv = frame.lights[i].posRadius.xyz - inWorldPos;
+        float r = frame.lights[i].posRadius.w;
+        float d2 = dot(Lv, Lv);
+        if (d2 > r * r) continue;
+        float dist = sqrt(d2);
+        vec3 Ld = Lv / max(dist, 1e-4);
+        float win = clamp(1.0 - pow(dist / r, 4.0), 0.0, 1.0);
+        float att = win * win / (d2 + 1.0);
+        float cosOuter = frame.lights[i].dirCos.w;
+        if (cosOuter > -1.5) att *= smoothstep(cosOuter, frame.lights[i].params.x, dot(-Ld, frame.lights[i].dirCos.xyz));
+        if (att <= 0.0) continue;
+        local += brdf(N, V, Ld, albedo.rgb, rough, metal, F0) * frame.lights[i].colorIntensity.rgb * att;
+    }
+    color += local * ao;
+
     if (pc.params.w > 0.0) {
         // Lightmap precalculee (valeur 0.5 = neutre)
         vec3 baked = texture(uLightmap, inUV1).rgb * 2.0;
-        vec3 bakedColor = albedo.rgb * baked * ao + spec * frame.sunColor.rgb * NdL;
+        vec3 bakedColor = albedo.rgb * baked * ao + spec * frame.sunColor.rgb * NdL * shadow + local * ao;
         color = mix(color, bakedColor, pc.params.w);
     }
     color += pc.emissive.rgb;

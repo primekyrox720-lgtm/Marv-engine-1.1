@@ -57,6 +57,28 @@ struct ChunkDef {
     std::vector<EntitySpawn> entities;
 };
 
+// Lumiere dynamique (lampadaire, phare, gyrophare...). Soumise chaque frame via VulkanEngine::addLight.
+struct PointLight {
+    Vec3 position;
+    float radius = 10.0f;          // portee en metres (attenuation nulle au-dela)
+    Vec3 color{1.0f, 1.0f, 1.0f};
+    float intensity = 10.0f;
+    Vec3 direction{0.0f, -1.0f, 0.0f};  // utilise seulement pour un spot
+    float cosOuter = -2.0f;        // < -1 = lumiere ponctuelle, sinon cone de spot (cos de l'angle exterieur)
+    float cosInner = 1.0f;         // cos de l'angle interieur du spot (pleine intensite)
+};
+
+// Etat d'eclairage global (soleil/lune, ambiance, brouillard), calcule par le cycle jour/nuit.
+struct LightingState {
+    Vec3 sunDirection{-0.35f, -0.85f, -0.4f};
+    Vec3 sunColor{3.2f, 3.0f, 2.7f};
+    Vec3 skyAmbient{0.55f, 0.65f, 0.8f};
+    Vec3 groundAmbient{0.35f, 0.3f, 0.25f};
+    Vec4 skyFogColor{0.58f, 0.75f, 0.89f, 0.0042f};
+    float shadowStrength = 1.0f;   // 0 = pas d'ombre portee, 1 = ombre pleine
+    float night = 0.0f;            // 0 = jour, 1 = nuit noire (pour allumer phares et lampadaires)
+};
+
 struct WorldConfig {
     float chunkSize = 128.0f;
     int32_t viewRadiusChunks = 2;
@@ -66,4 +88,8 @@ struct WorldConfig {
     Vec3 sunColor{3.2f, 3.0f, 2.7f};
     Vec3 skyAmbient{0.55f, 0.65f, 0.8f};
     Vec3 groundAmbient{0.35f, 0.3f, 0.25f};
+    // Ombres portees du soleil (shadow map unique centree sur la camera)
+    uint32_t shadowMapSize = 2048;
+    float shadowDistance = 45.0f;  // demi-largeur de la zone ombree en metres
+    float shadowStrength = 1.0f;
 };
