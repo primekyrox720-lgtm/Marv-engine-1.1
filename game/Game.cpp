@@ -1,4 +1,5 @@
 #include "Game.h"
+#include "CoastalScene.h"
 #include "../engine/GltfLoader.h"
 #include "../engine/TextureLoader.h"
 #include <android/log.h>
@@ -99,11 +100,30 @@ void Game::loadAssets() {
 
     GltfLoadOptions collide;
     collide.keepCollisionMesh = true;
-    loadGltfModel(&e, "models/vehicles/family-sedan_lod2.glb", "sedan", sedan_);
     loadGltfModel(&e, "models/vehicles/city-taxi_lod1.glb", "taxi", taxi_);
-    loadGltfModel(&e, "models/vehicles/police-car_lod2.glb", "police", police_);
-    if (loadGltfModel(&e, "models/buildings/garage_lod0.glb", "garage", garage_, collide)) e.registerModel(&garage_);
     if (loadGltfModel(&e, "models/road/city-street-lamp_lod0.glb", "street_lamp", streetLamp_, collide)) e.registerModel(&streetLamp_);
+
+    for (const auto& def : kCoastalModels) {
+        auto model = std::make_unique<Model>();
+        const std::string id = "coastal_" + std::to_string(coastalModels_.size());
+        if (!loadGltfModel(&e, def.path, id, *model, collide)) {
+            LOGI("Coastal model failed: %s", def.path);
+        } else {
+            if (def.overrideMaterial) {
+                PbrMaterialDesc material;
+                material.baseColor = def.color;
+                material.roughness = def.roughness;
+                material.metallic = def.metallic;
+                material.doubleSided = true;
+                const std::string materialId = id + "_override";
+                e.registerPbrMaterial(materialId, material);
+                for (auto& mesh : model->meshes)
+                    for (auto& primitive : mesh) primitive.materialId = materialId;
+            }
+            e.registerModel(model.get());
+        }
+        coastalModels_.push_back(std::move(model));
+    }
 
     // Animations partagees (reciblees par nom d'os sur tous les avatars Rocketbox)
     clips_.reserve(16);
@@ -111,7 +131,7 @@ void Game::loadAssets() {
         if (!loadClip(name)) clips_.push_back(AnimClip{}), clipNames_.push_back(name);
     }
 
-    const char* avatarFiles[] = {"Male_Adult_04", "Business_Male_01", "Female_Adult_01", "Construction_Male_01"};
+    const char* avatarFiles[] = {"Male_Adult_04"};
     for (const char* name : avatarFiles) {
         auto m = std::make_unique<Model>();
         if (loadGltfModel(&e, std::string("characters/rocketbox/avatars/") + name + ".glb", name, *m)) avatars_.push_back(std::move(m));
@@ -174,9 +194,8 @@ void Game::buildWorld() {
                                                (streetLamp_.boundsMin.z + streetLamp_.boundsMax.z) * 0.5f};
         struct LampSpot { Vec3 pos; float yaw; };
         const LampSpot spots[] = {
-            {{-18.0f, 0.0f, -36.0f}, 1.5708f}, {{-18.0f, 0.0f, -18.0f}, 1.5708f}, {{-18.0f, 0.0f, 0.0f}, 1.5708f},
-            {{-18.0f, 0.0f, 18.0f}, 1.5708f}, {{-18.0f, 0.0f, 36.0f}, 1.5708f},
-            {{0.0f, 0.0f, -28.0f}, 0.0f}, {{18.0f, 0.0f, -28.0f}, 0.0f}, {{36.0f, 0.0f, -28.0f}, 0.0f},
+            {{-30.0f, 0.0f, -5.0f}, 0.0f}, {{-10.0f, 0.0f, -5.0f}, 0.0f},
+            {{10.0f, 0.0f, -5.0f}, 0.0f}, {{30.0f, 0.0f, -5.0f}, 0.0f},
         };
         for (const LampSpot& s : spots) {
             EntitySpawn lamp;
@@ -189,6 +208,22 @@ void Game::buildWorld() {
             if (!streetLamp_.collisionVertices.empty()) physics_.addStaticModel(streetLamp_, world);
             lampLights_.push_back(world.transformPoint(localBulb) - Vec3{0.0f, 0.15f, 0.0f});
         }
+    }
+    for (const auto& spawn : kCoastalSpawns) {
+        if (spawn.model >= coastalModels_.size()) continue;
+        const Model& model = *coastalModels_[spawn.model];
+        if (model.nodes.empty()) continue;
+        EntitySpawn entity;
+        entity.modelId = model.id;
+        entity.position = spawn.position;
+        entity.rotationEuler = spawn.rotation;
+        entity.scale = spawn.scale;
+        const int cx = static_cast<int>(std::floor(entity.position.x / 128.0f));
+        const int cz = static_cast<int>(std::floor(entity.position.z / 128.0f));
+        for (auto& chunk : chunks)
+            if (chunk.cx == cx && chunk.cz == cz) chunk.entities.push_back(entity);
+        if (spawn.collision && !model.collisionVertices.empty())
+            physics_.addStaticModel(model, Mat4::fromTRS(entity.position, entity.rotationEuler, entity.scale));
     }
     e.registerWorldChunks(chunks);
 
@@ -226,15 +261,13 @@ void Game::buildWorld() {
     };
     // Le taxi (LOD1, vraies portieres) est la voiture du joueur. Berline et police : decor, portes fermees.
     playerCar_ = addCar(taxi_, {0.0f, 0.3f, 0.0f}, 0.0f, true);
-    addCar(sedan_, {-6.5f, 0.3f, 5.0f}, 0.25f, false);
-    if (CarInstance* cop = addCar(police_, {7.0f, 0.3f, -7.0f}, -0.5f, false)) cop->siren = true;
 
     // Joueur + pietons
     const Vec3 npcPaths[3][2] = {{{-12, 0, 14}, {12, 0, 14}}, {{-9, 0, -16}, {-9, 0, 16}}, {{16, 0, -12}, {3, 0, -12}}};
     for (size_t i = 0; i < avatars_.size(); ++i) {
         auto p = std::make_unique<Person>();
         if (i == 0) {
-            setupPerson(*p, avatars_[i].get(), {3.2f, 0.0f, -1.2f}, -1.2f);
+            setupPerson(*p, avatars_[i].get(), {3.2f, 0.0f, -1.2f}, 3.14159f);
             player_ = p.get();
             playerController_.create(physics_, p->pos);
         } else {

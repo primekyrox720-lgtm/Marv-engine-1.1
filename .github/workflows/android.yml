@@ -1,13 +1,15 @@
-name: Android APK
+name: Android Coastal APK
 on:
   push:
     branches: [main]
   pull_request:
   workflow_dispatch:
-
+permissions:
+  contents: read
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
         with:
@@ -16,7 +18,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - name: SDK, NDK et CMake (SDK preinstalle sur le runner)
+      - name: SDK, NDK et CMake
         run: |
           SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
           yes | "$SDKM" --licenses > /dev/null || true
@@ -24,13 +26,15 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
-      - name: Build APK
-        run: gradle -p android assembleDebug --no-daemon
-      - name: Taille de l'APK
-        run: |
-          ls -la android/app/build/outputs/apk/debug/
-          unzip -l android/app/build/outputs/apk/debug/*.apk | sort -k1 -n | tail -25
+      - name: Compiler la scene cotiere avec Marv natif
+        run: gradle -p android assembleRelease --no-daemon --max-workers=2
+      - name: Verifier les assets et la limite stricte de 50 Mo
+        run: python3 android/check-demo-apk.py
+      - name: Verifier la signature Android
+        run: '"$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose android/app/build/outputs/apk/release/*.apk'
       - uses: actions/upload-artifact@v4
         with:
-          name: marv-engine-debug-apk
-          path: android/app/build/outputs/apk/debug/*.apk
+          name: marv-coastal-demo-arm64-under-50mb
+          path: android/app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+          retention-days: 14

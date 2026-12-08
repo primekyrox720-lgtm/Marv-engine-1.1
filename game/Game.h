@@ -120,6 +120,7 @@ private:
     float timeOfDay_ = 17.5f;       // heure de depart : fin d'apres-midi pour voir le coucher de soleil
     float gameMinutesPerSecond_ = 0.5f;
     LightingState lighting_;
+    std::vector<std::unique_ptr<Model>> coastalModels_;
     std::vector<std::unique_ptr<Model>> avatars_;
     std::vector<AnimClip> clips_;
     std::vector<std::string> clipNames_;
