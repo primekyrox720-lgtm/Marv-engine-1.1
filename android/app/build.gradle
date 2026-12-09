@@ -1,6 +1,6 @@
-plugins { id 'com.android.application' }
-
 import groovy.json.JsonOutput
+
+plugins { id 'com.android.application' }
 
 // ---------- Assets embarques ----------
 // Le dossier assets/ du depot fait ~480 Mo, la demo n'en utilise qu'une douzaine de Mo.
