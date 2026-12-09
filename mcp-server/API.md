@@ -83,7 +83,7 @@ Returns the current command record and state: `queued`, `running`, `succeeded`, 
 - The API is not deployed by this repository change.
 - The v1 shared bearer token is temporary scaffolding; replace it with Marv OAuth 2.1 scoped access tokens and per-device credentials before production.
 - The Android bridge currently applies scene/object/transform changes to the CPU-side EditorScene document. This API version does not claim that these objects are all rendered in the viewport.
-- Real project persistence, asset catalogue/search/import, run mode, viewport capture/upload, viewport capture/upload, and end-to-end live ChatGPT connection still need implementation and tests. Scene readback is available for the CPU-side document only; GPU viewport verification is separate.
+- Real project persistence, asset catalogue/search/import, run mode, viewport capture/upload, and end-to-end live ChatGPT connection still need implementation and tests. Scene readback is available for the CPU-side document only; GPU viewport verification is separate.
 - The Android bridge currently stores its device token in app-private preferences; secure Keystore-backed storage and device pairing are required before production.
 
 ## Intended flow
