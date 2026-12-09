@@ -62,14 +62,14 @@ Java_com_marv_engine_MarvActivity_nativeTakeMarvResult(JNIEnv* env, jclass) {
 }
 
 static std::string jsonString(const std::string& json, const char* key, const std::string& fallback = {}) {
-    const std::regex pattern(std::string("\\\"") + key + "\\\"\\s*:\\s*\\\"((?:\\\\.|[^\\\"])*)\\\"");
+    const std::regex pattern(std::string("\"") + key + "\"\\s*:\\s*\"((?:\\\\.|[^\"])*)\"");
     std::smatch match;
     return std::regex_search(json, match, pattern) ? match[1].str() : fallback;
 }
 
 static std::array<float, 3> jsonVector(const std::string& json, const char* key,
                                        const std::array<float, 3>& fallback) {
-    const std::regex pattern(std::string("\\\"") + key + "\\\"\\s*:\\s*\\[\\s*([-+0-9.eE]+)\\s*,\\s*([-+0-9.eE]+)\\s*,\\s*([-+0-9.eE]+)\\s*\\]");
+    const std::regex pattern(std::string("\"") + key + "\"\\s*:\\s*\\[\\s*([-+0-9.eE]+)\\s*,\\s*([-+0-9.eE]+)\\s*,\\s*([-+0-9.eE]+)\\s*\\]");
     std::smatch match;
     if (!std::regex_search(json, match, pattern)) return fallback;
     try {
@@ -97,6 +97,7 @@ static void processRemoteCommands(AppState& state) {
     for (const auto& command : commands) {
         bool success = false;
         std::string message;
+        std::string detail = "{}";
         const std::string& p = command.payload;
         if (command.type == "create_scene") {
             const std::string name = jsonString(p, "name", "Scene");
@@ -104,6 +105,7 @@ static void processRemoteCommands(AppState& state) {
             const auto id = state.editorScene.createNode(name);
             success = id != 0;
             message = success ? "Scene document created; renderer integration is pending." : "Could not create scene document.";
+            if (success) detail = "{\\\"scene_id\\\":\\\"" + std::to_string(id) + "\\\"}";
         } else if (command.type == "add_object") {
             const std::string name = jsonString(p, "name", "Entity");
             const auto id = state.editorScene.createNode(name);
@@ -117,6 +119,7 @@ static void processRemoteCommands(AppState& state) {
                 if (!asset.empty()) state.editorScene.setModelAsset(id, asset);
                 success = true;
                 message = "Object added to the editor scene document; viewport rendering is not wired yet.";
+                detail = "{\\\"object_id\\\":\\\"" + std::to_string(id) + "\\\"}";
             } else message = "Could not add object.";
         } else if (command.type == "set_transform") {
             const std::string rawId = jsonString(p, "object_id");
@@ -141,9 +144,10 @@ static void processRemoteCommands(AppState& state) {
         } else {
             message = "Unsupported Marv command type.";
         }
-        const std::string result = "{\\\"id\\\":\\\"" + jsonEscape(command.id) +
-            "\\\",\\\"state\\\":\\\"" + (success ? "succeeded" : "failed") +
-            "\\\",\\\"result\\\":{\\\"message\\\":\\\"" + jsonEscape(message) + "\\\"}}";
+        const std::string result = "{\"id\":\"" + jsonEscape(command.id) +
+            "\",\"state\":\"" + (success ? "succeeded" : "failed") +
+            "\",\"result\":{\"message\":\"" + jsonEscape(message) + "\"," +
+            "\"details\":" + detail + "}}";
         std::lock_guard<std::mutex> lock(state.remoteMutex);
         state.remoteResults.push_back({result});
     }
