@@ -224,7 +224,7 @@ void android_main(android_app* app) {
         processRemoteCommands(state);
         if (state.hasWindow && state.game.ready()) {
             state.game.update(dt);
-            state.game.render(dt);
+            state.game.render(dt, &state.editorScene);
         }
     }
 }
