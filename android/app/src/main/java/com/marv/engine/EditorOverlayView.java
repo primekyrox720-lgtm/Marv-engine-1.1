@@ -18,6 +18,7 @@ final class EditorOverlayView extends View {
     private String selected = "Maison_01";
     private String tab = "Tous";
     private boolean playing = false;
+    private boolean trackingUiTouch = false;
     private final String[] objects = {"Environnement", "DirectionalLight", "Sky", "Ville", "Rue_Principale",
             "Maison_01", "Maison_02", "Voiture_01", "Voiture_02", "Lampadaire", "Arbre_01", "Joueur"};
 
@@ -153,10 +154,16 @@ final class EditorOverlayView extends View {
     }
 
     @Override public boolean onTouchEvent(MotionEvent e) {
-        if (e.getAction() != MotionEvent.ACTION_UP) return true;
         float x = e.getX() / d, y = e.getY() / d;
         float w = getWidth() / d, h = getHeight() / d;
         float left = 184, rightX = Math.max(left + 170, w - 190), by = h - 111;
+        if (e.getAction() == MotionEvent.ACTION_DOWN) {
+            trackingUiTouch = y < 42 || x < left || x > rightX || y > by;
+            return trackingUiTouch; // let touches in the central viewport reach the NativeActivity surface
+        }
+        if (!trackingUiTouch) return false;
+        if (e.getAction() != MotionEvent.ACTION_UP) return true;
+        trackingUiTouch = false;
         if (y < 42 && x > w * .43f && x < w * .53f) playing = !playing;
         else if (x < left && y > 105 && y < by) {
             int index = Math.max(0, Math.min(objects.length - 1, (int)((y - 106) / 23)));
