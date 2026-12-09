@@ -7,6 +7,12 @@
 - Monde organisé en quartiers reliés par des axes principaux et secondaires.
 - Les cellules doivent pouvoir être chargées et libérées indépendamment.
 
+## Inventaire existant : décision avant achat
+
+L'audit du manifeste Asset2.0 recense 2 860 entrées (environ 3,11 Gio), dont 2 548 GLB, 19 HDRI et 231 textures JPG. Il existe déjà un large catalogue de bâtiments, props, véhicules, végétation et animations. Voir [metadata/ASSET2_AUDIT.md](metadata/ASSET2_AUDIT.md).
+
+**Conséquence :** Asset3.5 ne doit pas devenir un second pack générique. Les nouveaux assets seront sélectionnés pour combler des manques artistiques précis, surtout architecture tropicale/caribéenne, façades commerciales originales, enseignes fictives, mobilier de rue cohérent et détails propres aux quartiers.
+
 ## Quartiers et surfaces indicatives
 
 | Zone | Surface | Identité visuelle |
@@ -29,9 +35,9 @@ Les surfaces sont des cibles de planification et pourront être ajustées après
 | Mobilier urbain et décor | 60–90 éléments | Haute |
 | Détails de commerces | 30–45 éléments | Haute |
 | Véhicules civils | compléter seulement les manques | Haute |
-| Personnages civils | 8–12 bases cohérentes | Moyenne |
-| Végétation | 15–25 modèles adaptés aux biomes | Moyenne |
-| Matériaux PBR | 25–40 matériaux utiles | Haute |
+| Personnages civils | réutiliser les bases déjà présentes ; compléter si nécessaire | Moyenne |
+| Végétation | réutiliser les modèles existants ; compléter selon le biome | Moyenne |
+| Matériaux PBR | compléter les surfaces réellement manquantes | Haute |
 | Profils de ciel/éclairage | 4–6 ambiances | Moyenne |
 | Ambiances audio | 30–50 sons d'environnement | Basse à moyenne |
 
