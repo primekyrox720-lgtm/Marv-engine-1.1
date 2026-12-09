@@ -348,7 +348,16 @@ bool VulkanEngine::createDepthResources() {
     allocInfo.sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO;
     allocInfo.allocationSize = memReq.size;
     allocInfo.memoryTypeIndex = findMemoryType(memReq.memoryTypeBits, VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT);
-    if (vkAllocateMemory(device_, &allocInfo, nullptr, &depthMemory_) != VK_SUCCESS) return false;
+    if (allocInfo.memoryTypeIndex == UINT32_MAX) {
+        vkDestroyImage(device_, depthImage_, nullptr);
+        depthImage_ = VK_NULL_HANDLE;
+        return false;
+    }
+    if (vkAllocateMemory(device_, &allocInfo, nullptr, &depthMemory_) != VK_SUCCESS) {
+        vkDestroyImage(device_, depthImage_, nullptr);
+        depthImage_ = VK_NULL_HANDLE;
+        return false;
+    }
     vkBindImageMemory(device_, depthImage_, depthMemory_, 0);
 
     VkImageViewCreateInfo viewInfo{};
@@ -389,6 +398,11 @@ bool VulkanEngine::createMsaaColor() {
         if ((mr.memoryTypeBits & (1u << i)) && (f & VK_MEMORY_PROPERTY_LAZILY_ALLOCATED_BIT)) { typeIndex = i; break; }
     }
     if (typeIndex == UINT32_MAX) typeIndex = findMemoryType(mr.memoryTypeBits, VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT);
+    if (typeIndex == UINT32_MAX) {
+        vkDestroyImage(device_, msaaColorImage_, nullptr);
+        msaaColorImage_ = VK_NULL_HANDLE;
+        return false;
+    }
     VkMemoryAllocateInfo ai{};
     ai.sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO;
     ai.allocationSize = mr.size;
@@ -627,7 +641,16 @@ bool VulkanEngine::createShadowResources() {
     ai.sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO;
     ai.allocationSize = mr.size;
     ai.memoryTypeIndex = findMemoryType(mr.memoryTypeBits, VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT);
-    if (vkAllocateMemory(device_, &ai, nullptr, &shadowMemory_) != VK_SUCCESS) return false;
+    if (ai.memoryTypeIndex == UINT32_MAX) {
+        vkDestroyImage(device_, shadowImage_, nullptr);
+        shadowImage_ = VK_NULL_HANDLE;
+        return false;
+    }
+    if (vkAllocateMemory(device_, &ai, nullptr, &shadowMemory_) != VK_SUCCESS) {
+        vkDestroyImage(device_, shadowImage_, nullptr);
+        shadowImage_ = VK_NULL_HANDLE;
+        return false;
+    }
     vkBindImageMemory(device_, shadowImage_, shadowMemory_, 0);
 
     VkImageViewCreateInfo vi{};
@@ -1123,7 +1146,7 @@ uint32_t VulkanEngine::findMemoryType(uint32_t typeFilter, VkMemoryPropertyFlags
     for (uint32_t i = 0; i < memProps.memoryTypeCount; ++i) {
         if ((typeFilter & (1u << i)) && (memProps.memoryTypes[i].propertyFlags & props) == props) return i;
     }
-    return 0;
+    return UINT32_MAX;
 }
 
 bool VulkanEngine::createBuffer(VkDeviceSize size, VkBufferUsageFlags usage,
@@ -1141,7 +1164,16 @@ bool VulkanEngine::createBuffer(VkDeviceSize size, VkBufferUsageFlags usage,
     allocInfo.sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO;
     allocInfo.allocationSize = memReq.size;
     allocInfo.memoryTypeIndex = findMemoryType(memReq.memoryTypeBits, props);
-    if (vkAllocateMemory(device_, &allocInfo, nullptr, &mem) != VK_SUCCESS) return false;
+    if (allocInfo.memoryTypeIndex == UINT32_MAX) {
+        vkDestroyBuffer(device_, buf, nullptr);
+        buf = VK_NULL_HANDLE;
+        return false;
+    }
+    if (vkAllocateMemory(device_, &allocInfo, nullptr, &mem) != VK_SUCCESS) {
+        vkDestroyBuffer(device_, buf, nullptr);
+        buf = VK_NULL_HANDLE;
+        return false;
+    }
     vkBindBufferMemory(device_, buf, mem, 0);
     return true;
 }
@@ -1232,7 +1264,14 @@ bool VulkanEngine::createGpuTexture(const TextureData& texData, VkFormat format,
     allocInfo.sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO;
     allocInfo.allocationSize = memReq.size;
     allocInfo.memoryTypeIndex = findMemoryType(memReq.memoryTypeBits, VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT);
-    if (vkAllocateMemory(device_, &allocInfo, nullptr, &outTex.memory) != VK_SUCCESS) return false;
+    if (allocInfo.memoryTypeIndex == UINT32_MAX) {
+        destroyTexture(device_, outTex);
+        return false;
+    }
+    if (vkAllocateMemory(device_, &allocInfo, nullptr, &outTex.memory) != VK_SUCCESS) {
+        destroyTexture(device_, outTex);
+        return false;
+    }
     vkBindImageMemory(device_, outTex.image, outTex.memory, 0);
 
     VkCommandBuffer cmd = beginSingleTimeCommands();
