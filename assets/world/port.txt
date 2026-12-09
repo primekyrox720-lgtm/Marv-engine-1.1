@@ -248,3 +248,38 @@ place street_lamp        12.00   0.00   157.00     0.0
 place street_lamp        36.00   0.00   157.00     0.0
 place street_lamp        72.00   0.00   157.00     0.0
 place street_lamp       108.00   0.00   157.00     0.0
+
+
+# ---------- Rue tropicale autour du parking de depart (Asset3.5) ----------
+# Les batiments et accessoires restent hors de la voie centrale pour garder la jouabilite.
+asset adobe_house      180 0 asset3.5/buildings/adobe-house_lod0.glb asset3.5/buildings/adobe-house_lod1.glb asset3.5/buildings/adobe-house_lod2.glb
+asset general_store    180 0 asset3.5/buildings/general-store_lod0.glb asset3.5/buildings/general-store_lod1.glb asset3.5/buildings/general-store_lod2.glb
+asset neon_bar         180 0 asset3.5/buildings/neon-alley-bar-front-plaster-and-tin_lod0.glb asset3.5/buildings/neon-alley-bar-front-plaster-and-tin_lod1.glb asset3.5/buildings/neon-alley-bar-front-plaster-and-tin_lod2.glb
+asset billboard_set   180 0 asset3.5/buildings/billboard-screen-set_lod0.glb asset3.5/buildings/billboard-screen-set_lod1.glb asset3.5/buildings/billboard-screen-set_lod2.glb
+asset strangler_fig   180 0 asset3.5/vegetation/trees/strangler-fig_lod0.glb asset3.5/vegetation/trees/strangler-fig_lod1.glb asset3.5/vegetation/trees/strangler-fig_lod2.glb
+asset food_cart       110 0 asset3.5/props/food-stall-cart_lod0.glb asset3.5/props/food-stall-cart_lod1.glb asset3.5/props/food-stall-cart_lod2.glb
+asset food_counter    110 0 asset3.5/props/street-food-counter_lod0.glb asset3.5/props/street-food-counter_lod1.glb asset3.5/props/street-food-counter_lod2.glb
+asset gallery_bench   100 0 asset3.5/props/gallery-bench_lod0.glb asset3.5/props/gallery-bench_lod1.glb asset3.5/props/gallery-bench_lod2.glb
+asset chalkboard      100 0 asset3.5/props/a-frame-chalkboard-sign_lod0.glb asset3.5/props/a-frame-chalkboard-sign_lod1.glb asset3.5/props/a-frame-chalkboard-sign_lod2.glb
+asset city_bicycle    100 0 asset3.5/props/step-through-shopping-bicycle_lod0.glb asset3.5/props/step-through-shopping-bicycle_lod1.glb asset3.5/props/step-through-shopping-bicycle_lod2.glb
+asset utility_pole    140 0 asset3.5/props/concrete-utility-pole_lod0.glb asset3.5/props/concrete-utility-pole_lod1.glb asset3.5/props/concrete-utility-pole_lod2.glb
+
+# Maisons, commerces et vegetation : petits ilots de part et d'autre de la rue.
+place adobe_house      -34.00  0.00  -12.00   90.0  1.0
+place general_store     29.00  0.00   10.00  -90.0  1.0
+place neon_bar         -31.00  0.00   27.00   90.0  1.0
+place billboard_set     13.00  0.00   39.00  180.0  1.0
+place strangler_fig    -24.00  0.00  -29.00    0.0  0.85
+place strangler_fig     29.00  0.00  -25.00   25.0  0.85
+place strangler_fig    -40.00  0.00   18.00  -15.0  0.75
+place strangler_fig     41.00  0.00   31.00   20.0  0.75
+
+# Mobilier urbain et petits commerces de rue.
+place food_cart        -10.00  0.00    8.00  -90.0  1.0
+place food_counter      10.00  0.00   13.00   90.0  1.0
+place chalkboard        24.00  0.00    9.00  -90.0  1.0
+place gallery_bench   -12.00  0.00   25.00   90.0  1.0
+place gallery_bench    13.00  0.00   30.00  -90.0  1.0
+place city_bicycle     18.00  0.00   -5.00  160.0  1.0
+place utility_pole    -38.00  0.00   -4.00    0.0  1.0
+place utility_pole     38.00  0.00   18.00    0.0  1.0
