@@ -42,6 +42,22 @@ La licence CMU est referencee dans `asset2.0/docs/SOURCES_ET_LICENCES.md` et `as
 4. Garder les ressources sources hors APK ; la liste `android/demo-assets.txt` reste une selection explicite.
 5. Avant tout nouvel ajout : licence par asset, provenance, taille, empreinte SHA-256, verification GLB et test visuel.
 
+## Filtrage anti-doublons : premiers exemples
+
+Comparaison des noms d'assets déjà présents dans `asset2.0/` et `assets/` avec des ressources urbaines externes examinées :
+
+| Besoin | Ressource déjà présente | Décision |
+|---|---|---|
+| Arrêt de bus | `assets/models/road/bus-stop_lod0.glb` | Réutiliser |
+| Abribus | `assets/models/road/glass-bus-shelter_lod2.glb` | Réutiliser / vérifier les LOD proches |
+| Parcmètre | `assets/models/road/parking-meter_lod2.glb` | Réutiliser |
+| Kiosque à journaux | `assets/models/props/newsstand-kiosk_lod0.glb` | Réutiliser |
+| Panneau publicitaire | `asset2.0/buildings/billboard-screen-set_lod0.glb` et variantes | Réutiliser |
+
+Une ressource externe examinée chez Mint, le **Bus Stop Shelter**, est annoncée en GLB CC0, mais n'est pas importée : le dépôt contient déjà un arrêt de bus et un abribus. Le nouveau modèle ajouterait du volume sans combler un manque prouvé. Sa page de licence et de caractéristiques reste consultable : https://mint.gg/free-3d-models/bus-stop-shelter.
+
+Cette comparaison est basée sur les noms de fichiers ; elle ne remplace pas une inspection visuelle ni une comparaison géométrique des modèles.
+
 ## Limites de cet audit
 
 - Les tailles sont celles declarees dans le manifeste, pas une mesure recalculee sur le systeme de fichiers.
