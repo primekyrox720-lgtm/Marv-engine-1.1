@@ -21,7 +21,7 @@ Use a dedicated secret and keep it out of source control, logs, screenshots, and
 
 Returns API name, version, authentication mode, and endpoint list.
 
-### GET /status
+### GET /editor/state\n\nReturns the most recently received editor document snapshot (node hierarchy, IDs, parent IDs, transforms, model asset paths, visibility and lock flags). It is `available: false` until the Android editor has sent a successful `get_editor_state` command. The snapshot is the CPU-side scene document, not a screenshot or proof of what the GPU displayed.\n\nTo request a fresh snapshot, submit a `get_editor_state` command with `POST /commands`, then poll `GET /commands/{command_id}` until it is `succeeded`; the returned `result.details` contains the snapshot.\n\n### GET /status
 
 Returns API availability and Android device heartbeat status.
 
@@ -83,7 +83,7 @@ Returns the current command record and state: `queued`, `running`, `succeeded`, 
 - The API is not deployed by this repository change.
 - The v1 shared bearer token is temporary scaffolding; replace it with Marv OAuth 2.1 scoped access tokens and per-device credentials before production.
 - The Android bridge currently applies scene/object/transform changes to the CPU-side EditorScene document. This API version does not claim that these objects are all rendered in the viewport.
-- Real project persistence, asset catalogue/search/import, run mode, viewport capture/upload, scene readback, and end-to-end live ChatGPT connection still need implementation and tests.
+- Real project persistence, asset catalogue/search/import, run mode, viewport capture/upload, viewport capture/upload, and end-to-end live ChatGPT connection still need implementation and tests. Scene readback is available for the CPU-side document only; GPU viewport verification is separate.
 - The Android bridge currently stores its device token in app-private preferences; secure Keystore-backed storage and device pairing are required before production.
 
 ## Intended flow
