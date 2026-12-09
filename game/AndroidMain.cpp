@@ -105,7 +105,7 @@ static void processRemoteCommands(AppState& state) {
             const auto id = state.editorScene.createNode(name);
             success = id != 0;
             message = success ? "Scene document created; renderer integration is pending." : "Could not create scene document.";
-            if (success) detail = "{\\\"scene_id\\\":\\\"" + std::to_string(id) + "\\\"}";
+            if (success) detail = "{\"scene_id\":\"" + std::to_string(id) + "\"}";
         } else if (command.type == "add_object") {
             const std::string name = jsonString(p, "name", "Entity");
             const auto id = state.editorScene.createNode(name);
@@ -119,7 +119,7 @@ static void processRemoteCommands(AppState& state) {
                 if (!asset.empty()) state.editorScene.setModelAsset(id, asset);
                 success = true;
                 message = "Object added to the editor scene document; viewport rendering is not wired yet.";
-                detail = "{\\\"object_id\\\":\\\"" + std::to_string(id) + "\\\"}";
+                detail = "{\"object_id\":\"" + std::to_string(id) + "\"}";
             } else message = "Could not add object.";
         } else if (command.type == "set_transform") {
             const std::string rawId = jsonString(p, "object_id");
