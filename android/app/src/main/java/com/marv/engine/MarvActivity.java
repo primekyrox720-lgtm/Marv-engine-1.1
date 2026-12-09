@@ -1,6 +1,10 @@
 package com.marv.engine;
 
 import android.app.NativeActivity;
+import android.app.AlertDialog;
+import android.text.InputType;
+import android.widget.EditText;
+import android.widget.LinearLayout;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.util.Log;
@@ -39,7 +43,7 @@ public final class MarvActivity extends NativeActivity {
         token = prefs.getString("token", "").trim();
 
         if (baseUrl.isEmpty() || token.isEmpty()) {
-            Log.i(TAG, "Pont MCP inactif : configurez l'URL Worker et le jeton dans les preferences marv_mcp.");
+            showBridgeSetup(prefs);
             return;
         }
         if (!baseUrl.startsWith("https://")) {
@@ -47,7 +51,46 @@ public final class MarvActivity extends NativeActivity {
             return;
         }
         worker = Executors.newSingleThreadScheduledExecutor();
-        worker.scheduleWithFixedDelay(this::pollOnce, 0, 2, TimeUnit.SECONDS);
+        worker.scheduleWithFixedDelay(this::pollOnce, 2, 2, TimeUnit.SECONDS);
+    }
+
+
+    private void showBridgeSetup(SharedPreferences prefs) {
+        LinearLayout layout = new LinearLayout(this);
+        layout.setOrientation(LinearLayout.VERTICAL);
+        int pad = (int) (16 * getResources().getDisplayMetrics().density);
+        layout.setPadding(pad, pad, pad, pad);
+        EditText urlField = new EditText(this);
+        urlField.setSingleLine(true);
+        urlField.setHint("https://marv-mcp-cloud.<worker>.workers.dev");
+        urlField.setInputType(InputType.TYPE_TEXT_VARIATION_URI);
+        EditText tokenField = new EditText(this);
+        tokenField.setSingleLine(true);
+        tokenField.setHint("MARV_API_TOKEN");
+        tokenField.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        layout.addView(urlField);
+        layout.addView(tokenField);
+        new AlertDialog.Builder(this)
+            .setTitle("Connexion Marv MCP")
+            .setMessage("Entrez l'adresse HTTPS du Worker Cloudflare et le jeton configuré sur Cloudflare. Vous pourrez configurer cela après le déploiement du serveur.")
+            .setView(layout)
+            .setPositiveButton("Enregistrer", (dialog, which) -> {
+                String url = urlField.getText().toString().trim().replaceAll("/+$", "");
+                String secret = tokenField.getText().toString().trim();
+                if (url.startsWith("https://") && !secret.isEmpty()) {
+                    prefs.edit().putString("url", url).putString("token", secret).apply();
+                    baseUrl = url;
+                    token = secret;
+                    if (worker == null) {
+                        worker = Executors.newSingleThreadScheduledExecutor();
+                        worker.scheduleWithFixedDelay(this::pollOnce, 0, 2, TimeUnit.SECONDS);
+                    }
+                } else {
+                    Log.w(TAG, "Configuration ignoree : URL HTTPS et jeton requis.");
+                }
+            })
+            .setNegativeButton("Plus tard", null)
+            .show();
     }
 
     private JSONObject request(String path, String method, JSONObject body) throws Exception {
