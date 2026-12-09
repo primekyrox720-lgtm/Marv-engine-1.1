@@ -91,6 +91,7 @@ add_library(marv SHARED
     game/Physics.cpp
     game/Audio.cpp
     game/AndroidMain.cpp
+    editor/EditorScene.cpp
 )
 add_dependencies(marv marv_shaders)
 target_include_directories(marv PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/engine ${SHADER_OUT})
