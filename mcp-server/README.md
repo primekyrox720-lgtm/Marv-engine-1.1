@@ -23,6 +23,18 @@ The phone initiates outbound HTTPS requests, so no public inbound port on Androi
 
 The command tools enqueue work and return a command ID. The Android bridge must poll for commands, execute them on the engine/editor thread, and post a success/failure result.
 
+## Versioned REST API
+
+The same Worker now exposes a versioned REST surface at `/api/v1` for authorized clients that need HTTP instead of MCP:
+
+- `GET /api/v1` — API index.
+- `GET /api/v1/status` — Worker and Android heartbeat.
+- `GET /api/v1/capabilities` — command list with implementation status.
+- `POST /api/v1/commands` — validate and enqueue a command (HTTP 202 means queued, not completed).
+- `GET /api/v1/commands/{command_id}` — retrieve command state/result.
+
+These endpoints use `Authorization: Bearer <MCP_ACCESS_TOKEN>` in this initial scaffold and share the MCP command queue. Full request/response examples and current limitations are documented in [API.md](./API.md). This is not yet the scoped OAuth 2.1 authorization server described in the authentication design.
+
 ## Deploy on the free Cloudflare Workers plan
 
 1. Install Node.js 20+ and run `npm install` in this directory.
