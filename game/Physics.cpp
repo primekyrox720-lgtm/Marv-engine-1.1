@@ -163,6 +163,13 @@ void World::addGroundPlane(float halfSize) {
     bodies().CreateAndAddBody(s, JPH::EActivation::DontActivate);
 }
 
+void World::addStaticBox(Vec3 center, Vec3 halfExtents) {
+    JPH::BodyCreationSettings s(new JPH::BoxShape(toJ(halfExtents)), JPH::RVec3(center.x, center.y, center.z),
+                                JPH::Quat::sIdentity(), JPH::EMotionType::Static, NON_MOVING);
+    s.mFriction = 0.9f;
+    bodies().CreateAndAddBody(s, JPH::EActivation::DontActivate);
+}
+
 void World::addStaticModel(const Model& model, const Mat4& world) {
     if (model.collisionIndices.size() < 3) return;
     JPH::VertexList verts;
@@ -202,6 +209,15 @@ Mat4 World::bodyTransform(uint32_t id) const {
 // Vehicule
 // ---------------------------------------------------------------------------
 Vehicle::~Vehicle() { destroy(); }
+
+void Vehicle::teleport(Vec3 position, float yaw) {
+    if (!world_ || bodyId_ == 0xffffffff) return;
+    JPH::BodyID id(bodyId_);
+    JPH::BodyInterface& bi = world_->bodies();
+    bi.SetPositionAndRotation(id, JPH::RVec3(position.x, position.y, position.z),
+                              JPH::Quat::sRotation(JPH::Vec3::sAxisY(), yaw), JPH::EActivation::Activate);
+    bi.SetLinearAndAngularVelocity(id, JPH::Vec3::sZero(), JPH::Vec3::sZero());
+}
 
 bool Vehicle::create(World& world, const Model& car, Vec3 position, float yaw) {
     world_ = &world;

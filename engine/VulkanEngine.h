@@ -104,6 +104,13 @@ public:
     bool hasTexture(const std::string& id) const { return textures_.count(id) != 0; }
 
     void registerModel(const Model* model);               // utilisable ensuite via EntitySpawn::modelId
+    void unregisterModel(const std::string& modelId) { models_.erase(modelId); }
+    // Libere les meshes, textures et materiaux GPU d'un modele (streaming). La destruction Vulkan est
+    // differee de quelques frames, le temps que le GPU ait fini les frames en vol qui les utilisent.
+    void releaseModel(Model& model);
+    // Test de visibilite d'une sphere (monde) contre le frustum de la camera courante (setCamera).
+    bool isSphereVisible(Vec3 center, float radius) const { return culler_.isSphereVisible(center.x, center.y, center.z, radius); }
+    Vec3 cameraPosition() const { return cameraPos_; }
     void registerWorldChunks(const std::vector<ChunkDef>& chunks);
     void setCamera(Vec3 pos, Vec3 target, float fovDegrees = 60.0f);
     void setConfig(const WorldConfig& cfg) { config_ = cfg; }
@@ -173,6 +180,16 @@ private:
     void queueModel(const Model& model, const Mat4& world, const std::vector<Mat4>* nodeGlobals, int skinBase);
 
     void cleanupSwapchain();
+    void flushPendingDeletes(bool all);
+
+    // Ressources liberees en attente de destruction (le GPU peut encore les lire)
+    struct PendingDelete {
+        uint64_t frame = 0;
+        std::vector<GpuMesh> meshes;
+        std::vector<GpuTexture> textures;
+        std::vector<VkDescriptorSet> sets;
+    };
+    std::vector<PendingDelete> pendingDeletes_;
 
     WorldConfig config_;
     SpatialCuller culler_;
@@ -234,7 +251,7 @@ private:
     std::vector<VkSemaphore> imageAvailableSemaphores_;
     std::vector<VkSemaphore> renderFinishedSemaphores_;
     std::vector<VkFence> inFlightFences_;
-    uint32_t currentFrame_ = 0;
+    uint64_t currentFrame_ = 0;
 
     // Ressources par frame en vol
     struct FrameResources {

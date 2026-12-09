@@ -1,0 +1,250 @@
+# Marv : quartier du port (chantier 1)
+# Lu par engine/WorldStreamer.cpp. Coordonnees en metres, cap en degres (rotation autour de Y).
+# Le quartier est au nord du terrain de depart : canal de z=128 a z=144 (pont en x=0), quai de z=144 a z=256, mer au-dela.
+# Eau a y=-1.5. Les modeles sont streames : seuls ceux proches de la camera sont en memoire, au bon niveau de detail.
+#
+#   asset <nom> <distance_max_m> <collision 0|1> <fichier_lod0> [fichier_lod1] [fichier_lod2]
+#   light <nom> <ox> <oy> <oz> <portee_m> <intensite> <r> <g> <b> <demi_angle_cone_deg | 0 = ponctuelle>
+#   place <nom> <x> <y> <z> <cap_deg> [echelle]
+
+# ---------- Assets ----------
+asset container_ship   520 1 asset2.0/vehicles/container-ship_lod0.glb asset2.0/vehicles/container-ship_lod1.glb asset2.0/vehicles/container-ship_lod2.glb
+asset tugboat          320 1 asset2.0/vehicles/tugboat_lod1.glb asset2.0/vehicles/tugboat_lod2.glb
+asset trawler          280 1 models/vehicles/fishing-trawler_lod2.glb
+asset harbour_crane    560 1 models/buildings/harbour-crane_lod2.glb
+asset crane_rail        90 0 asset2.0/buildings/quay-crane-rail-strip_lod1.glb asset2.0/buildings/quay-crane-rail-strip_lod2.glb
+asset quay_wall        110 1 models/buildings/quay-wall-straight_lod0.glb
+asset bridge           400 1 models/road/steel-truss-bridge_lod1.glb
+asset stack40_four     300 1 asset2.0/props/container-stack-40-ft-four-high_lod1.glb asset2.0/props/container-stack-40-ft-four-high_lod2.glb
+asset stack20_three    260 1 asset2.0/props/container-stack-20-ft-three-high_lod1.glb asset2.0/props/container-stack-20-ft-three-high_lod2.glb
+asset stack40_two      260 1 models/props/container-stack-40-ft-two-high_lod2.glb
+asset container40      180 1 models/props/shipping-container-40ft_lod2.glb
+asset container20      180 1 models/props/shipping-container-20ft_lod2.glb
+asset floodlight       420 1 models/props/container-yard-floodlight-mast_lod0.glb
+asset street_lamp      160 1 models/road/city-street-lamp_lod0.glb
+asset warehouse        360 1 models/buildings/warehouse_lod2.glb
+asset old_warehouse    320 1 models/buildings/abandoned-warehouse_lod2.glb
+asset factory_hall     360 1 asset2.0/buildings/factory-hall_lod1.glb asset2.0/buildings/factory-hall_lod2.glb
+asset harbour_office   400 1 models/buildings/harbour-office_lod2.glb
+asset lighthouse       560 1 models/buildings/lighthouse_lod1.glb
+
+# ---------- Lumieres (allumees la nuit) ----------
+light floodlight   0 31.0 0     55 900  1.0 0.72 0.42  62   # projecteur sodium du parc a conteneurs
+light street_lamp  0 8.75 2.85  20  70  1.0 0.82 0.58  66   # meme reglage que les lampadaires du depart
+light lighthouse   2.6 27.5 0   35 120  1.0 0.9 0.7   0
+
+# ---------- Canal et pont ----------
+# Murs de canal interrompus de x=-15 a x=15 : le pont fait le raccord.
+place bridge              0.00   0.00   136.00    90.0
+place quay_wall        -120.00   0.00   127.38     0.0
+place quay_wall        -120.00   0.00   144.62   180.0
+place quay_wall        -110.00   0.00   127.38     0.0
+place quay_wall        -110.00   0.00   144.62   180.0
+place quay_wall        -100.00   0.00   127.38     0.0
+place quay_wall        -100.00   0.00   144.62   180.0
+place quay_wall         -90.00   0.00   127.38     0.0
+place quay_wall         -90.00   0.00   144.62   180.0
+place quay_wall         -80.00   0.00   127.38     0.0
+place quay_wall         -80.00   0.00   144.62   180.0
+place quay_wall         -70.00   0.00   127.38     0.0
+place quay_wall         -70.00   0.00   144.62   180.0
+place quay_wall         -60.00   0.00   127.38     0.0
+place quay_wall         -60.00   0.00   144.62   180.0
+place quay_wall         -50.00   0.00   127.38     0.0
+place quay_wall         -50.00   0.00   144.62   180.0
+place quay_wall         -40.00   0.00   127.38     0.0
+place quay_wall         -40.00   0.00   144.62   180.0
+place quay_wall         -30.00   0.00   127.38     0.0
+place quay_wall         -30.00   0.00   144.62   180.0
+place quay_wall         -20.00   0.00   127.38     0.0
+place quay_wall         -20.00   0.00   144.62   180.0
+place quay_wall          20.00   0.00   127.38     0.0
+place quay_wall          20.00   0.00   144.62   180.0
+place quay_wall          30.00   0.00   127.38     0.0
+place quay_wall          30.00   0.00   144.62   180.0
+place quay_wall          40.00   0.00   127.38     0.0
+place quay_wall          40.00   0.00   144.62   180.0
+place quay_wall          50.00   0.00   127.38     0.0
+place quay_wall          50.00   0.00   144.62   180.0
+place quay_wall          60.00   0.00   127.38     0.0
+place quay_wall          60.00   0.00   144.62   180.0
+place quay_wall          70.00   0.00   127.38     0.0
+place quay_wall          70.00   0.00   144.62   180.0
+place quay_wall          80.00   0.00   127.38     0.0
+place quay_wall          80.00   0.00   144.62   180.0
+place quay_wall          90.00   0.00   127.38     0.0
+place quay_wall          90.00   0.00   144.62   180.0
+place quay_wall         100.00   0.00   127.38     0.0
+place quay_wall         100.00   0.00   144.62   180.0
+place quay_wall         110.00   0.00   127.38     0.0
+place quay_wall         110.00   0.00   144.62   180.0
+place quay_wall         120.00   0.00   127.38     0.0
+place quay_wall         120.00   0.00   144.62   180.0
+
+# ---------- Front de mer ----------
+place quay_wall        -120.00   0.00   255.38     0.0
+place quay_wall        -110.00   0.00   255.38     0.0
+place quay_wall        -100.00   0.00   255.38     0.0
+place quay_wall         -90.00   0.00   255.38     0.0
+place quay_wall         -80.00   0.00   255.38     0.0
+place quay_wall         -70.00   0.00   255.38     0.0
+place quay_wall         -60.00   0.00   255.38     0.0
+place quay_wall         -50.00   0.00   255.38     0.0
+place quay_wall         -40.00   0.00   255.38     0.0
+place quay_wall         -30.00   0.00   255.38     0.0
+place quay_wall         -20.00   0.00   255.38     0.0
+place quay_wall         -10.00   0.00   255.38     0.0
+place quay_wall           0.00   0.00   255.38     0.0
+place quay_wall          10.00   0.00   255.38     0.0
+place quay_wall          20.00   0.00   255.38     0.0
+place quay_wall          30.00   0.00   255.38     0.0
+place quay_wall          40.00   0.00   255.38     0.0
+place quay_wall          50.00   0.00   255.38     0.0
+place quay_wall          60.00   0.00   255.38     0.0
+place quay_wall          70.00   0.00   255.38     0.0
+place quay_wall          80.00   0.00   255.38     0.0
+place quay_wall          90.00   0.00   255.38     0.0
+place quay_wall         100.00   0.00   255.38     0.0
+place quay_wall         110.00   0.00   255.38     0.0
+place quay_wall         120.00   0.00   255.38     0.0
+place crane_rail       -120.00  -0.17   223.00     0.0
+place crane_rail       -110.00  -0.17   223.00     0.0
+place crane_rail       -100.00  -0.17   223.00     0.0
+place crane_rail        -90.00  -0.17   223.00     0.0
+place crane_rail        -80.00  -0.17   223.00     0.0
+place crane_rail        -70.00  -0.17   223.00     0.0
+place crane_rail        -60.00  -0.17   223.00     0.0
+place crane_rail        -50.00  -0.17   223.00     0.0
+place crane_rail        -40.00  -0.17   223.00     0.0
+place crane_rail        -30.00  -0.17   223.00     0.0
+place crane_rail        -20.00  -0.17   223.00     0.0
+place crane_rail        -10.00  -0.17   223.00     0.0
+place crane_rail          0.00  -0.17   223.00     0.0
+place crane_rail         10.00  -0.17   223.00     0.0
+place crane_rail         20.00  -0.17   223.00     0.0
+place crane_rail         30.00  -0.17   223.00     0.0
+place crane_rail         40.00  -0.17   223.00     0.0
+place crane_rail         50.00  -0.17   223.00     0.0
+place crane_rail         60.00  -0.17   223.00     0.0
+place crane_rail         70.00  -0.17   223.00     0.0
+place crane_rail         80.00  -0.17   223.00     0.0
+place crane_rail         90.00  -0.17   223.00     0.0
+place crane_rail        100.00  -0.17   223.00     0.0
+place crane_rail        110.00  -0.17   223.00     0.0
+place crane_rail        120.00  -0.17   223.00     0.0
+place crane_rail       -120.00  -0.17   253.00     0.0
+place crane_rail       -110.00  -0.17   253.00     0.0
+place crane_rail       -100.00  -0.17   253.00     0.0
+place crane_rail        -90.00  -0.17   253.00     0.0
+place crane_rail        -80.00  -0.17   253.00     0.0
+place crane_rail        -70.00  -0.17   253.00     0.0
+place crane_rail        -60.00  -0.17   253.00     0.0
+place crane_rail        -50.00  -0.17   253.00     0.0
+place crane_rail        -40.00  -0.17   253.00     0.0
+place crane_rail        -30.00  -0.17   253.00     0.0
+place crane_rail        -20.00  -0.17   253.00     0.0
+place crane_rail        -10.00  -0.17   253.00     0.0
+place crane_rail          0.00  -0.17   253.00     0.0
+place crane_rail         10.00  -0.17   253.00     0.0
+place crane_rail         20.00  -0.17   253.00     0.0
+place crane_rail         30.00  -0.17   253.00     0.0
+place crane_rail         40.00  -0.17   253.00     0.0
+place crane_rail         50.00  -0.17   253.00     0.0
+place crane_rail         60.00  -0.17   253.00     0.0
+place crane_rail         70.00  -0.17   253.00     0.0
+place crane_rail         80.00  -0.17   253.00     0.0
+place crane_rail         90.00  -0.17   253.00     0.0
+place crane_rail        100.00  -0.17   253.00     0.0
+place crane_rail        110.00  -0.17   253.00     0.0
+place crane_rail        120.00  -0.17   253.00     0.0
+place harbour_crane     -70.00   0.00   238.00     0.0
+place harbour_crane       5.00   0.00   238.00     0.0
+place harbour_crane      80.00   0.00   238.00     0.0
+place container_ship      0.00  -1.50   269.60    90.0
+place tugboat           105.00  -1.50   266.00    90.0
+place trawler          -108.00  -1.50   263.00   -90.0
+place lighthouse       -115.00   0.00   238.00     0.0
+
+# ---------- Parc a conteneurs (est) ----------
+place stack40_four       16.00   0.00   172.00     0.0
+place stack40_four       18.60   0.00   172.00     0.0
+place stack40_four       21.20   0.00   172.00     0.0
+place stack40_four       23.80   0.00   172.00     0.0
+place stack40_four       26.40   0.00   172.00     0.0
+place stack40_two        17.40   0.00   190.00     0.0
+place stack40_two        22.80   0.00   190.00     0.0
+place stack40_two        28.20   0.00   190.00     0.0
+place stack20_three      17.40   0.00   204.80     0.0
+place stack20_three      17.40   0.00   211.20     0.0
+place stack20_three      22.80   0.00   204.80     0.0
+place stack20_three      22.80   0.00   211.20     0.0
+place stack20_three      28.20   0.00   204.80     0.0
+place stack20_three      28.20   0.00   211.20     0.0
+place stack40_two        47.40   0.00   172.00     0.0
+place stack40_two        52.80   0.00   172.00     0.0
+place stack40_two        58.20   0.00   172.00     0.0
+place stack20_three      47.40   0.00   186.80     0.0
+place stack20_three      47.40   0.00   193.20     0.0
+place stack20_three      52.80   0.00   186.80     0.0
+place stack20_three      52.80   0.00   193.20     0.0
+place stack20_three      58.20   0.00   186.80     0.0
+place stack20_three      58.20   0.00   193.20     0.0
+place stack40_four       46.00   0.00   208.00     0.0
+place stack40_four       48.60   0.00   208.00     0.0
+place stack40_four       51.20   0.00   208.00     0.0
+place stack40_four       53.80   0.00   208.00     0.0
+place stack40_four       56.40   0.00   208.00     0.0
+place stack20_three      77.40   0.00   168.80     0.0
+place stack20_three      77.40   0.00   175.20     0.0
+place stack20_three      82.80   0.00   168.80     0.0
+place stack20_three      82.80   0.00   175.20     0.0
+place stack20_three      88.20   0.00   168.80     0.0
+place stack20_three      88.20   0.00   175.20     0.0
+place stack40_four       76.00   0.00   190.00     0.0
+place stack40_four       78.60   0.00   190.00     0.0
+place stack40_four       81.20   0.00   190.00     0.0
+place stack40_four       83.80   0.00   190.00     0.0
+place stack40_four       86.40   0.00   190.00     0.0
+place stack40_two        77.40   0.00   208.00     0.0
+place stack40_two        82.80   0.00   208.00     0.0
+place stack40_two        88.20   0.00   208.00     0.0
+place stack40_four      106.00   0.00   172.00     0.0
+place stack40_four      108.60   0.00   172.00     0.0
+place stack40_four      111.20   0.00   172.00     0.0
+place stack40_four      113.80   0.00   172.00     0.0
+place stack40_four      116.40   0.00   172.00     0.0
+place stack40_two       107.40   0.00   190.00     0.0
+place stack40_two       112.80   0.00   190.00     0.0
+place stack40_two       118.20   0.00   190.00     0.0
+place stack20_three     107.40   0.00   204.80     0.0
+place stack20_three     107.40   0.00   211.20     0.0
+place stack20_three     112.80   0.00   204.80     0.0
+place stack20_three     112.80   0.00   211.20     0.0
+place stack20_three     118.20   0.00   204.80     0.0
+place stack20_three     118.20   0.00   211.20     0.0
+place floodlight         36.40   0.00   181.00     0.0
+place floodlight         96.40   0.00   181.00     0.0
+place floodlight         66.40   0.00   199.00     0.0
+place floodlight          8.00   0.00   199.00     0.0
+place container40        30.00   0.00   218.50    90.0
+place container40        48.00   0.00   218.50    92.0
+place container40        48.00   2.59   218.50    88.0
+place container20       -12.00   0.00   190.00    12.0
+place container20       -14.00   0.00   198.00    78.0
+
+# ---------- Entrepots et bureaux (ouest) ----------
+place warehouse        -102.00   0.00   172.00     0.0
+place warehouse        -100.00   0.00   206.00   180.0
+place old_warehouse     -66.00   0.00   174.00     0.0
+place factory_hall      -35.00   0.00   178.00    90.0
+place harbour_office    -30.00   0.00   206.00     0.0
+
+# ---------- Route du port (rive nord) ----------
+place street_lamp      -108.00   0.00   157.00     0.0
+place street_lamp       -72.00   0.00   157.00     0.0
+place street_lamp       -36.00   0.00   157.00     0.0
+place street_lamp       -12.00   0.00   157.00     0.0
+place street_lamp        12.00   0.00   157.00     0.0
+place street_lamp        36.00   0.00   157.00     0.0
+place street_lamp        72.00   0.00   157.00     0.0
+place street_lamp       108.00   0.00   157.00     0.0

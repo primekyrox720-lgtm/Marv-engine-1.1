@@ -89,6 +89,67 @@ void VulkanEngine::setLighting(const LightingState& l) {
 void VulkanEngine::registerWorldChunks(const std::vector<ChunkDef>& chunks) { culler_.registerChunks(chunks); }
 void VulkanEngine::registerModel(const Model* model) { if (model) models_[model->id] = model; }
 
+static void destroyTexture(VkDevice device, GpuTexture& t) {
+    if (t.view) vkDestroyImageView(device, t.view, nullptr);
+    if (t.image) vkDestroyImage(device, t.image, nullptr);
+    if (t.memory) vkFreeMemory(device, t.memory, nullptr);
+    t = GpuTexture{};
+}
+
+void VulkanEngine::flushPendingDeletes(bool all) {
+    if (device_ == VK_NULL_HANDLE) { pendingDeletes_.clear(); return; }
+    size_t kept = 0;
+    for (size_t i = 0; i < pendingDeletes_.size(); ++i) {
+        PendingDelete& pd = pendingDeletes_[i];
+        // Liberee entre deux frames : la derniere frame qui l'utilisait est currentFrame-1 au moment de la
+        // liberation. Elle est terminee quand on a attendu sa fence, soit maxFramesInFlight frames plus tard.
+        bool safe = all || currentFrame_ >= pd.frame + config_.maxFramesInFlight;
+        if (!safe) {
+            if (kept != i) pendingDeletes_[kept] = std::move(pd);
+            ++kept;
+            continue;
+        }
+        for (GpuMesh& m : pd.meshes) {
+            vkDestroyBuffer(device_, m.vertexBuffer, nullptr);
+            vkFreeMemory(device_, m.vertexMemory, nullptr);
+            vkDestroyBuffer(device_, m.indexBuffer, nullptr);
+            vkFreeMemory(device_, m.indexMemory, nullptr);
+        }
+        for (GpuTexture& t : pd.textures) destroyTexture(device_, t);
+        if (!pd.sets.empty())
+            vkFreeDescriptorSets(device_, descriptorPool_, static_cast<uint32_t>(pd.sets.size()), pd.sets.data());
+    }
+    pendingDeletes_.resize(kept);
+}
+
+void VulkanEngine::releaseModel(Model& model) {
+    models_.erase(model.id);
+    PendingDelete pd;
+    pd.frame = currentFrame_;
+    for (const std::string& id : model.gpuMeshIds) {
+        auto it = meshes_.find(id);
+        if (it == meshes_.end()) continue;
+        pd.meshes.push_back(it->second);
+        meshes_.erase(it);
+    }
+    for (const std::string& id : model.gpuMaterialIds) {
+        auto it = materials_.find(id);
+        if (it == materials_.end()) continue;
+        if (it->second.descriptorSet) pd.sets.push_back(it->second.descriptorSet);
+        materials_.erase(it);
+    }
+    for (const std::string& id : model.gpuTextureIds) {
+        auto it = textures_.find(id);
+        if (it == textures_.end()) continue;
+        pd.textures.push_back(it->second);
+        textures_.erase(it);
+    }
+    model.gpuMeshIds.clear();
+    model.gpuMaterialIds.clear();
+    model.gpuTextureIds.clear();
+    if (!pd.meshes.empty() || !pd.textures.empty() || !pd.sets.empty()) pendingDeletes_.push_back(std::move(pd));
+}
+
 void VulkanEngine::setCamera(Vec3 pos, Vec3 target, float fovDegrees) {
     cameraPos_ = pos;
     cameraTarget_ = target;
@@ -480,6 +541,8 @@ bool VulkanEngine::createDescriptorLayoutsAndPool() {
     poolInfo.poolSizeCount = 3;
     poolInfo.pPoolSizes = poolSizes;
     poolInfo.maxSets = 4096 + 32;
+    // Les materiaux des modeles streames sont liberes un par un (VulkanEngine::releaseModel)
+    poolInfo.flags = VK_DESCRIPTOR_POOL_CREATE_FREE_DESCRIPTOR_SET_BIT;
     return vkCreateDescriptorPool(device_, &poolInfo, nullptr, &descriptorPool_) == VK_SUCCESS;
 }
 
@@ -1385,8 +1448,9 @@ void VulkanEngine::renderFrame(double /*deltaTime*/) {
         }
     }
 
-    uint32_t frameIdx = currentFrame_ % config_.maxFramesInFlight;
+    uint32_t frameIdx = static_cast<uint32_t>(currentFrame_ % config_.maxFramesInFlight);
     vkWaitForFences(device_, 1, &inFlightFences_[frameIdx], VK_TRUE, UINT64_MAX);
+    flushPendingDeletes(false);
 
     uint32_t imageIndex = 0;
     VkResult acq = vkAcquireNextImageKHR(device_, swapchain_, UINT64_MAX, imageAvailableSemaphores_[frameIdx], VK_NULL_HANDLE, &imageIndex);
@@ -1670,16 +1734,11 @@ void VulkanEngine::cleanupSwapchain() {
     }
 }
 
-static void destroyTexture(VkDevice device, GpuTexture& t) {
-    if (t.view) vkDestroyImageView(device, t.view, nullptr);
-    if (t.image) vkDestroyImage(device, t.image, nullptr);
-    if (t.memory) vkFreeMemory(device, t.memory, nullptr);
-    t = GpuTexture{};
-}
 
 void VulkanEngine::shutdown() {
     if (device_ != VK_NULL_HANDLE) {
         vkDeviceWaitIdle(device_);
+        flushPendingDeletes(true);
         for (auto& [id, m] : meshes_) {
             vkDestroyBuffer(device_, m.vertexBuffer, nullptr);
             vkFreeMemory(device_, m.vertexMemory, nullptr);

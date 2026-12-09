@@ -5,6 +5,7 @@
 #include "../engine/DayNight.h"
 #include "../engine/Model.h"
 #include "../engine/VulkanEngine.h"
+#include "../engine/WorldStreamer.h"
 #include "Audio.h"
 #include "ParkingMission.h"
 #include "Physics.h"
@@ -103,6 +104,7 @@ private:
     void updateCamera(float dt);
     void updateDayNight(float dt);
     void submitLights();
+    void keepPlayerOnLand(float dt);  // remise sur le quai apres une chute a l'eau
     void startRagdoll(Person& p, Vec3 velocity);
     void updateRagdoll(Person& p, float dt);
     void computeCarGlobals(CarInstance& car);
@@ -153,5 +155,14 @@ private:
 
     // Mission parking (rejoindre la voiture, rouler, se garer)
     ParkingMission mission_;
+
+    // Quartier du port : decor streame selon la distance (assets/world/port.txt)
+    WorldStreamer streamer_;
+    float streamLogTimer_ = 0.0f;
+    // Derniere position sure (au sol, hors de l'eau) du joueur a pied et de sa voiture
+    Vec3 safeFootPos_;
+    Vec3 safeCarPos_;
+    float safeCarYaw_ = 0.0f;
+    float safeTimer_ = 0.0f;
     Vec3 missionCarVel_;
 };

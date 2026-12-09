@@ -2,6 +2,7 @@
 #include "../engine/GltfLoader.h"
 #include "../engine/TextureLoader.h"
 #include <android/log.h>
+#include <sys/system_properties.h>
 #include <algorithm>
 #include <cmath>
 
@@ -46,6 +47,31 @@ MeshData makeGroundTile(float size, float uvRepeat) {
     m.indices = {0, 2, 1, 0, 3, 2};
     return m;
 }
+
+// Dalle rectangulaire (sol du quai, eau), UV en metres / uvMeters
+MeshData makeGroundRect(float x0, float z0, float x1, float z1, float uvMeters) {
+    MeshData m;
+    Vec3 n{0, 1, 0};
+    float u = (x1 - x0) / uvMeters, v = (z1 - z0) / uvMeters;
+    m.vertices = {
+        {{x0, 0, z0}, n, {0, 0}, {0, 0}},
+        {{x1, 0, z0}, n, {u, 0}, {1, 0}},
+        {{x1, 0, z1}, n, {u, v}, {1, 1}},
+        {{x0, 0, z1}, n, {0, v}, {0, 1}},
+    };
+    m.indices = {0, 2, 1, 0, 3, 2};
+    return m;
+}
+
+// Vue de depart pour les captures de la CI : adb shell setprop debug.marv.view port|port_night
+std::string debugView() {
+    char value[PROP_VALUE_MAX] = {0};
+    if (__system_property_get("debug.marv.view", value) <= 0) return {};
+    return value;
+}
+
+// Niveau de l'eau du port et du canal
+constexpr float kWaterLevel = -1.5f;
 
 const char* kClipFiles[] = {
     "m_idle_neutral_01", "m_walk_neutral", "m_run_neutral", "m_sit_down_chair_01",
@@ -97,6 +123,18 @@ void Game::loadAssets() {
     e.registerPbrMaterial("mat_asphalt", asphalt);
     e.registerMesh("ground_tile", makeGroundTile(128.0f, 32.0f));
 
+    // Quartier du port : sol du quai (meme asphalte), canal et mer
+    e.registerMesh("port_ground", makeGroundRect(-128.0f, 144.0f, 128.0f, 256.0f, 4.0f));
+    e.registerMesh("water_canal", makeGroundRect(-128.0f, 128.0f, 128.0f, 144.0f, 8.0f));
+    e.registerMesh("water_sea", makeGroundRect(-700.0f, 256.0f, 700.0f, 900.0f, 8.0f));
+    PbrMaterialDesc water;
+    water.baseColor = {0.025f, 0.06f, 0.075f, 1.0f};
+    water.roughness = 0.12f;
+    water.metallic = 0.0f;
+    e.registerPbrMaterial("mat_water", water);
+    // Le decor du port est streame : rien n'est envoye au GPU ici, seulement la description et les bornes.
+    streamer_.init(&e, "world/port.txt");
+
     GltfLoadOptions collide;
     collide.keepCollisionMesh = true;
     loadGltfModel(&e, "models/vehicles/family-sedan_lod2.glb", "sedan", sedan_);
@@ -140,6 +178,10 @@ void Game::setupPerson(Person& p, Model* model, Vec3 pos, float yaw) {
 void Game::buildWorld() {
     VulkanEngine& e = *engine_;
     physics_.addGroundPlane(128.0f);
+    // Quartier du port : dalle du quai (z 144..256), fond du canal et de la mer (sous l'eau)
+    physics_.addStaticBox({0.0f, -1.0f, 200.0f}, {128.0f, 1.0f, 56.0f});
+    physics_.addStaticBox({0.0f, -12.0f, 300.0f}, {800.0f, 1.0f, 800.0f});
+    streamer_.buildCollision([&](const Model& m, const Mat4& world) { physics_.addStaticModel(m, world); });
 
     std::vector<ChunkDef> chunks;
     for (int cz = -1; cz <= 0; ++cz) {
@@ -241,7 +283,15 @@ void Game::buildWorld() {
         auto p = std::make_unique<Person>();
         if (i == 0) {
             // Le joueur part a pied, a une vingtaine de metres du taxi, tourne vers lui
-            setupPerson(*p, avatars_[i].get(), {6.0f, 0.0f, -18.0f}, -0.32f);
+            Vec3 spawn{6.0f, 0.0f, -18.0f};
+            float spawnYaw = -0.32f;
+            std::string view = debugView();
+            if (view.rfind("port", 0) == 0) {
+                spawn = {3.0f, 0.0f, 170.0f};  // sur la route du port, face aux grues
+                spawnYaw = 0.0f;
+                if (view == "port_night") timeOfDay_ = 22.0f;
+            }
+            setupPerson(*p, avatars_[i].get(), spawn, spawnYaw);
             player_ = p.get();
             playerController_.create(physics_, p->pos);
         } else {
@@ -257,11 +307,17 @@ void Game::buildWorld() {
     if (player_) {
         camYaw_ = player_->yaw;
         camPivot_ = player_->pos + Vec3{0, 1.48f, 0};
+        safeFootPos_ = player_->pos;
+    }
+    if (playerCar_) {
+        safeCarPos_ = playerCar_->vehicle.position();
+        safeCarYaw_ = 0.0f;
     }
     LOGI("Monde construit: %zu voitures, %zu personnages", cars_.size(), people_.size());
 }
 
 void Game::shutdown() {
+    streamer_.shutdown();  // avant le moteur : libere le decor streame
     audio_.shutdown();
     audioReady_ = false;
     people_.clear();
@@ -390,6 +446,7 @@ void Game::update(float dt) {
     for (auto& c : cars_) updateCar(*c, dt);
 
     physics_.step(dt);
+    keepPlayerOnLand(dt);
 
     // Chocs voiture -> pietons (corps actif)
     for (auto& c : cars_) {
@@ -448,7 +505,52 @@ void Game::update(float dt) {
     }
 
     updateCamera(dt);
+
+    // Streaming du decor autour de la camera (anticipation selon la vitesse du joueur)
+    Vec3 vel{};
+    if (player_ && player_->state == PersonState::Driving && playerCar_) vel = playerCar_->vehicle.velocity();
+    else if (player_) vel = player_->velocity;
+    streamer_.update(dt, camPos_, vel);
+    streamLogTimer_ += dt;
+    if (streamLogTimer_ > 5.0f) {
+        streamLogTimer_ = 0.0f;
+        const StreamStats& st = streamer_.stats();
+        LOGI("Streaming: %d/%d instances dessinees, %d fichiers en memoire, %d en attente, %.1f Mo GPU",
+             st.drawn, st.instances, st.resourcesLoaded, st.resourcesPending, st.gpuBytes / (1024.0f * 1024.0f));
+    }
     actionPressed_ = jumpPressed_ = ragdollPressed_ = false;
+}
+
+void Game::keepPlayerOnLand(float dt) {
+    safeTimer_ += dt;
+    const bool sample = safeTimer_ > 0.5f;
+    if (sample) safeTimer_ = 0.0f;
+
+    // Voiture du joueur tombee a l'eau (conduite ou abandonnee) : remise a sa derniere position sure
+    if (playerCar_) {
+        auto& v = playerCar_->vehicle;
+        Vec3 p = v.position();
+        if (p.y < kWaterLevel - 1.5f) {
+            v.teleport(safeCarPos_ + Vec3{0.0f, 0.4f, 0.0f}, safeCarYaw_);
+            lastCarVel_ = missionCarVel_ = Vec3{};
+        } else if (sample && p.y > -0.4f && v.speedKmh() < 70.0f) {
+            Vec3 f = v.forward();
+            if (std::fabs(f.y) < 0.25f) {
+                safeCarPos_ = p;
+                safeCarYaw_ = std::atan2(f.x, f.z);
+            }
+        }
+    }
+    // Joueur a pied tombe a l'eau : retour sur le quai
+    if (player_ && player_->state == PersonState::OnFoot) {
+        if (player_->pos.y < kWaterLevel - 1.0f) {
+            player_->pos = safeFootPos_;
+            player_->velocity = Vec3{};
+            playerController_.teleport(safeFootPos_);
+        } else if (sample && playerController_.onGround() && player_->pos.y > -0.4f) {
+            safeFootPos_ = player_->pos;
+        }
+    }
 }
 
 void Game::updatePlayer(float dt) {
@@ -902,6 +1004,13 @@ void Game::render(float dt) {
     if (!engine_) return;
     engine_->setCamera(camPos_, camTarget_, camFov_);
 
+    // Quartier du port : sol, eau, puis decor streame (LOD selon la distance, hors champ ignore)
+    engine_->drawMesh("port_ground", "mat_asphalt", Mat4::identity());
+    Mat4 water = Mat4::fromTRS(Vec3{0.0f, kWaterLevel, 0.0f}, Quat::identity(), Vec3{1, 1, 1});
+    engine_->drawMesh("water_canal", "mat_water", water);
+    engine_->drawMesh("water_sea", "mat_water", water);
+    streamer_.draw(*engine_);
+
     for (auto& c : cars_) {
         computeCarGlobals(*c);
         engine_->drawModel(*c->model, c->vehicle.transform(), &c->globals);
@@ -974,6 +1083,13 @@ void Game::submitLights() {
     // Balise de la mission (place de destination ou portiere de la voiture)
     PointLight beacon = mission_.beaconLight(time_);
     if (beacon.intensity > 0.0f) engine_->addLight(beacon);
+
+    // Lampadaires, projecteurs et phare du port (decor streame)
+    {
+        std::vector<PointLight> portLights;
+        streamer_.collectLights(night, camPos_, portLights);
+        for (const PointLight& l : portLights) engine_->addLight(l);
+    }
 
     // Lampadaires : s'allument au crepuscule (blanc chaud)
     if (night > 0.05f) {
