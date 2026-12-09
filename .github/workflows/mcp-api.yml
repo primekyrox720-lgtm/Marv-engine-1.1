@@ -1,0 +1,31 @@
+name: Marv MCP API checks
+
+on:
+  pull_request:
+    paths:
+      - "mcp-server/**"
+      - ".github/workflows/mcp-api.yml"
+  push:
+    branches:
+      - "feature/marv-public-api-v1"
+    paths:
+      - "mcp-server/**"
+      - ".github/workflows/mcp-api.yml"
+
+jobs:
+  typecheck:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mcp-server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mcp-server/package.json
+      - name: Install dependencies
+        run: npm install --no-package-lock
+      - name: TypeScript typecheck
+        run: npm run typecheck
