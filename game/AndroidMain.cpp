@@ -125,7 +125,11 @@ static void processRemoteCommands(AppState& state) {
         std::string message;
         std::string detail = "{}";
         const std::string& p = command.payload;
-        if (command.type == "get_editor_state") {\n            success = true;\n            message = "Live CPU-side editor document snapshot.";\n            detail = editorStateJson(state.editorScene);\n        } else if (command.type == "create_scene") {
+        if (command.type == "get_editor_state") {
+            success = true;
+            message = "Live CPU-side editor document snapshot.";
+            detail = editorStateJson(state.editorScene);
+        } else if (command.type == "create_scene") {
             const std::string name = jsonString(p, "name", "Scene");
             state.editorScene.clear();
             const auto id = state.editorScene.createNode(name);
