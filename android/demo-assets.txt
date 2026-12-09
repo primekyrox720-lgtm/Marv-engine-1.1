@@ -8,6 +8,15 @@ materials/asphalt/color-1k.ktx2
 materials/asphalt/normal-1k.ktx2
 materials/asphalt/orm-1k.ktx2
 
+# Reseau de rues (engine/RoadNetwork.cpp) : description + trottoirs, bordures, ilots
+world/city.txt
+materials/paving-slabs/color-1k.ktx2
+materials/paving-slabs/normal-1k.ktx2
+materials/paving-slabs/orm-1k.ktx2
+materials/worn-concrete/color-1k.ktx2
+materials/worn-concrete/normal-1k.ktx2
+materials/worn-concrete/orm-1k.ktx2
+
 # Vehicules et decor
 models/vehicles/family-sedan_lod2.glb
 models/vehicles/city-taxi_lod1.glb

@@ -1,0 +1,25 @@
+# Marv : reseau de rues du quartier de depart (lu par engine/RoadNetwork.cpp)
+# Coordonnees en metres. Le canal du port commence en z = 128 : l'avenue x = 0 rejoint le pont.
+# Conduite a droite (Liberty City) : vers le nord (+z) on roule du cote x < 0.
+#
+#   area   <x0> <z0> <x1> <z1>
+#   curb   <hauteur_bordure_m>
+#   street <x|z> <coord> <voies_par_sens> <largeur_voie_m> <stationnement_m> <trottoir_m> [ecart_lampadaires_m]
+#          x = rue nord-sud situee en x = coord, z = rue est-ouest situee en z = coord
+
+area -128 -128 128 128
+curb 0.15
+
+# Avenue principale vers le pont du port : 2 voies par sens, larges trottoirs, eclairee
+street x    0  2 3.5 0.0 4.5 30
+# Rues secondaires : 1 voie par sens + stationnement
+street x  -64  1 3.5 2.5 4.0
+street x   64  1 3.5 2.5 4.0
+street z    0  1 3.5 2.5 4.0 36
+street z  -64  1 3.5 2.5 4.0
+street z   64  1 3.5 2.5 4.0
+# Rues du bord du quartier
+street x -112  1 3.5 0.0 4.0
+street x  112  1 3.5 0.0 4.0
+street z -112  1 3.5 0.0 4.0
+street z  112  1 3.5 0.0 4.0

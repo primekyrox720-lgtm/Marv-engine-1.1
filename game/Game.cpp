@@ -123,6 +123,39 @@ void Game::loadAssets() {
     e.registerPbrMaterial("mat_asphalt", asphalt);
     e.registerMesh("ground_tile", makeGroundTile(128.0f, 32.0f));
 
+    // Reseau de rues : chaussee (meme asphalte), trottoirs en dalles, bordures et ilots en beton, marquages
+    auto loadMaterial = [&](const std::string& id, const std::string& folder, Vec4 tint, float normalScale) {
+        PbrMaterialDesc m;
+        m.baseColor = tint;
+        m.normalScale = normalScale;
+        TextureData t;
+        if (tex::loadTexture("materials/" + folder + "/color-1k.ktx2", t) && e.registerTexture(folder + "/color", t, true)) m.albedoTex = folder + "/color";
+        if (tex::loadTexture("materials/" + folder + "/normal-1k.ktx2", t) && e.registerTexture(folder + "/normal", t, false)) m.normalTex = folder + "/normal";
+        if (tex::loadTexture("materials/" + folder + "/orm-1k.ktx2", t) && e.registerTexture(folder + "/orm", t, false)) m.ormTex = folder + "/orm";
+        e.registerPbrMaterial(id, m);
+    };
+    loadMaterial("mat_sidewalk", "paving-slabs", {0.92f, 0.92f, 0.9f, 1.0f}, 1.0f);
+    loadMaterial("mat_curb", "worn-concrete", {1.08f, 1.08f, 1.05f, 1.0f}, 0.8f);
+    loadMaterial("mat_lot", "worn-concrete", {0.78f, 0.78f, 0.78f, 1.0f}, 1.0f);
+    // Peinture routiere : couleur unie, mais le relief de l'asphalte en dessous (normal map partagee)
+    PbrMaterialDesc paint;
+    paint.normalTex = asphalt.normalTex;
+    paint.roughness = 0.7f;
+    paint.baseColor = {0.82f, 0.82f, 0.78f, 1.0f};
+    e.registerPbrMaterial("mat_paint_white", paint);
+    paint.baseColor = {0.86f, 0.62f, 0.08f, 1.0f};
+    e.registerPbrMaterial("mat_paint_yellow", paint);
+    cityReady_ = city_.load("world/city.txt");
+    if (cityReady_) {
+        const CityMeshes& cm = city_.meshes();
+        e.registerMesh("city_road", cm.road);
+        e.registerMesh("city_lot", cm.lot);
+        e.registerMesh("city_sidewalk", cm.sidewalk);
+        e.registerMesh("city_curb", cm.curb);
+        e.registerMesh("city_paint_white", cm.paintWhite);
+        e.registerMesh("city_paint_yellow", cm.paintYellow);
+    }
+
     // Quartier du port : sol du quai (meme asphalte), canal et mer
     e.registerMesh("port_ground", makeGroundRect(-128.0f, 144.0f, 128.0f, 256.0f, 4.0f));
     e.registerMesh("water_canal", makeGroundRect(-128.0f, 128.0f, 128.0f, 144.0f, 8.0f));
@@ -183,27 +216,20 @@ void Game::buildWorld() {
     physics_.addStaticBox({0.0f, -12.0f, 300.0f}, {800.0f, 1.0f, 800.0f});
     streamer_.buildCollision([&](const Model& m, const Mat4& world) { physics_.addStaticModel(m, world); });
 
-    std::vector<ChunkDef> chunks;
-    for (int cz = -1; cz <= 0; ++cz) {
-        for (int cx = -1; cx <= 0; ++cx) {
-            ChunkDef ch;
-            ch.cx = cx;
-            ch.cz = cz;
-            EntitySpawn ground;
-            ground.meshId = "ground_tile";
-            ground.materialId = "mat_asphalt";
-            ground.position = {cx * 128.0f + 64.0f, 0.0f, cz * 128.0f + 64.0f};
-            ch.entities.push_back(ground);
-            chunks.push_back(ch);
-        }
+    // Ilots surelevees (trottoirs + interieur) : une boite de collision par ilot, dessus a hauteur de bordure
+    if (cityReady_) {
+        const float h = city_.curbHeight();
+        for (const CityBlock& b : city_.blocks())
+            physics_.addStaticBox({(b.x0 + b.x1) * 0.5f, (h - 1.0f) * 0.5f, (b.z0 + b.z1) * 0.5f},
+                                  {(b.x1 - b.x0) * 0.5f, (h + 1.0f) * 0.5f, (b.z1 - b.z0) * 0.5f});
     }
+
+    // Garage et lampadaires : dessines directement (avant, les chunks les faisaient disparaitre d'un coup
+    // a plus de 128 m, en meme temps que le sol de depart).
+    const float sidewalkY = cityReady_ ? city_.curbHeight() : 0.0f;
     if (!garage_.nodes.empty()) {
-        EntitySpawn g;
-        g.modelId = "garage";
-        g.position = {12.0f, 0.0f, 10.0f};
-        g.rotationEuler = {0.0f, -1.5708f, 0.0f};
-        for (auto& ch : chunks) if (ch.cx == 0 && ch.cz == 0) ch.entities.push_back(g);
-        physics_.addStaticModel(garage_, Mat4::fromTRS(g.position, g.rotationEuler, g.scale));
+        garageWorld_ = Mat4::fromTRS(Vec3{42.0f, sidewalkY, 22.0f}, Quat::fromAxisAngle({0, 1, 0}, -1.5708f), Vec3{1, 1, 1});
+        physics_.addStaticModel(garage_, garageWorld_);
     }
     // Lampadaires : le noeud "light" du modele donne la position exacte de l'ampoule
     if (!streetLamp_.nodes.empty()) {
@@ -214,25 +240,16 @@ void Game::buildWorld() {
         Vec3 localBulb = lightNode >= 0 ? bind[lightNode].getTranslation()
                                         : Vec3{(streetLamp_.boundsMin.x + streetLamp_.boundsMax.x) * 0.5f, streetLamp_.boundsMax.y - 0.3f,
                                                (streetLamp_.boundsMin.z + streetLamp_.boundsMax.z) * 0.5f};
-        struct LampSpot { Vec3 pos; float yaw; };
-        const LampSpot spots[] = {
-            {{-18.0f, 0.0f, -36.0f}, 1.5708f}, {{-18.0f, 0.0f, -18.0f}, 1.5708f}, {{-18.0f, 0.0f, 0.0f}, 1.5708f},
-            {{-18.0f, 0.0f, 18.0f}, 1.5708f}, {{-18.0f, 0.0f, 36.0f}, 1.5708f},
-            {{0.0f, 0.0f, -28.0f}, 0.0f}, {{18.0f, 0.0f, -28.0f}, 0.0f}, {{36.0f, 0.0f, -28.0f}, 0.0f},
-        };
-        for (const LampSpot& s : spots) {
-            EntitySpawn lamp;
-            lamp.modelId = "street_lamp";
-            lamp.position = s.pos;
-            lamp.rotationEuler = {0.0f, s.yaw, 0.0f};
-            int cx = static_cast<int>(std::floor(s.pos.x / 128.0f)), cz = static_cast<int>(std::floor(s.pos.z / 128.0f));
-            for (auto& ch : chunks) if (ch.cx == cx && ch.cz == cz) ch.entities.push_back(lamp);
-            Mat4 world = Mat4::fromTRS(lamp.position, lamp.rotationEuler, lamp.scale);
+        std::vector<CityLamp> spots;
+        if (cityReady_) spots = city_.lamps();
+        else spots = {{{-18.0f, 0.0f, -36.0f}, 1.5708f}, {{-18.0f, 0.0f, 0.0f}, 1.5708f}, {{-18.0f, 0.0f, 36.0f}, 1.5708f}};
+        for (const CityLamp& s : spots) {
+            Mat4 world = Mat4::fromTRS(s.pos, Quat::fromAxisAngle({0, 1, 0}, s.yaw), Vec3{1, 1, 1});
             if (!streetLamp_.collisionVertices.empty()) physics_.addStaticModel(streetLamp_, world);
+            lampWorlds_.push_back(world);
             lampLights_.push_back(world.transformPoint(localBulb) - Vec3{0.0f, 0.15f, 0.0f});
         }
     }
-    e.registerWorldChunks(chunks);
 
     // animatedDoors = false : modele dont les portieres sont inutilisables. C'est le cas des LOD2 de la
     // berline et de la police : la simplification a fondu la tole des portes dans la carrosserie et
@@ -267,9 +284,11 @@ void Game::buildWorld() {
         return cars_.back().get();
     };
     // Le taxi (LOD1, vraies portieres) est la voiture du joueur. Berline et police : decor, portes fermees.
-    playerCar_ = addCar(taxi_, {0.0f, 0.3f, 0.0f}, 0.0f, true);
-    addCar(sedan_, {-6.5f, 0.3f, 5.0f}, 0.25f, false);
-    if (CarInstance* cop = addCar(police_, {7.0f, 0.3f, -7.0f}, -0.5f, false)) cop->siren = true;
+    // Sur l'avenue x = 0 : conduite a droite, le sens nord (+z) roule du cote x < 0
+    playerCar_ = addCar(taxi_, {-5.25f, 0.3f, -16.0f}, 0.0f, true);
+    addCar(sedan_, {5.25f, 0.3f, 22.0f}, kPi, false);
+    // Police garee le long du trottoir de la rue z = 0 (file de stationnement, sens est)
+    if (CarInstance* cop = addCar(police_, {30.0f, 0.3f, 4.75f}, 1.5708f, false)) cop->siren = true;
 
     // Mission parking : places de destination + voitures garees autour (obstacles physiques)
     mission_.init(e);
@@ -278,13 +297,15 @@ void Game::buildWorld() {
             addCar(n.police ? police_ : sedan_, n.pos + Vec3{0.0f, 0.3f, 0.0f}, n.yaw, false);
 
     // Joueur + pietons
-    const Vec3 npcPaths[3][2] = {{{-12, 0, 14}, {12, 0, 14}}, {{-9, 0, -16}, {-9, 0, 16}}, {{16, 0, -12}, {3, 0, -12}}};
+    // Pietons sur les trottoirs (y = hauteur de bordure)
+    const float sw = cityReady_ ? city_.curbHeight() : 0.0f;
+    const Vec3 npcPaths[3][2] = {{{-40, sw, 8}, {-14, sw, 8}}, {{-9.25f, sw, -50}, {-9.25f, sw, -14}}, {{9.25f, sw, 14}, {9.25f, sw, 50}}};
     for (size_t i = 0; i < avatars_.size(); ++i) {
         auto p = std::make_unique<Person>();
         if (i == 0) {
             // Le joueur part a pied, a une vingtaine de metres du taxi, tourne vers lui
-            Vec3 spawn{6.0f, 0.0f, -18.0f};
-            float spawnYaw = -0.32f;
+            Vec3 spawn{-9.25f, sw, -26.0f};  // trottoir ouest de l'avenue, tourne vers le taxi
+            float spawnYaw = 0.38f;
             std::string view = debugView();
             if (view.rfind("port", 0) == 0) {
                 spawn = {3.0f, 0.0f, 170.0f};  // sur la route du port, face aux grues
@@ -756,7 +777,7 @@ void Game::updateNpc(Person& p, float dt) {
     Vec3 fwd = yawDir(p.yaw);
     p.velocity = fwd * 1.25f;
     p.pos += p.velocity * dt;
-    p.pos.y = 0.0f;
+    p.pos.y = target.y;  // trottoir (les chemins sont definis a la bonne hauteur)
 }
 
 void Game::updatePersonAnimation(Person& p, float dt) {
@@ -1005,6 +1026,24 @@ void Game::render(float dt) {
     engine_->setCamera(camPos_, camTarget_, camFov_);
 
     // Quartier du port : sol, eau, puis decor streame (LOD selon la distance, hors champ ignore)
+    // Rues du quartier de depart (un mesh par materiau pour tout le quartier)
+    if (cityReady_) {
+        const Mat4 id = Mat4::identity();
+        engine_->drawMesh("city_road", "mat_asphalt", id);
+        engine_->drawMesh("city_paint_white", "mat_paint_white", id);
+        engine_->drawMesh("city_paint_yellow", "mat_paint_yellow", id);
+        engine_->drawMesh("city_curb", "mat_curb", id);
+        engine_->drawMesh("city_sidewalk", "mat_sidewalk", id);
+        engine_->drawMesh("city_lot", "mat_lot", id);
+    } else {
+        for (int cz = -1; cz <= 0; ++cz)
+            for (int cx = -1; cx <= 0; ++cx)
+                engine_->drawMesh("ground_tile", "mat_asphalt", Mat4::fromTRS(Vec3{cx * 128.0f + 64.0f, 0.0f, cz * 128.0f + 64.0f}, Quat::identity(), Vec3{1, 1, 1}));
+    }
+    if (!garage_.nodes.empty()) engine_->drawModel(garage_, garageWorld_);
+    for (const Mat4& w : lampWorlds_)
+        if (engine_->isSphereVisible(w.getTranslation() + Vec3{0.0f, 5.0f, 0.0f}, 7.0f)) engine_->drawModel(streetLamp_, w);
+
     engine_->drawMesh("port_ground", "mat_asphalt", Mat4::identity());
     Mat4 water = Mat4::fromTRS(Vec3{0.0f, kWaterLevel, 0.0f}, Quat::identity(), Vec3{1, 1, 1});
     engine_->drawMesh("water_canal", "mat_water", water);

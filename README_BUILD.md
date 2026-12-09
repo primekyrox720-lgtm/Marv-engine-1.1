@@ -12,6 +12,18 @@ En local : `gradle -p android assembleDebug` (JDK 17, SDK 34, NDK 27.2, CMake 3.
 - `engine/VulkanEngine.*` : rendu PBR (normal maps, ORM, lightmaps), skinning GPU, alpha, UI tactile
 - Shaders dans `shaders/`, compiles en SPIR-V par CMake et integres au binaire
 
+## Monde (rues, streaming, LOD)
+
+- **Reseau de rues** (`engine/RoadNetwork.*`, decrit dans `assets/world/city.txt`) : rues droites nord-sud / est-ouest,
+  carrefours et ilots deduits de leurs croisements. Chaussee en asphalte, trottoirs en dalles sureleves de 15 cm,
+  bordures en beton, marquages a l'americaine (double ligne jaune, tirets, stationnement, lignes d'arret, passages pietons),
+  lampadaires en quinconce. Un mesh fusionne par materiau (6 draw calls pour tout le quartier), une boite de collision par ilot.
+- **Streaming du decor** (`engine/WorldStreamer.*`, `assets/world/port.txt`) : chargement en arriere-plan selon la distance,
+  LOD avec hysteresis, fondu en trame de 0,8 s entre deux LOD (ombre comprise). Le LOD affiche ne depend que de la distance ;
+  la vitesse du joueur sert seulement a precharger.
+- **Anti-aliasing speculaire** (`shaders/pbr.frag`) : rugosite elargie selon la variation des normales (Kaplanyan + Toksvig),
+  pour que l'asphalte et les sols ne scintillent pas en roulant.
+
 ## Eclairage (ombres, lumieres, jour/nuit)
 
 - **Ombres portees** : shadow map 2048 du soleil (ou de la lune la nuit), projection orthographique centree devant la camera,

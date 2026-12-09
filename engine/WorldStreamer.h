@@ -7,8 +7,10 @@
 //  - Envoi au GPU sur le thread de rendu, avec un budget par frame (pas de pic de temps de frame).
 //  - Hysteresis sur les distances (pas de clignotement de LOD a la frontiere).
 //  - Tant que le LOD voulu n'est pas pret, on dessine le LOD le plus proche deja charge (pas de trou).
-//  - Changement de LOD en fondu (trame de pixels complementaires, ~0,4 s) : plus de "pop" visible.
+//  - Changement de LOD en fondu (trame de pixels complementaires, ~0,8 s), ombre comprise : plus de "pop" visible.
 //    Meme chose quand un modele entre ou sort de la distance de vue.
+//  - Le LOD affiche ne depend que de la distance : la vitesse sert seulement a precharger
+//    (le LOD et ses textures ne changent plus quand on accelere ou qu'on freine).
 //  - Les ressources inutilisees sont liberees apres un delai, et plus vite si le budget memoire est depasse.
 #include "GltfLoader.h"
 #include "Model.h"
@@ -31,7 +33,7 @@ struct StreamingConfig {
     size_t gpuBudgetBytes = 192u * 1024u * 1024u;  // budget memoire GPU du decor streame
     size_t uploadBytesPerFrame = 6u * 1024u * 1024u;  // budget d'envoi GPU par frame (au moins 1 modele)
     uint32_t maxTextureSize = 1024;          // textures reduites a 1024 px (Adreno 5xx : memoire limitee)
-    float lodFadeTime = 0.4f;                // duree du fondu entre deux LOD (s), 0 = changement sec
+    float lodFadeTime = 0.8f;                // duree du fondu entre deux LOD (s), 0 = changement sec
 };
 
 struct StreamStats {

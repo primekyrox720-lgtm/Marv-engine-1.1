@@ -264,8 +264,17 @@ void WorldStreamer::update(float dt, Vec3 focus, Vec3 velocity) {
         float rad = a.radius * inst.scale;
         float d = std::max(0.0f, length(c - focus) - rad);
         float dAhead = std::max(0.0f, length(c - ahead) - rad);
-        float dEff = std::min(d, dAhead + 10.0f);
-        inst.wanted = levelFor(a, dEff, inst.wanted);
+        // Niveau affiche : distance reelle seulement (avec hysteresis). L'anticipation en voiture ne sert
+        // qu'a precharger : sinon le LOD (et ses textures) changeait selon la vitesse, puis revenait au freinage.
+        inst.wanted = levelFor(a, d, inst.wanted);
+        const int aheadLevel = levelFor(a, std::min(d, dAhead + 10.0f), inst.wanted);
+        if (aheadLevel >= 0 && aheadLevel != inst.wanted) {
+            Resource& pre = resources_[a.resource[aheadLevel]];
+            if (!pre.failed) {
+                pre.users++;
+                pre.priority = std::min(pre.priority, dAhead + 35.0f);  // apres ce qui doit s'afficher maintenant
+            }
+        }
 
         // Ressource a dessiner cette frame (-1 = rien)
         int next = -1;
@@ -279,11 +288,15 @@ void WorldStreamer::update(float dt, Vec3 focus, Vec3 velocity) {
             Resource& w = resources_[want];
             if (!w.failed) {
                 w.users++;
-                w.priority = std::min(w.priority, dEff);
+                w.priority = std::min(w.priority, d);
                 if (w.state == ResState::Ready) {
                     next = want;
+                } else if (inst.drawn >= 0 && resources_[inst.drawn].state == ResState::Ready) {
+                    // En attendant : on garde ce qui est deja affiche (pas de changement intermediaire)
+                    next = inst.drawn;
+                    resources_[next].users++;
                 } else {
-                    // En attendant : le niveau charge le plus proche (plus simple d'abord, sinon plus detaille)
+                    // Rien d'affiche : le niveau charge le plus proche (plus simple d'abord, sinon plus detaille)
                     const int n = static_cast<int>(a.files.size());
                     for (int step = 1; step < n && next < 0; ++step) {
                         for (int l : {w.level + step, w.level - step}) {

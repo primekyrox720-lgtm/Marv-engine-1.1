@@ -1557,10 +1557,11 @@ void VulkanEngine::renderFrame(double /*deltaTime*/) {
             const GpuMesh* boundM = nullptr;
             for (const DrawItem& d : drawQueue_) {
                 if (d.material->desc.alphaBlend) continue;  // le verre et les transparents ne projettent pas d'ombre
-                if (d.lodFade < 0.0f) continue;              // LOD en train de disparaitre : seul le nouveau fait l'ombre
                 if (d.skinIndex >= static_cast<int>(skinCount)) continue;
                 if (length(d.boundCenter - shadowCenter) > reach + d.boundRadius) continue;
-                const bool alphaTest = d.material->desc.alphaCutoff > 0.0f;
+                // Fondu de LOD : l'ombre suit la meme trame que le modele (ancien et nouveau LOD complementaires),
+                // via le pipeline a fragment shader (sinon l'ombre changeait d'un coup au debut du fondu).
+                const bool alphaTest = d.material->desc.alphaCutoff > 0.0f || d.lodFade != 0.0f;
                 int key = (d.mesh->skinned ? 1 : 0) | (alphaTest ? 2 : 0);
                 if (key != boundKey) {
                     vkCmdBindPipeline(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, shadowPipelines_[key]);
@@ -1581,6 +1582,7 @@ void VulkanEngine::renderFrame(double /*deltaTime*/) {
                 std::memcpy(pc.model, d.world.m, sizeof(pc.model));
                 pc.baseColor[0] = md.baseColor.x; pc.baseColor[1] = md.baseColor.y; pc.baseColor[2] = md.baseColor.z; pc.baseColor[3] = md.baseColor.w;
                 pc.emissive[3] = md.alphaCutoff;
+                pc.extra[0] = d.lodFade;
                 vkCmdPushConstants(cmd, pipelineLayout_, VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT, 0, sizeof(pc), &pc);
                 if (d.mesh != boundM) {
                     VkDeviceSize offset = 0;
