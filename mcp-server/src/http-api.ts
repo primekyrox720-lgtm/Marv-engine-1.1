@@ -1,5 +1,3 @@
-import type { DurableObjectNamespace } from "@cloudflare/workers-types";
-
 interface ApiEnv {
   DEVICE_HUB: DurableObjectNamespace;
   MARV_API_TOKEN: string;
