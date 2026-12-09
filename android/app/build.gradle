@@ -1,25 +1,32 @@
 plugins { id 'com.android.application' }
 
-// ---------- Assets embarques ----------
-// Le dossier assets/ du depot fait ~480 Mo, la demo n'en utilise qu'une douzaine de Mo.
-// On copie uniquement les fichiers de android/demo-assets.txt (ou tout, avec -PfullAssets).
+// ---------- Assets embarques : liste blanche stricte ----------
+// Aucun dossier complet n'est copie dans l'APK. Chaque fichier doit figurer
+// dans android/demo-assets.txt et etre reference par le jeu ou world/port.txt.
 def repoAssetsDir = file('../../assets')
-// asset2.0/ et asset3.5/ sont des bibliotheques a la racine du depot, hors de assets/.
-// Leurs chemins dans demo-assets.txt sont preserves dans l'APK pour correspondre aux layouts WorldStreamer.
 def repoAssets2Dir = file('../../asset2.0')
 def repoAssets35Dir = file('../../asset3.5')
 def demoAssetsList = file('../demo-assets.txt')
 def demoAssetsDir = layout.buildDirectory.dir('demoAssets').get().asFile
 def allDemoPaths = demoAssetsList.readLines()*.trim().findAll { it && !it.startsWith('#') }
+
+if (allDemoPaths.size() != allDemoPaths.toSet().size()) {
+    throw new GradleException("android/demo-assets.txt contient des chemins en double")
+}
+allDemoPaths.each { path ->
+    if (path.startsWith('/') || path.contains('..') || path.contains('\\')) {
+        throw new GradleException("Chemin d'asset non autorise dans android/demo-assets.txt : ${path}")
+    }
+}
+
 def assets2Paths = allDemoPaths.findAll { it.startsWith('asset2.0/') }.collect { it.substring('asset2.0/'.length()) }
 def assets35Paths = allDemoPaths.findAll { it.startsWith('asset3.5/') }.collect { it.substring('asset3.5/'.length()) }
 def demoAssetPaths = allDemoPaths.findAll { !it.startsWith('asset2.0/') && !it.startsWith('asset3.5/') }
 
 tasks.register('prepareDemoAssets', Sync) {
     inputs.file(demoAssetsList)
-    inputs.property('fullAssets', project.hasProperty('fullAssets'))
     from(repoAssetsDir) {
-        if (!project.hasProperty('fullAssets')) include(demoAssetPaths)
+        include(demoAssetPaths)
     }
     if (!assets2Paths.isEmpty()) {
         from(repoAssets2Dir) {
@@ -35,10 +42,11 @@ tasks.register('prepareDemoAssets', Sync) {
     }
     into(demoAssetsDir)
     doFirst {
-        def missing = demoAssetPaths.findAll { !new File(repoAssetsDir, it).exists() } +
-                      assets2Paths.findAll { !new File(repoAssets2Dir, it).exists() }.collect { 'asset2.0/' + it } +
-                      assets35Paths.findAll { !new File(repoAssets35Dir, it).exists() }.collect { 'asset3.5/' + it }
-        if (missing) throw new GradleException("Assets introuvables (android/demo-assets.txt) : ${missing}")
+        def missing = demoAssetPaths.findAll { !new File(repoAssetsDir, it).isFile() } +
+                      assets2Paths.findAll { !new File(repoAssets2Dir, it).isFile() }.collect { 'asset2.0/' + it } +
+                      assets35Paths.findAll { !new File(repoAssets35Dir, it).isFile() }.collect { 'asset3.5/' + it }
+        if (missing) throw new GradleException("Assets absents ou non-fichiers (android/demo-assets.txt) : ${missing}")
+        logger.lifecycle("Marv demo assets: ${allDemoPaths.size()} fichiers explicitement listes")
     }
 }
 preBuild.dependsOn('prepareDemoAssets')
@@ -64,7 +72,7 @@ android {
     externalNativeBuild {
         cmake { path file('../../CMakeLists.txt'); version '3.22.1' }
     }
-    // Seuls les assets listes dans android/demo-assets.txt vont dans l'APK (voir la tache prepareDemoAssets).
+    // Le repertoire source est exclusivement celui genere depuis la liste blanche.
     sourceSets { main { assets.srcDirs = [demoAssetsDir] } }
     androidResources { noCompress 'glb', 'ktx2', 'ogg', 'wav' }
 }
