@@ -60,7 +60,7 @@ function validateCommand(type: unknown, payload: unknown): string | null {
     }
   }
   if (type === "set_transform") {
-    if (typeof p.object_id !== "string" || !/^\\d+$/.test(p.object_id)) return "object_id doit être un identifiant numérique.";
+    if (typeof p.object_id !== "string" || !/^\d+$/.test(p.object_id)) return "object_id doit être un identifiant numérique.";
     for (const key of ["position", "rotation", "scale"]) {
       if (p[key] !== undefined && !validVector(p[key])) return key + " doit contenir trois nombres finis.";
     }
@@ -144,7 +144,7 @@ export async function handleMarvHttpApi(request: Request, env: ApiEnv): Promise<
     return json({ accepted: true, command }, 202);
   }
 
-  const commandMatch = url.pathname.match(/^\\/api\\/v1\\/commands\\/([^/]+)$/);
+  const commandMatch = url.pathname.match(/^\/api\/v1\/commands\/([^/]+)$/);
   if (request.method === "GET" && commandMatch) {
     let id: string;
     try { id = decodeURIComponent(commandMatch[1]); } catch { return json({ error: "invalid_id" }, 400); }
