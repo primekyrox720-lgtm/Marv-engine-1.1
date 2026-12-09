@@ -1,5 +1,7 @@
 plugins { id 'com.android.application' }
 
+import groovy.json.JsonOutput
+
 // ---------- Assets embarques ----------
 // Le dossier assets/ du depot fait ~480 Mo, la demo n'en utilise qu'une douzaine de Mo.
 // On copie uniquement les fichiers de android/demo-assets.txt (ou tout, avec -PfullAssets).
@@ -32,7 +34,40 @@ tasks.register('prepareDemoAssets', Sync) {
         if (missing) throw new GradleException("Assets introuvables (android/demo-assets.txt) : ${missing}")
     }
 }
-preBuild.dependsOn('prepareDemoAssets')
+// Catalogue complet du depot : toutes les ressources sont visibles dans l'Asset Store,
+// meme si seules les ressources demo sont actuellement copiees dans l'APK.
+def assetStoreCatalog = new File(demoAssetsDir, 'asset-store/catalog.json')
+tasks.register('generateAssetStoreCatalog') {
+    dependsOn('prepareDemoAssets')
+    inputs.files(fileTree(repoAssetsDir), fileTree(repoAssets2Dir))
+    outputs.file(assetStoreCatalog)
+    doLast {
+        def entries = []
+        [[root: repoAssetsDir, prefix: 'assets'], [root: repoAssets2Dir, prefix: 'asset2.0']].each { source ->
+            if (source.root.exists()) {
+                fileTree(source.root).files.sort { a, b ->
+                    a.absolutePath <=> b.absolutePath
+                }.each { f ->
+                    def relative = source.root.toPath().relativize(f.toPath()).toString().replace('\\\\', '/')
+                    def projectPath = source.prefix + '/' + relative
+                    def runtimePath = source.prefix == 'assets' ? relative : 'asset2.0/' + relative
+                    def ext = f.name.contains('.') ? f.name.substring(f.name.lastIndexOf('.') + 1).toLowerCase(Locale.ROOT) : ''
+                    def parts = relative.tokenize('/')
+                    def category = parts.size() > 1 ? parts[0] : 'misc'
+                    def localFile = new File(demoAssetsDir, runtimePath)
+                    entries << [id: projectPath, name: f.name, path: projectPath, runtimePath: runtimePath,
+                                extension: ext, category: category, sizeBytes: f.length(), installed: localFile.isFile()]
+                }
+            }
+        }
+        assetStoreCatalog.parentFile.mkdirs()
+        assetStoreCatalog.text = JsonOutput.prettyPrint(JsonOutput.toJson([
+            schemaVersion: 1, generatedAt: new Date().format("yyyy-MM-dd'T'HH:mm:ss'Z'", TimeZone.getTimeZone('UTC')),
+            total: entries.size(), assets: entries
+        ]))
+    }
+}
+preBuild.dependsOn('generateAssetStoreCatalog')
 
 android {
     namespace 'com.marv.engine'
