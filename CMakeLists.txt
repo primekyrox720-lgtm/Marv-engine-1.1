@@ -85,6 +85,7 @@ add_library(marv SHARED
     engine/TextureLoader.cpp
     engine/Animator.cpp
     engine/FileSystem.cpp
+    engine/WorldStreamer.cpp
     game/Game.cpp
     game/ParkingMission.cpp
     game/Physics.cpp

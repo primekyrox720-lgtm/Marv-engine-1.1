@@ -54,6 +54,13 @@ public:
         return true;
     }
 
+    bool isSphereVisible(float cx, float cy, float cz, float radius) const {
+        for (const auto& p : planes_) {
+            if (p.nx * cx + p.ny * cy + p.nz * cz + p.d < -radius) return false;
+        }
+        return true;
+    }
+
     std::vector<const ChunkDef*> getActiveChunks(float camX, float camZ) const {
         std::vector<const ChunkDef*> active;
         auto [ccx, ccz] = worldToChunk(camX, camZ);

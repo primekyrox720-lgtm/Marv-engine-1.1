@@ -4,9 +4,14 @@ plugins { id 'com.android.application' }
 // Le dossier assets/ du depot fait ~480 Mo, la demo n'en utilise qu'une douzaine de Mo.
 // On copie uniquement les fichiers de android/demo-assets.txt (ou tout, avec -PfullAssets).
 def repoAssetsDir = file('../../assets')
+// asset2.0/ (modeles avec LOD0-LOD2) est a la racine du depot : les entrees "asset2.0/..." de la liste
+// sont copiees telles quelles dans l'APK (meme avec -PfullAssets, le dossier fait plusieurs Go).
+def repoAssets2Dir = file('../../asset2.0')
 def demoAssetsList = file('../demo-assets.txt')
 def demoAssetsDir = layout.buildDirectory.dir('demoAssets').get().asFile
-def demoAssetPaths = demoAssetsList.readLines()*.trim().findAll { it && !it.startsWith('#') }
+def allDemoPaths = demoAssetsList.readLines()*.trim().findAll { it && !it.startsWith('#') }
+def assets2Paths = allDemoPaths.findAll { it.startsWith('asset2.0/') }.collect { it.substring('asset2.0/'.length()) }
+def demoAssetPaths = allDemoPaths.findAll { !it.startsWith('asset2.0/') }
 
 tasks.register('prepareDemoAssets', Sync) {
     inputs.file(demoAssetsList)
@@ -14,9 +19,16 @@ tasks.register('prepareDemoAssets', Sync) {
     from(repoAssetsDir) {
         if (!project.hasProperty('fullAssets')) include(demoAssetPaths)
     }
+    if (!assets2Paths.isEmpty()) {
+        from(repoAssets2Dir) {
+            include(assets2Paths)
+            into('asset2.0')
+        }
+    }
     into(demoAssetsDir)
     doFirst {
-        def missing = demoAssetPaths.findAll { !new File(repoAssetsDir, it).exists() }
+        def missing = demoAssetPaths.findAll { !new File(repoAssetsDir, it).exists() } +
+                      assets2Paths.findAll { !new File(repoAssets2Dir, it).exists() }.collect { 'asset2.0/' + it }
         if (missing) throw new GradleException("Assets introuvables (android/demo-assets.txt) : ${missing}")
     }
 }

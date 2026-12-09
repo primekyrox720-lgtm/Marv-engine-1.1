@@ -4,6 +4,7 @@
 #include "VulkanEngine.h"
 
 #include <cstdlib>
+#include <cstring>
 #include <map>
 
 #define CGLTF_IMPLEMENTATION
@@ -155,13 +156,18 @@ bool loadGltfAnimations(const std::string& path, std::vector<AnimClip>& outClips
     return !outClips.empty();
 }
 
-bool loadGltfModel(VulkanEngine* engine, const std::string& path, const std::string& modelId,
-                   Model& model, const GltfLoadOptions& options) {
+// ---------------------------------------------------------------------------
+// Phase 1 (CPU, n'importe quel thread) : lecture, decodage meshopt/KTX2, construction des sommets.
+// Aucun appel Vulkan ici : c'est ce qui permet au WorldStreamer de charger en arriere-plan.
+// ---------------------------------------------------------------------------
+bool parseGltfModel(const std::string& path, const std::string& modelId, GltfCpuModel& out,
+                    const GltfLoadOptions& options) {
     std::vector<uint8_t> bytes;
     cgltf_data* data = nullptr;
     if (!parseFile(path, bytes, &data)) return false;
 
-    model = Model{};
+    out = GltfCpuModel{};
+    Model& model = out.model;
     model.id = modelId;
 
     // ---------- Noeuds ----------
@@ -201,15 +207,18 @@ bool loadGltfModel(VulkanEngine* engine, const std::string& path, const std::str
 
     readClips(data, model.animations);
 
-    if (!options.uploadToGpu || !engine) {
+    // Animations seules (fichiers Rocketbox) : pas de geometrie
+    if (!options.uploadToGpu && !options.keepCollisionMesh) {
         cgltf_free(data);
         return true;
     }
+    const bool wantGpu = options.uploadToGpu;
+    const bool wantTextures = wantGpu && options.decodeTextures;
 
     // ---------- Textures (cache par image + espace couleur) ----------
     std::map<std::pair<int, bool>, std::string> textureCache;
     auto textureFor = [&](const cgltf_texture_view& view, bool srgb) -> std::string {
-        if (!view.texture) return {};
+        if (!wantTextures || !view.texture) return {};
         const cgltf_texture* t = view.texture;
         const cgltf_image* img = (t->has_basisu && t->basisu_image) ? t->basisu_image : t->image;
         if (!img) return {};
@@ -218,19 +227,23 @@ bool loadGltfModel(VulkanEngine* engine, const std::string& path, const std::str
         auto it = textureCache.find(key);
         if (it != textureCache.end()) return it->second;
 
-        TextureData td;
+        GltfCpuModel::Texture ct;
+        ct.srgb = srgb;
         bool ok = false;
         if (img->buffer_view) {
             const uint8_t* p = static_cast<const uint8_t*>(cgltf_buffer_view_data(img->buffer_view));
-            ok = p && tex::decodeImage(p, img->buffer_view->size, td);
+            ok = p && tex::decodeImage(p, img->buffer_view->size, ct.data);
         } else if (img->uri) {
             std::string dir = path.substr(0, path.find_last_of('/') + 1);
-            ok = tex::loadTexture(dir + img->uri, td);
+            ok = tex::loadTexture(dir + img->uri, ct.data);
         }
         std::string id;
         if (ok) {
+            if (options.maxTextureSize > 0) tex::limitSize(ct.data, options.maxTextureSize);
             id = modelId + "/img" + std::to_string(imgIndex) + (srgb ? "_srgb" : "_lin");
-            if (!engine->registerTexture(id, td, srgb)) id.clear();
+            ct.id = id;
+            out.gpuBytes += ct.data.rgbaPixels.size();
+            out.textures.push_back(std::move(ct));
         } else {
             GLOGE("Texture %d illisible dans %s", imgIndex, path.c_str());
         }
@@ -272,10 +285,10 @@ bool loadGltfModel(VulkanEngine* engine, const std::string& path, const std::str
             if (noTexture && name.size() >= 8 && name.compare(name.size() - 8, 8, "_opacity") == 0) hiddenMaterial[m] = true;
         }
         materialIds[m] = modelId + "/mat" + std::to_string(m);
-        engine->registerPbrMaterial(materialIds[m], desc);
+        if (wantGpu) out.materials.push_back({materialIds[m], desc});
     }
     std::string defaultMaterial = modelId + "/mat_default";
-    engine->registerPbrMaterial(defaultMaterial, PbrMaterialDesc{});
+    if (wantGpu) out.materials.push_back({defaultMaterial, PbrMaterialDesc{}});
 
     // ---------- Meshes ----------
     std::vector<Mat4> bindGlobals;
@@ -316,13 +329,6 @@ bool loadGltfModel(VulkanEngine* engine, const std::string& path, const std::str
                 for (size_t k = 0; k < vc; ++k) idx[k] = static_cast<uint32_t>(k);
             }
 
-            if (aNrm) {
-                nrm.resize(vc);
-                for (size_t v = 0; v < vc; ++v) { cgltf_accessor_read_float(aNrm, v, &nrm[v].x, 3); nrm[v] = normalize(nrm[v]); }
-            } else {
-                computeNormals(nrm, pos, idx);
-            }
-
             PrimitiveDesc pd;
             pd.meshId = modelId + "/m" + std::to_string(mi) + "_p" + std::to_string(pi);
             pd.materialId = prim.material ? materialIds[prim.material - data->materials] : defaultMaterial;
@@ -332,37 +338,51 @@ bool loadGltfModel(VulkanEngine* engine, const std::string& path, const std::str
 
             bool skinned = aJ && aW && data->skins_count > 0;
             pd.skinned = skinned;
-            if (skinned) {
-                SkinnedMeshData md;
-                md.vertices.resize(vc);
-                md.indices = idx;
-                for (size_t v = 0; v < vc; ++v) {
-                    SkinnedVertex& sv = md.vertices[v];
-                    sv.pos = pos[v];
-                    sv.normal = nrm[v];
-                    if (aUV0) cgltf_accessor_read_float(aUV0, v, &sv.uv0.x, 2);
-                    cgltf_uint j[4] = {0, 0, 0, 0};
-                    cgltf_accessor_read_uint(aJ, v, j, 4);
-                    float w[4] = {0, 0, 0, 0};
-                    cgltf_accessor_read_float(aW, v, w, 4);
-                    float sum = w[0] + w[1] + w[2] + w[3];
-                    if (sum < 1e-6f) { w[0] = 1.0f; sum = 1.0f; }
-                    for (int k = 0; k < 4; ++k) { sv.joints[k] = static_cast<uint16_t>(j[k]); sv.weights[k] = w[k] / sum; }
+            if (wantGpu) {
+                if (aNrm) {
+                    nrm.resize(vc);
+                    for (size_t v = 0; v < vc; ++v) { cgltf_accessor_read_float(aNrm, v, &nrm[v].x, 3); nrm[v] = normalize(nrm[v]); }
+                } else {
+                    computeNormals(nrm, pos, idx);
                 }
-                engine->registerSkinnedMesh(pd.meshId, md);
-            } else {
-                MeshData md;
-                md.vertices.resize(vc);
-                md.indices = idx;
-                for (size_t v = 0; v < vc; ++v) {
-                    Vertex& sv = md.vertices[v];
-                    sv.pos = pos[v];
-                    sv.normal = nrm[v];
-                    if (aUV0) cgltf_accessor_read_float(aUV0, v, &sv.uv0.x, 2);
-                    if (aUV1) cgltf_accessor_read_float(aUV1, v, &sv.uv1.x, 2);
-                    else sv.uv1 = sv.uv0;
+                if (skinned) {
+                    GltfCpuModel::SkinnedMesh sm;
+                    sm.id = pd.meshId;
+                    SkinnedMeshData& md = sm.data;
+                    md.vertices.resize(vc);
+                    md.indices = idx;
+                    for (size_t v = 0; v < vc; ++v) {
+                        SkinnedVertex& sv = md.vertices[v];
+                        sv.pos = pos[v];
+                        sv.normal = nrm[v];
+                        if (aUV0) cgltf_accessor_read_float(aUV0, v, &sv.uv0.x, 2);
+                        cgltf_uint j[4] = {0, 0, 0, 0};
+                        cgltf_accessor_read_uint(aJ, v, j, 4);
+                        float w[4] = {0, 0, 0, 0};
+                        cgltf_accessor_read_float(aW, v, w, 4);
+                        float sum = w[0] + w[1] + w[2] + w[3];
+                        if (sum < 1e-6f) { w[0] = 1.0f; sum = 1.0f; }
+                        for (int k = 0; k < 4; ++k) { sv.joints[k] = static_cast<uint16_t>(j[k]); sv.weights[k] = w[k] / sum; }
+                    }
+                    out.gpuBytes += md.vertices.size() * sizeof(SkinnedVertex) + md.indices.size() * sizeof(uint32_t);
+                    out.skinnedMeshes.push_back(std::move(sm));
+                } else {
+                    GltfCpuModel::StaticMesh sm;
+                    sm.id = pd.meshId;
+                    MeshData& md = sm.data;
+                    md.vertices.resize(vc);
+                    md.indices = idx;
+                    for (size_t v = 0; v < vc; ++v) {
+                        Vertex& sv = md.vertices[v];
+                        sv.pos = pos[v];
+                        sv.normal = nrm[v];
+                        if (aUV0) cgltf_accessor_read_float(aUV0, v, &sv.uv0.x, 2);
+                        if (aUV1) cgltf_accessor_read_float(aUV1, v, &sv.uv1.x, 2);
+                        else sv.uv1 = sv.uv0;
+                    }
+                    out.gpuBytes += md.vertices.size() * sizeof(Vertex) + md.indices.size() * sizeof(uint32_t);
+                    out.meshes.push_back(std::move(sm));
                 }
-                engine->registerMesh(pd.meshId, md);
             }
 
             // Geometrie de collision + bornes globales, pour chaque noeud qui utilise ce mesh
@@ -384,6 +404,50 @@ bool loadGltfModel(VulkanEngine* engine, const std::string& path, const std::str
     }
 
     cgltf_free(data);
+    return true;
+}
+
+// ---------------------------------------------------------------------------
+// Phase 2 (thread de rendu) : envoi au GPU. Les identifiants GPU sont notes dans le Model
+// pour pouvoir les liberer plus tard (VulkanEngine::releaseModel).
+// ---------------------------------------------------------------------------
+bool uploadGltfModel(VulkanEngine* engine, GltfCpuModel& cpu, Model& model) {
+    if (!engine) return false;
+    model = std::move(cpu.model);
+    model.gpuTextureIds.clear();
+    model.gpuMaterialIds.clear();
+    model.gpuMeshIds.clear();
+    // Textures d'abord : un materiau dont la texture a echoue retombe sur la texture par defaut.
+    for (auto& t : cpu.textures) {
+        if (engine->registerTexture(t.id, t.data, t.srgb)) model.gpuTextureIds.push_back(t.id);
+        t.data = TextureData{};
+    }
+    for (auto& m : cpu.materials) {
+        if (engine->registerPbrMaterial(m.id, m.desc)) model.gpuMaterialIds.push_back(m.id);
+    }
+    for (auto& m : cpu.meshes) {
+        if (engine->registerMesh(m.id, m.data)) model.gpuMeshIds.push_back(m.id);
+        m.data = MeshData{};
+    }
+    for (auto& m : cpu.skinnedMeshes) {
+        if (engine->registerSkinnedMesh(m.id, m.data)) model.gpuMeshIds.push_back(m.id);
+        m.data = SkinnedMeshData{};
+    }
+    cpu = GltfCpuModel{};
+    return true;
+}
+
+bool loadGltfModel(VulkanEngine* engine, const std::string& path, const std::string& modelId,
+                   Model& model, const GltfLoadOptions& options) {
+    GltfCpuModel cpu;
+    GltfLoadOptions opts = options;
+    if (!engine) opts.uploadToGpu = false;
+    if (!parseGltfModel(path, modelId, cpu, opts)) return false;
+    if (opts.uploadToGpu) {
+        uploadGltfModel(engine, cpu, model);
+    } else {
+        model = std::move(cpu.model);
+    }
     GLOGI("Modele charge: %s (%zu noeuds, %zu skins, %zu anims)", path.c_str(), model.nodes.size(),
           model.skins.size(), model.animations.size());
     return true;

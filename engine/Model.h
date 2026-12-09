@@ -60,6 +60,11 @@ struct Model {
     std::vector<Vec3> collisionVertices;
     std::vector<uint32_t> collisionIndices;
 
+    // Ressources GPU creees pour ce modele (remplies par uploadGltfModel), pour VulkanEngine::releaseModel.
+    std::vector<std::string> gpuMeshIds;
+    std::vector<std::string> gpuTextureIds;
+    std::vector<std::string> gpuMaterialIds;
+
     int findNode(const std::string& name) const {
         auto it = nodeByName.find(name);
         return it == nodeByName.end() ? -1 : it->second;

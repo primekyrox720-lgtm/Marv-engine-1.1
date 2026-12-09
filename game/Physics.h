@@ -32,6 +32,8 @@ public:
     void step(float dt);
 
     void addGroundPlane(float halfSize);
+    // Boite statique (dalles de sol des quartiers, fond marin)
+    void addStaticBox(Vec3 center, Vec3 halfExtents);
     // Ajoute la geometrie de collision d'un modele (keepCollisionMesh) en statique
     void addStaticModel(const Model& model, const Mat4& world);
     // Corps dynamique en boite (voitures garees, props)
@@ -65,6 +67,8 @@ public:
     bool create(World& world, const Model& car, Vec3 position, float yaw);
     void destroy();
     void setInput(float throttle, float steer, float brake, bool handBrake);
+    // Replace le vehicule (remise sur la route apres une chute a l'eau), vitesses remises a zero
+    void teleport(Vec3 position, float yaw);
     Mat4 transform() const;
     Vec3 position() const;
     Vec3 velocity() const;

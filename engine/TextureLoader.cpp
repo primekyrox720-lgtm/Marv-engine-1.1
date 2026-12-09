@@ -1,5 +1,7 @@
 #include "TextureLoader.h"
 #include "FileSystem.h"
+#include <algorithm>
+#include <cstring>
 #include <mutex>
 #include <vector>
 
@@ -82,6 +84,25 @@ void generateMips(TextureData& t) {
         }
         pw = w; ph = h;
     }
+}
+
+void limitSize(TextureData& t, uint32_t maxSize) {
+    if (maxSize == 0 || t.width == 0 || t.height == 0) return;
+    if (std::max(t.width, t.height) <= maxSize) return;
+    if (t.mipCount <= 1) generateMips(t);
+    uint32_t drop = 0;
+    uint32_t w = t.width, h = t.height;
+    while (std::max(w, h) > maxSize && drop + 1 < t.mipCount) {
+        w = std::max(1u, w / 2);
+        h = std::max(1u, h / 2);
+        ++drop;
+    }
+    if (drop == 0) return;
+    size_t off = mipOffset(t, drop);
+    t.rgbaPixels.erase(t.rgbaPixels.begin(), t.rgbaPixels.begin() + static_cast<std::ptrdiff_t>(off));
+    t.width = w;
+    t.height = h;
+    t.mipCount -= drop;
 }
 
 bool decodeImage(const uint8_t* data, size_t size, TextureData& out) {
