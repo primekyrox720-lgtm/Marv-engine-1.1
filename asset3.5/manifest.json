@@ -1,0 +1,84 @@
+{
+  "schema_version": "1.0",
+  "library": "Marv Engine Asset3.5",
+  "status": "documentation_scaffold_only",
+  "target_world_km2": 3,
+  "proposed_grid": {
+    "cell_size_m": 500,
+    "columns": 3,
+    "rows": 4,
+    "total_cells": 12,
+    "world_size_m": [
+      1500,
+      2000
+    ]
+  },
+  "asset_policy": {
+    "prefer": [
+      "CC0",
+      "CC-BY with recorded attribution"
+    ],
+    "reject": [
+      "unknown license",
+      "non-commercial license",
+      "unauthorized game extracts"
+    ],
+    "keep_source_and_license": true,
+    "sha256_required": true
+  },
+  "android_policy": {
+    "keep_assets_out_of_apk_by_default": true,
+    "add_to_demo_assets_only_after_validation": true,
+    "texture_resolution_common_max": 1024,
+    "hero_texture_resolution_max": 2048,
+    "lod_levels": [
+      "LOD0",
+      "LOD1",
+      "LOD2"
+    ]
+  },
+  "categories": [
+    {
+      "path": "buildings/",
+      "purpose": "Modular building shells and facade parts"
+    },
+    {
+      "path": "roads/",
+      "purpose": "Road surfaces, sidewalks, junctions and signage"
+    },
+    {
+      "path": "props/",
+      "purpose": "Street furniture, storefront details and urban props"
+    },
+    {
+      "path": "vehicles/",
+      "purpose": "Civilian vehicles and public transport"
+    },
+    {
+      "path": "characters/",
+      "purpose": "Civilian character bases and everyday animation"
+    },
+    {
+      "path": "vegetation/",
+      "purpose": "Trees, plants and ground cover"
+    },
+    {
+      "path": "materials/",
+      "purpose": "PBR surface materials"
+    },
+    {
+      "path": "lighting/",
+      "purpose": "HDRI skies and lighting profiles"
+    },
+    {
+      "path": "audio/",
+      "purpose": "Urban ambience and environmental audio"
+    },
+    {
+      "path": "metadata/",
+      "purpose": "Asset provenance, licenses and credits"
+    }
+  ],
+  "assets": [],
+  "note": "No third-party binary assets are included in this initial commit. Audit asset2.0/ and assets/ before sourcing additions."
+}
