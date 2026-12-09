@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""Verify that the Android demo asset allowlist exactly matches runtime references."""
+"""Verify the Android demo asset allowlist and, optionally, the APK contents."""
 from pathlib import Path
+import argparse
 import re
 import shlex
 import sys
+import zipfile
 
 ROOT = Path(__file__).resolve().parents[2]
 MANIFEST = ROOT / "android" / "demo-assets.txt"
@@ -24,6 +26,10 @@ def array_strings(source: str, name: str) -> list[str]:
         fail(f"tableau C++ introuvable : {name}")
     return re.findall(r'"([^"]+)"', match.group(1))
 
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--apk", type=Path, help="APK a controler apres compilation")
+args = parser.parse_args()
+
 if not MANIFEST.is_file() or not GAME_CPP.is_file() or not WORLD_LAYOUT.is_file():
     fail("manifeste, Game.cpp ou assets/world/port.txt introuvable")
 
@@ -39,17 +45,13 @@ if any(path.startswith("/") or ".." in Path(path).parts or "\\" in path for path
 game = GAME_CPP.read_text(encoding="utf-8")
 layout = WORLD_LAYOUT.read_text(encoding="utf-8")
 used: set[str] = {"world/port.txt"}
-
-# Ressources explicitement chargees par Game::loadAssets().
 used.update(re.findall(r'"((?:materials|models)/[^"]+)"', game))
 
-# Les animations et avatars sont construits dynamiquement a partir de ces tableaux.
 clips = array_strings(game, "kClipFiles")
 avatars = array_strings(game, "avatarFiles")
 used.update(f"characters/rocketbox/animations/{name}.glb" for name in clips)
 used.update(f"characters/rocketbox/avatars/{name}.glb" for name in avatars)
 
-# WorldStreamer charge chaque LOD declare dans chaque ligne "asset" du layout.
 for line_number, raw_line in enumerate(layout.splitlines(), 1):
     line = raw_line.split("#", 1)[0].strip()
     if not line:
@@ -68,14 +70,11 @@ missing_from_manifest = sorted(used - manifest)
 unused_in_manifest = sorted(manifest - used)
 
 def source_file(path: str) -> Path:
-    if path.startswith("asset2.0/"):
-        return ROOT / path
-    if path.startswith("asset3.5/"):
+    if path.startswith(("asset2.0/", "asset3.5/")):
         return ROOT / path
     return ROOT / "assets" / path
 
 missing_files = sorted(path for path in manifest if not source_file(path).is_file())
-
 if missing_from_manifest or unused_in_manifest or missing_files:
     if missing_from_manifest:
         print("Fichiers runtime absents du manifeste:")
@@ -91,3 +90,27 @@ if missing_from_manifest or unused_in_manifest or missing_files:
 total_bytes = sum(source_file(path).stat().st_size for path in manifest)
 print(f"OK: {len(manifest)} fichiers runtime, tous references et presents.")
 print(f"Taille brute des assets embarques: {total_bytes / (1024 * 1024):.2f} MiB.")
+
+if args.apk:
+    if not args.apk.is_file():
+        fail(f"APK introuvable: {args.apk}")
+    try:
+        with zipfile.ZipFile(args.apk) as apk:
+            packaged = {
+                name[len("assets/"):]
+                for name in apk.namelist()
+                if name.startswith("assets/") and not name.endswith("/")
+            }
+    except (OSError, zipfile.BadZipFile) as exc:
+        fail(f"APK illisible: {exc}")
+    extra = sorted(packaged - manifest)
+    absent = sorted(manifest - packaged)
+    if extra or absent:
+        if extra:
+            print("Ressources embarquees non autorisees:")
+            print("\n".join(f"  + {p}" for p in extra))
+        if absent:
+            print("Ressources attendues absentes de l'APK:")
+            print("\n".join(f"  - {p}" for p in absent))
+        raise SystemExit(1)
+    print(f"OK APK: exactement {len(packaged)} fichiers assets, aucun fichier supplementaire.")
