@@ -75,6 +75,7 @@ vec3 aces(vec3 x) {
 }
 
 void main() {
+    if (lodDitherDiscard(pc.extra.x, gl_FragCoord.xy)) discard;
     vec4 albedo = texture(uAlbedo, inUV0) * pc.baseColor;
     // Alpha : -1 = transparent (verre), 0 = opaque, > 0 = alpha test (cheveux, grillages, feuillages).
     // Avec le MSAA + alpha-to-coverage, on "aiguise" l'alpha autour du seuil : bords lisses sans tri.

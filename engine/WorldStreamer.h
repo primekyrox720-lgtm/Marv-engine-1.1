@@ -7,6 +7,8 @@
 //  - Envoi au GPU sur le thread de rendu, avec un budget par frame (pas de pic de temps de frame).
 //  - Hysteresis sur les distances (pas de clignotement de LOD a la frontiere).
 //  - Tant que le LOD voulu n'est pas pret, on dessine le LOD le plus proche deja charge (pas de trou).
+//  - Changement de LOD en fondu (trame de pixels complementaires, ~0,4 s) : plus de "pop" visible.
+//    Meme chose quand un modele entre ou sort de la distance de vue.
 //  - Les ressources inutilisees sont liberees apres un delai, et plus vite si le budget memoire est depasse.
 #include "GltfLoader.h"
 #include "Model.h"
@@ -29,11 +31,13 @@ struct StreamingConfig {
     size_t gpuBudgetBytes = 192u * 1024u * 1024u;  // budget memoire GPU du decor streame
     size_t uploadBytesPerFrame = 6u * 1024u * 1024u;  // budget d'envoi GPU par frame (au moins 1 modele)
     uint32_t maxTextureSize = 1024;          // textures reduites a 1024 px (Adreno 5xx : memoire limitee)
+    float lodFadeTime = 0.4f;                // duree du fondu entre deux LOD (s), 0 = changement sec
 };
 
 struct StreamStats {
     int instances = 0, visible = 0, drawn = 0;
     int resourcesLoaded = 0, resourcesPending = 0;
+    int fading = 0;  // instances en cours de fondu de LOD
     size_t gpuBytes = 0;
 };
 
@@ -82,6 +86,8 @@ private:
         float scale = 1.0f;
         int wanted = -1;   // niveau voulu (-1 = hors de portee)
         int drawn = -1;    // ressource dessinee (peut differer de wanted pendant un chargement)
+        int fadeFrom = -1; // ressource qui s'efface pendant le fondu (-1 = aucune)
+        float fade = 1.0f; // avancement du fondu vers drawn (0 = debut, 1 = termine)
     };
     enum class ResState { Unloaded, Queued, Loading, Parsed, Ready };
     struct Resource {

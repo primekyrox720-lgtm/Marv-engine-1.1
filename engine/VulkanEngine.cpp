@@ -1372,7 +1372,7 @@ void VulkanEngine::drawMesh(const std::string& meshId, const std::string& materi
     drawQueue_.push_back({&mi->second, &ma->second, world, -1, dot(p, p), world.getTranslation(), 1e6f});
 }
 
-void VulkanEngine::queueModel(const Model& model, const Mat4& world, const std::vector<Mat4>* nodeGlobals, int skinBase) {
+void VulkanEngine::queueModel(const Model& model, const Mat4& world, const std::vector<Mat4>* nodeGlobals, int skinBase, float lodFade) {
     std::vector<Mat4> bind;
     if (!nodeGlobals) { model.computeBindGlobals(bind); nodeGlobals = &bind; }
     for (size_t n = 0; n < model.nodes.size(); ++n) {
@@ -1396,19 +1396,19 @@ void VulkanEngine::queueModel(const Model& model, const Mat4& world, const std::
             float sx = length(Vec3{m.m[0], m.m[1], m.m[2]}), sy = length(Vec3{m.m[4], m.m[5], m.m[6]}), sz = length(Vec3{m.m[8], m.m[9], m.m[10]});
             float radius = length(prim.boundsMax - prim.boundsMin) * 0.5f * std::max(sx, std::max(sy, sz));
             if (prim.skinned) radius = std::max(radius, 2.5f);  // la pose animee peut sortir des bornes de repos
-            drawQueue_.push_back({&mi->second, &ma->second, m, skin, dot(c, c), wc, radius});
+            drawQueue_.push_back({&mi->second, &ma->second, m, skin, dot(c, c), wc, radius, lodFade});
         }
     }
 }
 
 void VulkanEngine::drawModel(const Model& model, const Mat4& world, const std::vector<Mat4>* nodeGlobals,
-                             const std::vector<std::vector<Mat4>>* skinPalettes) {
+                             const std::vector<std::vector<Mat4>>* skinPalettes, float lodFade) {
     int skinBase = -1;
     if (skinPalettes && !skinPalettes->empty()) {
         skinBase = static_cast<int>(skinPalettes_.size());
         for (const auto& p : *skinPalettes) skinPalettes_.push_back(p);
     }
-    queueModel(model, world, nodeGlobals, skinBase);
+    queueModel(model, world, nodeGlobals, skinBase, lodFade);
 }
 
 void VulkanEngine::drawUI(const UIShape& shape) { uiQueue_.push_back(shape); }
@@ -1557,6 +1557,7 @@ void VulkanEngine::renderFrame(double /*deltaTime*/) {
             const GpuMesh* boundM = nullptr;
             for (const DrawItem& d : drawQueue_) {
                 if (d.material->desc.alphaBlend) continue;  // le verre et les transparents ne projettent pas d'ombre
+                if (d.lodFade < 0.0f) continue;              // LOD en train de disparaitre : seul le nouveau fait l'ombre
                 if (d.skinIndex >= static_cast<int>(skinCount)) continue;
                 if (length(d.boundCenter - shadowCenter) > reach + d.boundRadius) continue;
                 const bool alphaTest = d.material->desc.alphaCutoff > 0.0f;
@@ -1642,6 +1643,7 @@ void VulkanEngine::renderFrame(double /*deltaTime*/) {
         pc.emissive[0] = md.emissive.x; pc.emissive[1] = md.emissive.y; pc.emissive[2] = md.emissive.z;
         // -1 = transparent (alpha conserve pour le melange), 0 = opaque (alpha force a 1), > 0 = seuil d'alpha test
         pc.emissive[3] = md.alphaBlend ? -1.0f : md.alphaCutoff;
+        pc.extra[0] = d.lodFade;
         vkCmdPushConstants(cmd, pipelineLayout_, VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT, 0, sizeof(pc), &pc);
 
         if (d.mesh != boundMesh) {

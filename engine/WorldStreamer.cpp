@@ -164,7 +164,7 @@ void WorldStreamer::shutdown() {
         for (Resource& r : resources_) if (r.state == ResState::Ready) release(r);
     }
     for (Resource& r : resources_) { r.cpu.reset(); r.state = ResState::Unloaded; }
-    for (Instance& i : instances_) { i.wanted = -1; i.drawn = -1; }
+    for (Instance& i : instances_) { i.wanted = -1; i.drawn = -1; i.fadeFrom = -1; i.fade = 1.0f; }
     engine_ = nullptr;
     running_ = false;
 }
@@ -257,6 +257,7 @@ void WorldStreamer::update(float dt, Vec3 focus, Vec3 velocity) {
     for (Resource& r : resources_) { r.users = 0; r.priority = 1e9f; }
     Vec3 ahead = focus + velocity * 1.5f;
     stats_.instances = static_cast<int>(instances_.size());
+    stats_.fading = 0;
     for (Instance& inst : instances_) {
         const AssetDef& a = assets_[inst.asset];
         Vec3 c = inst.world.transformPoint(a.center);
@@ -265,34 +266,60 @@ void WorldStreamer::update(float dt, Vec3 focus, Vec3 velocity) {
         float dAhead = std::max(0.0f, length(c - ahead) - rad);
         float dEff = std::min(d, dAhead + 10.0f);
         inst.wanted = levelFor(a, dEff, inst.wanted);
-        inst.drawn = -1;
-        if (inst.wanted < 0) continue;
 
-        int want = a.resource[inst.wanted];
-        Resource& wr = resources_[want];
-        // Fichier illisible : on se rabat sur les autres niveaux
-        if (wr.failed) {
-            for (int l = 0; l < static_cast<int>(a.files.size()); ++l)
-                if (!resources_[a.resource[l]].failed) { want = a.resource[l]; break; }
-        }
-        Resource& w = resources_[want];
-        if (w.failed) continue;
-        w.users++;
-        w.priority = std::min(w.priority, dEff);
-        if (w.state == ResState::Ready) {
-            inst.drawn = want;
-            continue;
-        }
-        // En attendant : le niveau charge le plus proche (plus simple d'abord, sinon plus detaille)
-        const int n = static_cast<int>(a.files.size());
-        for (int step = 1; step < n && inst.drawn < 0; ++step) {
-            for (int l : {w.level + step, w.level - step}) {
-                if (l < 0 || l >= n) continue;
-                int ri = a.resource[l];
-                if (resources_[ri].state == ResState::Ready) { inst.drawn = ri; break; }
+        // Ressource a dessiner cette frame (-1 = rien)
+        int next = -1;
+        if (inst.wanted >= 0) {
+            int want = a.resource[inst.wanted];
+            // Fichier illisible : on se rabat sur les autres niveaux
+            if (resources_[want].failed) {
+                for (int l = 0; l < static_cast<int>(a.files.size()); ++l)
+                    if (!resources_[a.resource[l]].failed) { want = a.resource[l]; break; }
+            }
+            Resource& w = resources_[want];
+            if (!w.failed) {
+                w.users++;
+                w.priority = std::min(w.priority, dEff);
+                if (w.state == ResState::Ready) {
+                    next = want;
+                } else {
+                    // En attendant : le niveau charge le plus proche (plus simple d'abord, sinon plus detaille)
+                    const int n = static_cast<int>(a.files.size());
+                    for (int step = 1; step < n && next < 0; ++step) {
+                        for (int l : {w.level + step, w.level - step}) {
+                            if (l < 0 || l >= n) continue;
+                            int ri = a.resource[l];
+                            if (resources_[ri].state == ResState::Ready) { next = ri; break; }
+                        }
+                    }
+                    if (next >= 0) resources_[next].users++;
+                }
             }
         }
-        if (inst.drawn >= 0) resources_[inst.drawn].users++;
+
+        // Fondu : quand la ressource dessinee change, l'ancienne s'efface pendant que la nouvelle apparait.
+        const int prev = (inst.drawn >= 0 && resources_[inst.drawn].state == ResState::Ready) ? inst.drawn : -1;
+        if (next != inst.drawn) {
+            if (config_.lodFadeTime <= 0.0f) {
+                inst.fadeFrom = -1;
+                inst.fade = 1.0f;
+            } else if (inst.fade < 1.0f && inst.fadeFrom == next && next >= 0) {
+                // Retour en arriere au milieu d'un fondu : on inverse, sans saut
+                inst.fadeFrom = prev;
+                inst.fade = 1.0f - inst.fade;
+            } else {
+                // Si un fondu etait deja en cours, on garde la ressource la plus visible des deux
+                if (!(inst.fade < 0.5f && inst.fadeFrom >= 0)) inst.fadeFrom = prev;
+                inst.fade = 0.0f;
+            }
+            inst.drawn = next;
+        }
+        if (inst.fade < 1.0f) inst.fade = std::min(1.0f, inst.fade + dt / std::max(config_.lodFadeTime, 1e-3f));
+        if (inst.fadeFrom >= 0 && (inst.fade >= 1.0f || inst.fadeFrom == inst.drawn ||
+                                   resources_[inst.fadeFrom].state != ResState::Ready)) inst.fadeFrom = -1;
+        if (inst.drawn < 0 && inst.fadeFrom < 0) inst.fade = 1.0f;  // rien a dessiner : pas de fondu en cours
+        if (inst.fadeFrom >= 0) resources_[inst.fadeFrom].users++;  // garde l'ancien LOD en memoire le temps du fondu
+        if (inst.fade < 1.0f) stats_.fading++;
     }
 
     // 3. File de chargement, triee par urgence
@@ -370,15 +397,25 @@ void WorldStreamer::draw(VulkanEngine& engine) {
     stats_.visible = 0;
     stats_.drawn = 0;
     for (const Instance& inst : instances_) {
-        if (inst.drawn < 0) continue;
+        const bool hasNew = inst.drawn >= 0 && resources_[inst.drawn].state == ResState::Ready;
+        const bool hasOld = inst.fadeFrom >= 0 && resources_[inst.fadeFrom].state == ResState::Ready;
+        if (!hasNew && !hasOld) continue;
         const AssetDef& a = assets_[inst.asset];
-        const Resource& r = resources_[inst.drawn];
-        if (r.state != ResState::Ready) continue;
         stats_.visible++;
         Vec3 c = inst.world.transformPoint(a.center);
         if (!engine.isSphereVisible(c, a.radius * inst.scale + 1.0f)) continue;
-        engine.drawModel(r.model, inst.world, &r.bind);
-        stats_.drawn++;
+        const bool fading = inst.fade < 1.0f;
+        // Nouveau LOD : part de pixels = fade. Ancien LOD : le motif complementaire (-fade).
+        if (hasNew && (!fading || inst.fade > 0.0f)) {
+            const Resource& r = resources_[inst.drawn];
+            engine.drawModel(r.model, inst.world, &r.bind, nullptr, fading ? inst.fade : 0.0f);
+            stats_.drawn++;
+        }
+        if (hasOld && fading) {
+            const Resource& r = resources_[inst.fadeFrom];
+            engine.drawModel(r.model, inst.world, &r.bind, nullptr, -inst.fade);
+            stats_.drawn++;
+        }
     }
 }
 
