@@ -358,7 +358,13 @@ bool VulkanEngine::createDepthResources() {
         depthImage_ = VK_NULL_HANDLE;
         return false;
     }
-    vkBindImageMemory(device_, depthImage_, depthMemory_, 0);
+    if (vkBindImageMemory(device_, depthImage_, depthMemory_, 0) != VK_SUCCESS) {
+        vkFreeMemory(device_, depthMemory_, nullptr);
+        depthMemory_ = VK_NULL_HANDLE;
+        vkDestroyImage(device_, depthImage_, nullptr);
+        depthImage_ = VK_NULL_HANDLE;
+        return false;
+    }
 
     VkImageViewCreateInfo viewInfo{};
     viewInfo.sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO;
@@ -407,8 +413,18 @@ bool VulkanEngine::createMsaaColor() {
     ai.sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO;
     ai.allocationSize = mr.size;
     ai.memoryTypeIndex = typeIndex;
-    if (vkAllocateMemory(device_, &ai, nullptr, &msaaColorMemory_) != VK_SUCCESS) return false;
-    vkBindImageMemory(device_, msaaColorImage_, msaaColorMemory_, 0);
+    if (vkAllocateMemory(device_, &ai, nullptr, &msaaColorMemory_) != VK_SUCCESS) {
+        vkDestroyImage(device_, msaaColorImage_, nullptr);
+        msaaColorImage_ = VK_NULL_HANDLE;
+        return false;
+    }
+    if (vkBindImageMemory(device_, msaaColorImage_, msaaColorMemory_, 0) != VK_SUCCESS) {
+        vkFreeMemory(device_, msaaColorMemory_, nullptr);
+        msaaColorMemory_ = VK_NULL_HANDLE;
+        vkDestroyImage(device_, msaaColorImage_, nullptr);
+        msaaColorImage_ = VK_NULL_HANDLE;
+        return false;
+    }
 
     VkImageViewCreateInfo vi{};
     vi.sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO;
@@ -651,7 +667,13 @@ bool VulkanEngine::createShadowResources() {
         shadowImage_ = VK_NULL_HANDLE;
         return false;
     }
-    vkBindImageMemory(device_, shadowImage_, shadowMemory_, 0);
+    if (vkBindImageMemory(device_, shadowImage_, shadowMemory_, 0) != VK_SUCCESS) {
+        vkFreeMemory(device_, shadowMemory_, nullptr);
+        shadowMemory_ = VK_NULL_HANDLE;
+        vkDestroyImage(device_, shadowImage_, nullptr);
+        shadowImage_ = VK_NULL_HANDLE;
+        return false;
+    }
 
     VkImageViewCreateInfo vi{};
     vi.sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO;
@@ -1174,7 +1196,13 @@ bool VulkanEngine::createBuffer(VkDeviceSize size, VkBufferUsageFlags usage,
         buf = VK_NULL_HANDLE;
         return false;
     }
-    vkBindBufferMemory(device_, buf, mem, 0);
+    if (vkBindBufferMemory(device_, buf, mem, 0) != VK_SUCCESS) {
+        vkFreeMemory(device_, mem, nullptr);
+        mem = VK_NULL_HANDLE;
+        vkDestroyBuffer(device_, buf, nullptr);
+        buf = VK_NULL_HANDLE;
+        return false;
+    }
     return true;
 }
 
@@ -1272,7 +1300,10 @@ bool VulkanEngine::createGpuTexture(const TextureData& texData, VkFormat format,
         destroyTexture(device_, outTex);
         return false;
     }
-    vkBindImageMemory(device_, outTex.image, outTex.memory, 0);
+    if (vkBindImageMemory(device_, outTex.image, outTex.memory, 0) != VK_SUCCESS) {
+        destroyTexture(device_, outTex);
+        return false;
+    }
 
     VkCommandBuffer cmd = beginSingleTimeCommands();
     VkImageMemoryBarrier barrier{};
