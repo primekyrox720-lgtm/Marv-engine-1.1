@@ -7,6 +7,7 @@ interface Env {
   MARV_MCP: DurableObjectNamespace;
   DEVICE_HUB: DurableObjectNamespace<DeviceHub>;
   MARV_API_TOKEN: string;
+  MCP_ACCESS_TOKEN: string;
   MARV_DEVICE_ID: string;
 }
 
@@ -207,4 +208,16 @@ export class DeviceHub extends DurableObject<Env> {
   }
 }
 
-export default MarvMCP.serve("/mcp");
+const mcpHandler = MarvMCP.serve("/mcp");
+
+export default {
+  async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+    const url = new URL(request.url);
+    if (url.pathname === "/mcp" || url.pathname.startsWith("/mcp/")) {
+      if (!env.MCP_ACCESS_TOKEN || request.headers.get("authorization") !== `Bearer ${env.MCP_ACCESS_TOKEN}`) {
+        return new Response("Unauthorized", { status: 401 });
+      }
+    }
+    return mcpHandler.fetch(request, env, ctx);
+  }
+};
