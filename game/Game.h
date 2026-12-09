@@ -5,6 +5,7 @@
 #include "../engine/DayNight.h"
 #include "../engine/Model.h"
 #include "../engine/VulkanEngine.h"
+#include "../editor/EditorScene.h"
 #include "../engine/WorldStreamer.h"
 #include "Audio.h"
 #include "ParkingMission.h"
@@ -76,7 +77,7 @@ class Game {
 public:
     bool init(ANativeWindow* window, uint32_t width, uint32_t height);
     void update(float dt);
-    void render(float dt);
+    void render(float dt, const marv::editor::EditorScene* editorScene = nullptr);
     void shutdown();
     bool ready() const { return engine_ != nullptr; }
 
