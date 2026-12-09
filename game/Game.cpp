@@ -1044,8 +1044,11 @@ void Game::render(float dt, const marv::editor::EditorScene* editorScene) {
                 {t.rotation[0], t.rotation[1], t.rotation[2]},
                 {t.scale[0], t.scale[1], t.scale[2]});
             const Mat4 world = parentWorld * local;
-            engine_->drawMesh("editor_proxy_cube", "mat_editor_proxy", world);
-            for (auto child : editorScene->childrenOf(id)) self(self, child, world);
+            const auto children = editorScene->childrenOf(id);
+            // Les noeuds de regroupement (dont le conteneur Scene) ne dessinent pas de cube.
+            if (node->modelAsset.empty() && children.empty())
+                engine_->drawMesh("editor_proxy_cube", "mat_editor_proxy", world);
+            for (auto child : children) self(self, child, world);
         };
         for (auto root : editorScene->roots()) drawNode(drawNode, root, Mat4::identity());
     }
