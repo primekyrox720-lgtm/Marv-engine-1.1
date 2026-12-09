@@ -24,4 +24,23 @@ layout(push_constant) uniform PushConstants {
     vec4 baseColor;
     vec4 params;        // x = metallic, y = roughness, z = intensite normal map, w = intensite lightmap
     vec4 emissive;      // rgb = emissif, w = seuil alpha (0 = desactive)
+    vec4 extra;         // x = fondu de LOD (0 = aucun, t > 0 = apparition, -t = disparition), yzw = libres
 } pc;
+
+// Fondu entre niveaux de detail en "trame" (dithering ordonne 4x4 sur les pixels ecran) :
+// l'ancien LOD garde les pixels dont le seuil est >= t, le nouveau ceux dont le seuil est < t.
+// Les deux motifs sont exactement complementaires : ni trou ni double dessin, pas de tri ni de melange.
+float lodDitherThreshold(vec2 fragCoord) {
+    ivec2 p = ivec2(fragCoord) & 3;
+    int i = p.x + p.y * 4;
+    // Matrice de Bayer 4x4
+    const float bayer[16] = float[16](0.0, 8.0, 2.0, 10.0, 12.0, 4.0, 14.0, 6.0,
+                                      3.0, 11.0, 1.0, 9.0, 15.0, 7.0, 13.0, 5.0);
+    return (bayer[i] + 0.5) / 16.0;
+}
+
+bool lodDitherDiscard(float fade, vec2 fragCoord) {
+    if (fade == 0.0) return false;
+    float th = lodDitherThreshold(fragCoord);
+    return fade > 0.0 ? (th >= fade) : (th < -fade);
+}

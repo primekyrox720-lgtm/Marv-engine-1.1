@@ -74,14 +74,16 @@ void ParkingMission::init(VulkanEngine& e) {
 
     const float halfPi = 1.5708f;
     levels_.clear();
-    // Niveau 1 : grande place libre, pour prendre la voiture en main
-    levels_.push_back({{24.0f, 0.0f, 34.0f}, 0.0f, 1.8f, 3.3f, 45.0f, true, {}});
-    // Niveau 2 : bataille, entre deux voitures garees
-    levels_.push_back({{-34.0f, 0.0f, 26.0f}, halfPi, 1.5f, 2.95f, 60.0f, true,
-                       {{{-34.0f, 0.0f, 26.0f - 3.1f}, halfPi + 0.03f, false}, {{-34.0f, 0.0f, 26.0f + 3.1f}, halfPi - 0.02f, true}}});
-    // Niveau 3 : creneau, une voiture devant et une derriere
-    levels_.push_back({{40.0f, 0.0f, -46.0f}, 0.0f, 1.35f, 3.4f, 75.0f, true,
-                       {{{40.0f, 0.0f, -46.0f + 6.3f}, 0.02f, false}, {{40.0f, 0.0f, -46.0f - 6.3f}, -0.03f, true}}});
+    // Les places sont sur le reseau de rues (world/city.txt) : ilots a hauteur de trottoir (y = 0,15),
+    // chaussee a y = 0.
+    // Niveau 1 : grande place libre dans le parking de l'ilot nord-est, pour prendre la voiture en main
+    levels_.push_back({{24.0f, 0.15f, 34.0f}, 0.0f, 1.8f, 3.3f, 45.0f, true, {}});
+    // Niveau 2 : bataille, entre deux voitures garees (parking de l'ilot nord-ouest)
+    levels_.push_back({{-34.0f, 0.15f, 26.0f}, halfPi, 1.5f, 2.95f, 60.0f, true,
+                       {{{-34.0f, 0.15f, 26.0f - 3.1f}, halfPi + 0.03f, false}, {{-34.0f, 0.15f, 26.0f + 3.1f}, halfPi - 0.02f, true}}});
+    // Niveau 3 : vrai creneau le long du trottoir, dans la file de stationnement de la rue x = 64 (sens nord)
+    levels_.push_back({{59.4f, 0.0f, -40.0f}, 0.0f, 1.35f, 3.4f, 75.0f, true,
+                       {{{59.4f, 0.0f, -40.0f + 6.3f}, 0.02f, false}, {{59.4f, 0.0f, -40.0f - 6.3f}, -0.03f, true}}});
     phase_ = Phase::FindCar;
     level_ = 0;
     ready_ = true;

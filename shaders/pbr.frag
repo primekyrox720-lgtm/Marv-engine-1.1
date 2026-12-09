@@ -75,6 +75,7 @@ vec3 aces(vec3 x) {
 }
 
 void main() {
+    if (lodDitherDiscard(pc.extra.x, gl_FragCoord.xy)) discard;
     vec4 albedo = texture(uAlbedo, inUV0) * pc.baseColor;
     // Alpha : -1 = transparent (verre), 0 = opaque, > 0 = alpha test (cheveux, grillages, feuillages).
     // Avec le MSAA + alpha-to-coverage, on "aiguise" l'alpha autour du seuil : bords lisses sans tri.
@@ -88,15 +89,27 @@ void main() {
 
     vec3 N = normalize(inNormal);
     if (!gl_FrontFacing) N = -N;
+    float normalVariance = 0.0;
     if (pc.params.z > 0.0) {
         vec3 mapN = texture(uNormalMap, inUV0).xyz * 2.0 - 1.0;
         mapN.xy *= pc.params.z;
+        // Toksvig : une normale filtree (mipmap) plus courte = relief trop fin pour le pixel -> plus rugueux
+        float len = clamp(length(mapN), 0.05, 1.0);
+        normalVariance = (1.0 - len) / len;
         N = perturbNormal(N, inWorldPos, inUV0, normalize(mapN));
     }
 
     vec3 orm = texture(uORM, inUV0).rgb;
     float ao = orm.r;
     float rough = clamp(orm.g * pc.params.y, 0.05, 1.0);
+    // Anti-aliasing speculaire (Kaplanyan / Filament) : les reflets ne scintillent plus sur l'asphalte et les
+    // sols quand on roule vite. On elargit le lobe selon la variation de la normale entre pixels voisins.
+    {
+        vec3 dndu = dFdx(N), dndv = dFdy(N);
+        float kernel = min(2.0 * (dot(dndu, dndu) + dot(dndv, dndv)) * 0.25 + normalVariance, 0.25);
+        float a2s = clamp(rough * rough * rough * rough + kernel, 0.0, 1.0);
+        rough = clamp(sqrt(sqrt(a2s)), 0.05, 1.0);
+    }
     float metal = clamp(orm.b * pc.params.x, 0.0, 1.0);
 
     vec3 V = normalize(frame.camPos.xyz - inWorldPos);

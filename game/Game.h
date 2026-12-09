@@ -5,6 +5,7 @@
 #include "../engine/DayNight.h"
 #include "../engine/Model.h"
 #include "../engine/VulkanEngine.h"
+#include "../engine/RoadNetwork.h"
 #include "../engine/WorldStreamer.h"
 #include "Audio.h"
 #include "ParkingMission.h"
@@ -118,6 +119,10 @@ private:
 
     Model sedan_, taxi_, police_, garage_, streetLamp_;
     std::vector<Vec3> lampLights_;  // position monde des ampoules des lampadaires
+    std::vector<Mat4> lampWorlds_;  // lampadaires des rues (dessines hors chunks : pas d'apparition brutale)
+    Mat4 garageWorld_ = Mat4::identity();
+    RoadNetwork city_;              // rues, trottoirs et marquages (world/city.txt)
+    bool cityReady_ = false;
 
     // Cycle jour/nuit (GTA 4 : 2 s reelles = 1 min de jeu -> 0.5 min/s, journee de 48 min)
     float timeOfDay_ = 17.5f;       // heure de depart : fin d'apres-midi pour voir le coucher de soleil

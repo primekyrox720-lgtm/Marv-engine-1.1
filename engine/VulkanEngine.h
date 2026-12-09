@@ -54,7 +54,9 @@ struct PushConstantData {
     float baseColor[4];
     float params[4];
     float emissive[4];
+    float extra[4];  // x = fondu de LOD (voir shaders/common.glsl). 128 octets : minimum garanti par Vulkan
 };
+static_assert(sizeof(PushConstantData) <= 128, "push constants > 128 octets (limite garantie Vulkan)");
 
 struct GpuLight {
     float posRadius[4];
@@ -123,8 +125,10 @@ public:
     void drawMesh(const std::string& meshId, const std::string& materialId, const Mat4& world);
     // nodeGlobals : matrices des noeuds (espace modele), nullptr = pose de repos
     // skinPalettes : une palette par skin du modele (pour les personnages animes)
+    // lodFade : fondu en trame pendant un changement de LOD. 0 = opaque normal, t in ]0,1] = en train
+    // d'apparaitre (t = part de pixels dessines), -t = en train de disparaitre (motif complementaire).
     void drawModel(const Model& model, const Mat4& world, const std::vector<Mat4>* nodeGlobals = nullptr,
-                   const std::vector<std::vector<Mat4>>* skinPalettes = nullptr);
+                   const std::vector<std::vector<Mat4>>* skinPalettes = nullptr, float lodFade = 0.0f);
     void drawUI(const UIShape& shape);
 
     void renderFrame(double deltaTime);
@@ -143,6 +147,7 @@ private:
         float sortKey;
         Vec3 boundCenter;   // sphere englobante (monde) pour le tri des ombres
         float boundRadius;
+        float lodFade = 0.0f;  // 0 = pas de fondu (voir drawModel)
     };
 
     bool createInstance();
@@ -177,7 +182,7 @@ private:
     void endSingleTimeCommands(VkCommandBuffer cmd);
     VkShaderModule createShaderModule(const uint32_t* code, size_t sizeBytes);
     const GpuTexture& textureOr(const std::string& id, const GpuTexture& fallback) const;
-    void queueModel(const Model& model, const Mat4& world, const std::vector<Mat4>* nodeGlobals, int skinBase);
+    void queueModel(const Model& model, const Mat4& world, const std::vector<Mat4>* nodeGlobals, int skinBase, float lodFade = 0.0f);
 
     void cleanupSwapchain();
     void flushPendingDeletes(bool all);
