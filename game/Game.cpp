@@ -34,45 +34,6 @@ Vec3 nodeWorldPos(const Model& m, int n) {
     return w.transformPoint(Vec3{0, 0, 0});
 }
 
-MeshData makeGroundTile(float size, float uvRepeat) {
-    MeshData m;
-    float h = size * 0.5f;
-    Vec3 n{0, 1, 0};
-    m.vertices = {
-        {{-h, 0, -h}, n, {0, 0}, {0, 0}},
-        {{h, 0, -h}, n, {uvRepeat, 0}, {1, 0}},
-        {{h, 0, h}, n, {uvRepeat, uvRepeat}, {1, 1}},
-        {{-h, 0, h}, n, {0, uvRepeat}, {0, 1}},
-    };
-    m.indices = {0, 2, 1, 0, 3, 2};
-    return m;
-}
-
-// Dalle rectangulaire (sol du quai, eau), UV en metres / uvMeters
-MeshData makeGroundRect(float x0, float z0, float x1, float z1, float uvMeters) {
-    MeshData m;
-    Vec3 n{0, 1, 0};
-    float u = (x1 - x0) / uvMeters, v = (z1 - z0) / uvMeters;
-    m.vertices = {
-        {{x0, 0, z0}, n, {0, 0}, {0, 0}},
-        {{x1, 0, z0}, n, {u, 0}, {1, 0}},
-        {{x1, 0, z1}, n, {u, v}, {1, 1}},
-        {{x0, 0, z1}, n, {0, v}, {0, 1}},
-    };
-    m.indices = {0, 2, 1, 0, 3, 2};
-    return m;
-}
-
-// Vue de depart pour les captures de la CI : adb shell setprop debug.marv.view port|port_night
-std::string debugView() {
-    char value[PROP_VALUE_MAX] = {0};
-    if (__system_property_get("debug.marv.view", value) <= 0) return {};
-    return value;
-}
-
-// Niveau de l'eau du port et du canal
-constexpr float kWaterLevel = -1.5f;
-
 const char* kClipFiles[] = {
     "m_idle_neutral_01", "m_walk_neutral", "m_run_neutral", "m_sit_down_chair_01",
     "m_sit_chair_idle_neutral_01", "m_sit_stand_up_chair_01", "m_crouch_idle", "m_crouch_out",
@@ -113,35 +74,11 @@ bool Game::loadClip(const std::string& name) {
 void Game::loadAssets() {
     VulkanEngine& e = *engine_;
 
-    // Asphalte KTX2 avec normal map et ORM
-    TextureData tex;
-    PbrMaterialDesc asphalt;
-    if (tex::loadTexture("materials/asphalt/color-1k.ktx2", tex) && e.registerTexture("asphalt/color", tex, true)) asphalt.albedoTex = "asphalt/color";
-    else asphalt.baseColor = {0.25f, 0.25f, 0.27f, 1.0f};
-    if (tex::loadTexture("materials/asphalt/normal-1k.ktx2", tex) && e.registerTexture("asphalt/normal", tex, false)) asphalt.normalTex = "asphalt/normal";
-    if (tex::loadTexture("materials/asphalt/orm-1k.ktx2", tex) && e.registerTexture("asphalt/orm", tex, false)) asphalt.ormTex = "asphalt/orm";
-    e.registerPbrMaterial("mat_asphalt", asphalt);
-    e.registerMesh("ground_tile", makeGroundTile(128.0f, 32.0f));
-
-    // Quartier du port : sol du quai (meme asphalte), canal et mer
-    e.registerMesh("port_ground", makeGroundRect(-128.0f, 144.0f, 128.0f, 256.0f, 4.0f));
-    e.registerMesh("water_canal", makeGroundRect(-128.0f, 128.0f, 128.0f, 144.0f, 8.0f));
-    e.registerMesh("water_sea", makeGroundRect(-700.0f, 256.0f, 700.0f, 900.0f, 8.0f));
-    PbrMaterialDesc water;
-    water.baseColor = {0.025f, 0.06f, 0.075f, 1.0f};
-    water.roughness = 0.12f;
-    water.metallic = 0.0f;
-    e.registerPbrMaterial("mat_water", water);
-    // Le decor du port est streame : rien n'est envoye au GPU ici, seulement la description et les bornes.
-    streamer_.init(&e, "world/port.txt");
-
     GltfLoadOptions collide;
     collide.keepCollisionMesh = true;
     loadGltfModel(&e, "models/vehicles/family-sedan_lod2.glb", "sedan", sedan_);
     loadGltfModel(&e, "models/vehicles/city-taxi_lod1.glb", "taxi", taxi_);
     loadGltfModel(&e, "models/vehicles/police-car_lod2.glb", "police", police_);
-    if (loadGltfModel(&e, "models/buildings/garage_lod0.glb", "garage", garage_, collide)) e.registerModel(&garage_);
-    if (loadGltfModel(&e, "models/road/city-street-lamp_lod0.glb", "street_lamp", streetLamp_, collide)) e.registerModel(&streetLamp_);
 
     // Animations partagees (reciblees par nom d'os sur tous les avatars Rocketbox)
     clips_.reserve(16);
@@ -176,148 +113,14 @@ void Game::setupPerson(Person& p, Model* model, Vec3 pos, float yaw) {
 }
 
 void Game::buildWorld() {
-    VulkanEngine& e = *engine_;
-    physics_.addGroundPlane(128.0f);
-    // Quartier du port : dalle du quai (z 144..256), fond du canal et de la mer (sous l'eau)
-    physics_.addStaticBox({0.0f, -1.0f, 200.0f}, {128.0f, 1.0f, 56.0f});
-    physics_.addStaticBox({0.0f, -12.0f, 300.0f}, {800.0f, 1.0f, 800.0f});
-    streamer_.buildCollision([&](const Model& m, const Mat4& world) { physics_.addStaticModel(m, world); });
-
-    std::vector<ChunkDef> chunks;
-    for (int cz = -1; cz <= 0; ++cz) {
-        for (int cx = -1; cx <= 0; ++cx) {
-            ChunkDef ch;
-            ch.cx = cx;
-            ch.cz = cz;
-            EntitySpawn ground;
-            ground.meshId = "ground_tile";
-            ground.materialId = "mat_asphalt";
-            ground.position = {cx * 128.0f + 64.0f, 0.0f, cz * 128.0f + 64.0f};
-            ch.entities.push_back(ground);
-            chunks.push_back(ch);
-        }
-    }
-    if (!garage_.nodes.empty()) {
-        EntitySpawn g;
-        g.modelId = "garage";
-        g.position = {12.0f, 0.0f, 10.0f};
-        g.rotationEuler = {0.0f, -1.5708f, 0.0f};
-        for (auto& ch : chunks) if (ch.cx == 0 && ch.cz == 0) ch.entities.push_back(g);
-        physics_.addStaticModel(garage_, Mat4::fromTRS(g.position, g.rotationEuler, g.scale));
-    }
-    // Lampadaires : le noeud "light" du modele donne la position exacte de l'ampoule
-    if (!streetLamp_.nodes.empty()) {
-        std::vector<Mat4> bind;
-        streetLamp_.computeBindGlobals(bind);
-        int lightNode = streetLamp_.findNode("light");
-        if (lightNode < 0) lightNode = streetLamp_.findNode("lamp_led");
-        Vec3 localBulb = lightNode >= 0 ? bind[lightNode].getTranslation()
-                                        : Vec3{(streetLamp_.boundsMin.x + streetLamp_.boundsMax.x) * 0.5f, streetLamp_.boundsMax.y - 0.3f,
-                                               (streetLamp_.boundsMin.z + streetLamp_.boundsMax.z) * 0.5f};
-        struct LampSpot { Vec3 pos; float yaw; };
-        const LampSpot spots[] = {
-            {{-18.0f, 0.0f, -36.0f}, 1.5708f}, {{-18.0f, 0.0f, -18.0f}, 1.5708f}, {{-18.0f, 0.0f, 0.0f}, 1.5708f},
-            {{-18.0f, 0.0f, 18.0f}, 1.5708f}, {{-18.0f, 0.0f, 36.0f}, 1.5708f},
-            {{0.0f, 0.0f, -28.0f}, 0.0f}, {{18.0f, 0.0f, -28.0f}, 0.0f}, {{36.0f, 0.0f, -28.0f}, 0.0f},
-        };
-        for (const LampSpot& s : spots) {
-            EntitySpawn lamp;
-            lamp.modelId = "street_lamp";
-            lamp.position = s.pos;
-            lamp.rotationEuler = {0.0f, s.yaw, 0.0f};
-            int cx = static_cast<int>(std::floor(s.pos.x / 128.0f)), cz = static_cast<int>(std::floor(s.pos.z / 128.0f));
-            for (auto& ch : chunks) if (ch.cx == cx && ch.cz == cz) ch.entities.push_back(lamp);
-            Mat4 world = Mat4::fromTRS(lamp.position, lamp.rotationEuler, lamp.scale);
-            if (!streetLamp_.collisionVertices.empty()) physics_.addStaticModel(streetLamp_, world);
-            lampLights_.push_back(world.transformPoint(localBulb) - Vec3{0.0f, 0.15f, 0.0f});
-        }
-    }
-    e.registerWorldChunks(chunks);
-
-    // animatedDoors = false : modele dont les portieres sont inutilisables. C'est le cas des LOD2 de la
-    // berline et de la police : la simplification a fondu la tole des portes dans la carrosserie et
-    // reduit chaque portiere a quelques triangles de 2,3 m de long (les "pics" quand elles s'ouvraient).
-    auto addCar = [&](Model& model, Vec3 pos, float yaw, bool animatedDoors) -> CarInstance* {
-        if (model.nodes.empty()) return nullptr;
-        auto car = std::make_unique<CarInstance>();
-        car->model = &model;
-        if (!car->vehicle.create(physics_, model, pos, yaw)) return nullptr;
-        const char* doors[4] = {"door_FL", "door_FR", "door_RL", "door_RR"};
-        const char* wheels[4] = {"steer_FL", "steer_FR", "wheel_RL", "wheel_RR"};
-        for (int i = 0; i < 4; ++i) {
-            car->doorNodes[i] = animatedDoors ? model.findNode(doors[i]) : -1;
-            car->wheelNodes[i] = model.findNode(wheels[i]);
-        }
-        car->steeringWheelNode = model.findNode("steering_wheel");
-        // Cote conducteur = cote du volant (le taxi est en conduite a droite). Les points sont
-        // places par rapport a la charniere de la portiere (X) et au volant (Z), calibres sur la berline.
-        if (car->steeringWheelNode >= 0) {
-            Vec3 wheel = nodeWorldPos(model, car->steeringWheelNode);
-            float side = wheel.x >= 0.0f ? 1.0f : -1.0f;
-            car->driverSide = side;
-            car->driverDoor = side > 0.0f ? 0 : 1;
-            int hingeNode = model.findNode(doors[car->driverDoor]);
-            float hingeX = hingeNode >= 0 ? std::fabs(nodeWorldPos(model, hingeNode).x) : 0.86f;
-            car->seat = {wheel.x, 0.08f, wheel.z - 0.365f};
-            car->doorIn = {side * (hingeX + 0.12f), 0.0f, car->seat.z + 0.13f};
-            car->doorStand = {side * (hingeX + 0.46f), 0.0f, car->seat.z + 0.43f};
-        }
-        car->vehicle.setInput(0, 0, 0, true);
-        cars_.push_back(std::move(car));
-        return cars_.back().get();
-    };
-    // Le taxi (LOD1, vraies portieres) est la voiture du joueur. Berline et police : decor, portes fermees.
-    playerCar_ = addCar(taxi_, {0.0f, 0.3f, 0.0f}, 0.0f, true);
-    addCar(sedan_, {-6.5f, 0.3f, 5.0f}, 0.25f, false);
-    if (CarInstance* cop = addCar(police_, {7.0f, 0.3f, -7.0f}, -0.5f, false)) cop->siren = true;
-
-    // Mission parking : places de destination + voitures garees autour (obstacles physiques)
-    mission_.init(e);
-    for (const auto& lv : mission_.levels())
-        for (const auto& n : lv.neighbors)
-            addCar(n.police ? police_ : sedan_, n.pos + Vec3{0.0f, 0.3f, 0.0f}, n.yaw, false);
-
-    // Joueur + pietons
-    const Vec3 npcPaths[3][2] = {{{-12, 0, 14}, {12, 0, 14}}, {{-9, 0, -16}, {-9, 0, 16}}, {{16, 0, -12}, {3, 0, -12}}};
-    for (size_t i = 0; i < avatars_.size(); ++i) {
-        auto p = std::make_unique<Person>();
-        if (i == 0) {
-            // Le joueur part a pied, a une vingtaine de metres du taxi, tourne vers lui
-            Vec3 spawn{6.0f, 0.0f, -18.0f};
-            float spawnYaw = -0.32f;
-            std::string view = debugView();
-            if (view.rfind("port", 0) == 0) {
-                spawn = {3.0f, 0.0f, 170.0f};  // sur la route du port, face aux grues
-                spawnYaw = 0.0f;
-                if (view == "port_night") timeOfDay_ = 22.0f;
-            }
-            setupPerson(*p, avatars_[i].get(), spawn, spawnYaw);
-            player_ = p.get();
-            playerController_.create(physics_, p->pos);
-        } else {
-            const Vec3* path = npcPaths[(i - 1) % 3];
-            setupPerson(*p, avatars_[i].get(), path[0], 0.0f);
-            p->npc = true;
-            p->pathA = path[0];
-            p->pathB = path[1];
-            if (p->clips.walk >= 0) p->anim.play(p->clips.walk, 0.0f);
-        }
-        people_.push_back(std::move(p));
-    }
-    if (player_) {
-        camYaw_ = player_->yaw;
-        camPivot_ = player_->pos + Vec3{0, 1.48f, 0};
-        safeFootPos_ = player_->pos;
-    }
-    if (playerCar_) {
-        safeCarPos_ = playerCar_->vehicle.position();
-        safeCarYaw_ = 0.0f;
-    }
-    LOGI("Monde construit: %zu voitures, %zu personnages", cars_.size(), people_.size());
+    // Ancienne scene de demonstration retiree.
+    // Aucun decor, vehicule, personnage ou mission n'est instancie ici.
+    // Les systemes de jeu et les assets reutilisables restent disponibles
+    // pour la prochaine scene, qui sera creee sur instruction.
+    LOGI("Scene de demonstration retiree; monde vide en attente.");
 }
 
 void Game::shutdown() {
-    streamer_.shutdown();  // avant le moteur : libere le decor streame
     audio_.shutdown();
     audioReady_ = false;
     people_.clear();
@@ -1004,13 +807,6 @@ void Game::render(float dt) {
     if (!engine_) return;
     engine_->setCamera(camPos_, camTarget_, camFov_);
 
-    // Quartier du port : sol, eau, puis decor streame (LOD selon la distance, hors champ ignore)
-    engine_->drawMesh("port_ground", "mat_asphalt", Mat4::identity());
-    Mat4 water = Mat4::fromTRS(Vec3{0.0f, kWaterLevel, 0.0f}, Quat::identity(), Vec3{1, 1, 1});
-    engine_->drawMesh("water_canal", "mat_water", water);
-    engine_->drawMesh("water_sea", "mat_water", water);
-    streamer_.draw(*engine_);
-
     for (auto& c : cars_) {
         computeCarGlobals(*c);
         engine_->drawModel(*c->model, c->vehicle.transform(), &c->globals);
@@ -1083,13 +879,6 @@ void Game::submitLights() {
     // Balise de la mission (place de destination ou portiere de la voiture)
     PointLight beacon = mission_.beaconLight(time_);
     if (beacon.intensity > 0.0f) engine_->addLight(beacon);
-
-    // Lampadaires, projecteurs et phare du port (decor streame)
-    {
-        std::vector<PointLight> portLights;
-        streamer_.collectLights(night, camPos_, portLights);
-        for (const PointLight& l : portLights) engine_->addLight(l);
-    }
 
     // Lampadaires : s'allument au crepuscule (blanc chaud)
     if (night > 0.05f) {
