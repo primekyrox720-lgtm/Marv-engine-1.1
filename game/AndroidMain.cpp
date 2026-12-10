@@ -88,6 +88,32 @@ static std::string jsonEscape(const std::string& value) {
     return out;
 }
 
+static std::string editorStateJson(const marv::editor::EditorScene& scene) {
+    std::string nodes = "[";
+    bool first = true;
+    auto appendNode = [&](auto&& self, marv::editor::NodeId id) -> void {
+        const auto* node = scene.find(id);
+        if (!node) return;
+        if (!first) nodes += ",";
+        first = false;
+        const auto& t = node->transform;
+        nodes += "{\"id\":\"" + std::to_string(node->id) +
+            "\",\"name\":\"" + jsonEscape(node->name) +
+            "\",\"parent_id\":\"" + std::to_string(node->parent) +
+            "\",\"position\":[" + std::to_string(t.position[0]) + "," + std::to_string(t.position[1]) + "," + std::to_string(t.position[2]) +
+            "],\"rotation\":[" + std::to_string(t.rotation[0]) + "," + std::to_string(t.rotation[1]) + "," + std::to_string(t.rotation[2]) +
+            "],\"scale\":[" + std::to_string(t.scale[0]) + "," + std::to_string(t.scale[1]) + "," + std::to_string(t.scale[2]) +
+            "],\"asset\":\"" + jsonEscape(node->modelAsset) +
+            "\",\"visible\":" + (node->visible ? "true" : "false") +
+            ",\"locked\":" + (node->locked ? "true" : "false") + "}";
+        for (const auto child : scene.childrenOf(id)) self(self, child);
+    };
+    for (const auto root : scene.roots()) appendNode(appendNode, root);
+    nodes += "]";
+    return "{\"document\":{\"node_count\":" + std::to_string(scene.size()) +
+        ",\"nodes\":" + nodes + "},\"runtime\":{\"renderer\":\"vulkan\",\"viewport_capture\":\"not_implemented\",\"play_mode\":\"not_implemented\"}}";
+}
+
 static void processRemoteCommands(AppState& state) {
     std::vector<AppState::RemoteCommand> commands;
     {
@@ -99,7 +125,11 @@ static void processRemoteCommands(AppState& state) {
         std::string message;
         std::string detail = "{}";
         const std::string& p = command.payload;
-        if (command.type == "create_scene") {
+        if (command.type == "get_editor_state") {
+            success = true;
+            message = "Live CPU-side editor document snapshot.";
+            detail = editorStateJson(state.editorScene);
+        } else if (command.type == "create_scene") {
             const std::string name = jsonString(p, "name", "Scene");
             state.editorScene.clear();
             const auto id = state.editorScene.createNode(name);

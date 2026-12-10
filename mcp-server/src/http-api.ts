@@ -13,7 +13,8 @@ type CommandType =
   | "add_object"
   | "set_transform"
   | "run_scene"
-  | "capture_viewport";
+  | "capture_viewport"
+  | "get_editor_state";
 
 const COMMAND_TYPES: CommandType[] = [
   "create_project",
@@ -21,7 +22,8 @@ const COMMAND_TYPES: CommandType[] = [
   "add_object",
   "set_transform",
   "run_scene",
-  "capture_viewport"
+  "capture_viewport",
+  "get_editor_state"
 ];
 
 function json(data: unknown, status = 200): Response {
@@ -86,6 +88,7 @@ export async function handleMarvHttpApi(request: Request, env: ApiEnv): Promise<
       endpoints: [
         "GET /api/v1/status",
         "GET /api/v1/capabilities",
+        "GET /api/v1/editor/state",
         "POST /api/v1/commands",
         "GET /api/v1/commands/{command_id}"
       ]
@@ -104,10 +107,17 @@ export async function handleMarvHttpApi(request: Request, env: ApiEnv): Promise<
         { type: "set_transform", execution: "editor_document", status: "native_cpu_document" },
         { type: "create_project", execution: "project_filesystem", status: "not_implemented" },
         { type: "run_scene", execution: "play_mode", status: "not_implemented" },
-        { type: "capture_viewport", execution: "viewport_capture", status: "not_implemented" }
+        { type: "capture_viewport", execution: "viewport_capture", status: "not_implemented" },
+        { type: "get_editor_state", execution: "editor_document_readback", status: "implemented_cpu_document" }
       ],
       commandLifecycle: ["queued", "running", "succeeded", "failed"]
     });
+  }
+
+  if (request.method === "GET" && url.pathname === "/api/v1/editor/state") {
+    const response = await device.fetch("https://device-hub/editor/state");
+    const state = await response.json();
+    return json(state);
   }
 
   if (request.method === "GET" && url.pathname === "/api/v1/status") {

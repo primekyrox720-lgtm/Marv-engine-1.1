@@ -126,6 +126,16 @@ export class MarvMCP extends McpAgent<Env> {
     );
 
     this.server.tool(
+      "marv_get_editor_state",
+      "Renvoie un instantané réel du document de scène actuellement en mémoire dans l’éditeur Android (nœuds, parents, transformations, assets et visibilité). Ne prétend pas fournir une capture du viewport.",
+      {},
+      async () => {
+        const queued = await enqueue(this.env, "get_editor_state", {});
+        return { content: [{ type: "text", text: `Lecture de l’état de l’éditeur demandée (ID ${queued.id}). Interroger marv_command_status jusqu’à succeeded pour obtenir l’instantané.` }] };
+      }
+    );
+
+    this.server.tool(
       "marv_command_status",
       "Récupère l'état d'une commande précédemment envoyée à Marv Engine.",
       { command_id: z.string().min(1) },
@@ -159,6 +169,11 @@ export class DeviceHub extends DurableObject<Env> {
       };
       await this.ctx.storage.put(`cmd:${id}`, command);
       return Response.json({ id, state: command.state });
+    }
+
+    if (request.method === "GET" && url.pathname === "/editor/state") {
+      const state = await this.ctx.storage.get<unknown>("editor_state");
+      return Response.json(state ?? { available: false, message: "Aucun instantané reçu de l’éditeur." });
     }
 
     if (request.method === "GET" && url.pathname === "/status") {
@@ -202,6 +217,17 @@ export class DeviceHub extends DurableObject<Env> {
       command.error = input.error;
       command.updatedAt = new Date().toISOString();
       await this.ctx.storage.put(`cmd:${command.id}`, command);
+      if (input.state === "succeeded" && input.result && typeof input.result === "object") {
+        const result = input.result as { details?: { document?: unknown; runtime?: unknown } };
+        if (result.details?.document) {
+          await this.ctx.storage.put("editor_state", {
+            available: true,
+            receivedAt: command.updatedAt,
+            document: result.details.document,
+            runtime: result.details.runtime ?? { viewport: "not_reported" }
+          });
+        }
+      }
       return Response.json({ ok: true });
     }
 
