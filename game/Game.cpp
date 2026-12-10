@@ -1040,9 +1040,9 @@ void Game::render(float dt, const marv::editor::EditorScene* editorScene) {
             if (!node || !node->visible) return;
             const auto& t = node->transform;
             const Mat4 local = Mat4::fromTRS(
-                {t.position[0], t.position[1], t.position[2]},
-                {t.rotation[0], t.rotation[1], t.rotation[2]},
-                {t.scale[0], t.scale[1], t.scale[2]});
+                Vec3{t.position[0], t.position[1], t.position[2]},
+                Vec3{t.rotation[0], t.rotation[1], t.rotation[2]},
+                Vec3{t.scale[0], t.scale[1], t.scale[2]});
             const Mat4 world = parentWorld * local;
             const auto children = editorScene->childrenOf(id);
             // Les noeuds de regroupement (dont le conteneur Scene) ne dessinent pas de cube.
