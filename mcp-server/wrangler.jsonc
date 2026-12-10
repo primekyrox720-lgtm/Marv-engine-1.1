@@ -1,0 +1,23 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "marv-mcp-cloud",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-09",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+  "durable_objects": {
+    "bindings": [
+      { "name": "MARV_MCP", "class_name": "MarvMCP" },
+      { "name": "DEVICE_HUB", "class_name": "DeviceHub" }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["MarvMCP", "DeviceHub"]
+    }
+  ],
+  "vars": {
+    "MARV_DEVICE_ID": "main-android-device"
+  }
+}

@@ -34,6 +34,22 @@ Vec3 nodeWorldPos(const Model& m, int n) {
     return w.transformPoint(Vec3{0, 0, 0});
 }
 
+MeshData makeEditorCube() {
+    MeshData m;
+    const Vec3 p[8] = {
+        {-0.5f,-0.5f,-0.5f},{0.5f,-0.5f,-0.5f},{0.5f,0.5f,-0.5f},{-0.5f,0.5f,-0.5f},
+        {-0.5f,-0.5f,0.5f},{0.5f,-0.5f,0.5f},{0.5f,0.5f,0.5f},{-0.5f,0.5f,0.5f}
+    };
+    const int faces[6][4] = {{0,3,2,1},{4,5,6,7},{0,4,7,3},{1,2,6,5},{0,1,5,4},{3,7,6,2}};
+    const Vec3 normals[6] = {{0,0,-1},{0,0,1},{-1,0,0},{1,0,0},{0,-1,0},{0,1,0}};
+    for (int f=0; f<6; ++f) {
+        const uint32_t base = static_cast<uint32_t>(m.vertices.size());
+        for (int k=0; k<4; ++k) m.vertices.push_back({p[faces[f][k]], normals[f], {k==1||k==2 ? 1.0f : 0.0f, k>=2 ? 1.0f : 0.0f}, {0,0}});
+        m.indices.insert(m.indices.end(), {base,base+1,base+2,base,base+2,base+3});
+    }
+    return m;
+}
+
 MeshData makeGroundTile(float size, float uvRepeat) {
     MeshData m;
     float h = size * 0.5f;
@@ -122,6 +138,11 @@ void Game::loadAssets() {
     if (tex::loadTexture("materials/asphalt/orm-1k.ktx2", tex) && e.registerTexture("asphalt/orm", tex, false)) asphalt.ormTex = "asphalt/orm";
     e.registerPbrMaterial("mat_asphalt", asphalt);
     e.registerMesh("ground_tile", makeGroundTile(128.0f, 32.0f));
+    e.registerMesh("editor_proxy_cube", makeEditorCube());
+    PbrMaterialDesc editorProxy;
+    editorProxy.baseColor = {0.95f, 0.32f, 0.06f, 1.0f};
+    editorProxy.roughness = 0.72f;
+    e.registerPbrMaterial("mat_editor_proxy", editorProxy);
 
     // Quartier du port : sol du quai (meme asphalte), canal et mer
     e.registerMesh("port_ground", makeGroundRect(-128.0f, 144.0f, 128.0f, 256.0f, 4.0f));
@@ -1000,7 +1021,7 @@ void Game::updateCamera(float dt) {
 // ---------------------------------------------------------------------------
 // Rendu
 // ---------------------------------------------------------------------------
-void Game::render(float dt) {
+void Game::render(float dt, const marv::editor::EditorScene* editorScene) {
     if (!engine_) return;
     engine_->setCamera(camPos_, camTarget_, camFov_);
 
@@ -1010,6 +1031,27 @@ void Game::render(float dt) {
     engine_->drawMesh("water_canal", "mat_water", water);
     engine_->drawMesh("water_sea", "mat_water", water);
     streamer_.draw(*engine_);
+
+    // Apercu 3D des noeuds de la scene distante. Les assets glTF seront relies au chargeur
+    // de projet dans une etape suivante; en attendant, chaque noeud est visible comme cube proxy.
+    if (editorScene) {
+        auto drawNode = [&](auto&& self, marv::editor::NodeId id, const Mat4& parentWorld) -> void {
+            const auto* node = editorScene->find(id);
+            if (!node || !node->visible) return;
+            const auto& t = node->transform;
+            const Mat4 local = Mat4::fromTRS(
+                Vec3{t.position[0], t.position[1], t.position[2]},
+                Vec3{t.rotation[0], t.rotation[1], t.rotation[2]},
+                Vec3{t.scale[0], t.scale[1], t.scale[2]});
+            const Mat4 world = parentWorld * local;
+            const auto children = editorScene->childrenOf(id);
+            // Les noeuds de regroupement (dont le conteneur Scene) ne dessinent pas de cube.
+            if (node->modelAsset.empty() && children.empty())
+                engine_->drawMesh("editor_proxy_cube", "mat_editor_proxy", world);
+            for (auto child : children) self(self, child, world);
+        };
+        for (auto root : editorScene->roots()) drawNode(drawNode, root, Mat4::identity());
+    }
 
     for (auto& c : cars_) {
         computeCarGlobals(*c);
