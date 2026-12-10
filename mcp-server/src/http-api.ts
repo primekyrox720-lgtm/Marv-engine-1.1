@@ -134,7 +134,7 @@ export async function handleMarvHttpApi(request: Request, env: ApiEnv): Promise<
     return json({ accepted: true, command }, 202);
   }
 
-  const commandMatch = url.pathname.match(/^\\/api\\/v1\\/commands\\/([^/]+)$/);
+  const commandMatch = url.pathname.match(/^\/api\/v1\/commands\/([^/]+)$/);
   if (request.method === "GET" && commandMatch) {
     let id: string;
     try { id = decodeURIComponent(commandMatch[1]); } catch { return json({ error: "invalid_id" }, 400); }
