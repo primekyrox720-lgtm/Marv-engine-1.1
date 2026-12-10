@@ -1,5 +1,7 @@
+import type { DeviceHub } from "./index";
+
 interface ApiEnv {
-  DEVICE_HUB: DurableObjectNamespace;
+  DEVICE_HUB: DurableObjectNamespace<DeviceHub>;
   MARV_API_TOKEN: string;
   MCP_ACCESS_TOKEN: string;
   MARV_DEVICE_ID: string;
