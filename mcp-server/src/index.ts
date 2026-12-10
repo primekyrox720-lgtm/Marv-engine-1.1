@@ -2,6 +2,7 @@ import { McpAgent } from "agents/mcp";
 import { DurableObject } from "cloudflare:workers";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
+import { handleMarvHttpApi } from "./http-api";
 
 interface Env {
   MARV_MCP: DurableObjectNamespace;
@@ -213,6 +214,9 @@ const mcpHandler = MarvMCP.serve("/mcp");
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
+    if (url.pathname === "/api/v1" || url.pathname.startsWith("/api/v1/")) {
+      return handleMarvHttpApi(request, env);
+    }
     if (url.pathname === "/mcp" || url.pathname.startsWith("/mcp/")) {
       if (!env.MCP_ACCESS_TOKEN || request.headers.get("authorization") !== `Bearer ${env.MCP_ACCESS_TOKEN}`) {
         return new Response("Unauthorized", { status: 401 });
