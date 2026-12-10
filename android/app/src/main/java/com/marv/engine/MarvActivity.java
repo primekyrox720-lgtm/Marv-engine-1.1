@@ -5,6 +5,7 @@ import android.app.AlertDialog;
 import android.text.InputType;
 import android.widget.EditText;
 import android.widget.LinearLayout;
+import android.view.ViewGroup;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.util.Log;
@@ -34,6 +35,9 @@ public final class MarvActivity extends NativeActivity {
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        // NativeActivity keeps the Vulkan surface as the content; this view adds editor panels above it.
+        addContentView(new EditorOverlayView(this), new ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         SharedPreferences prefs = getSharedPreferences("marv_mcp", MODE_PRIVATE);
         String suppliedUrl = getIntent().getStringExtra("marv_mcp_url");
         String suppliedToken = getIntent().getStringExtra("marv_mcp_token");
