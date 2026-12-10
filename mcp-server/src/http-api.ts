@@ -62,7 +62,7 @@ function validateCommand(type: unknown, payload: unknown): string | null {
     }
   }
   if (type === "set_transform") {
-    if (typeof p.object_id !== "string" || !/^\\d+$/.test(p.object_id)) return "object_id doit être un identifiant numérique.";
+    if (typeof p.object_id !== "string" || !/^\d+$/.test(p.object_id)) return "object_id doit être un identifiant numérique.";
     for (const key of ["position", "rotation", "scale"]) {
       if (p[key] !== undefined && !validVector(p[key])) return key + " doit contenir trois nombres finis.";
     }
