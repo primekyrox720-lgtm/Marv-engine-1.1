@@ -81,6 +81,7 @@ target_include_directories(native_app_glue PUBLIC ${ANDROID_NDK}/sources/android
 
 add_library(marv SHARED
     engine/VulkanEngine.cpp
+    engine/RenderCapabilitiesVk.cpp
     engine/GltfLoader.cpp
     engine/TextureLoader.cpp
     engine/Animator.cpp
