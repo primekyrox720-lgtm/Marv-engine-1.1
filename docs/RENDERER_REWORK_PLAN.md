@@ -22,6 +22,16 @@ Evolve the existing Android/Vulkan renderer toward a modular, scalable renderer 
 6. No Epic source code is copied into this repository. Reimplement required behavior in original Marv code and maintain a provenance/third-party notice for every external dependency.
 7. Before any direct use or redistribution of Unreal Engine code, verify the exact EULA applicable to the checked-out Unreal version and ensure the required licensee/guardian conditions are met.
 
+## Implementation status
+
+### Phase A — first extraction landed
+
+- Added `engine/RenderCapabilitiesVk.h/.cpp` as an original Marv module.
+- Device selection now records the selected GPU properties, Vulkan features, HDR floating-point color-attachment/sample support, depth-format support, and device-local heap capacity.
+- The renderer logs the selected GPU, whether an HDR color target is supported, and the selected MSAA level.
+- This discovery does not enable optional Vulkan features by itself; it only reports support. The existing render path remains unchanged.
+- Android compilation and emulator screenshot capture are being checked by the pull-request workflow before the next rendering feature is added.
+
 ## Proposed architecture
 
 ### Phase A — isolate existing responsibilities (no behavior change)
