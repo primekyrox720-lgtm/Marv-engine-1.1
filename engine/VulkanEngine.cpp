@@ -197,10 +197,9 @@ bool VulkanEngine::createSurface(ANativeWindow* window) {
 
 bool VulkanEngine::pickPhysicalDevice() {
     uint32_t deviceCount = 0;
-    vkEnumeratePhysicalDevices(instance_, &deviceCount, nullptr);
-    if (deviceCount == 0) return false;
+    if (vkEnumeratePhysicalDevices(instance_, &deviceCount, nullptr) != VK_SUCCESS || deviceCount == 0) return false;
     std::vector<VkPhysicalDevice> devices(deviceCount);
-    vkEnumeratePhysicalDevices(instance_, &deviceCount, devices.data());
+    if (vkEnumeratePhysicalDevices(instance_, &deviceCount, devices.data()) != VK_SUCCESS) return false;
 
     for (const auto& dev : devices) {
         uint32_t queueCount = 0;
@@ -209,19 +208,22 @@ bool VulkanEngine::pickPhysicalDevice() {
         vkGetPhysicalDeviceQueueFamilyProperties(dev, &queueCount, queues.data());
         for (uint32_t i = 0; i < queueCount; ++i) {
             VkBool32 presentSupport = VK_FALSE;
-            vkGetPhysicalDeviceSurfaceSupportKHR(dev, i, surface_, &presentSupport);
+            if (vkGetPhysicalDeviceSurfaceSupportKHR(dev, i, surface_, &presentSupport) != VK_SUCCESS) continue;
             if ((queues[i].queueFlags & VK_QUEUE_GRAPHICS_BIT) && presentSupport) {
                 physicalDevice_ = dev;
                 graphicsQueueFamily_ = i;
-                vkGetPhysicalDeviceProperties(dev, &deviceProps_);
-                VkPhysicalDeviceFeatures feats{};
-                vkGetPhysicalDeviceFeatures(dev, &feats);
-                anisotropySupported_ = feats.samplerAnisotropy == VK_TRUE;
-                // MSAA 4x : bords nets sur les voitures, persos et (plus tard) les feuillages via alpha-to-coverage.
-                // Quasi gratuit sur les GPU mobiles a tuiles (Mali, Adreno) : la resolution se fait en memoire tuile.
-                VkSampleCountFlags counts = deviceProps_.limits.framebufferColorSampleCounts &
-                                            deviceProps_.limits.framebufferDepthSampleCounts;
+                capabilities_ = RenderCapabilitiesVk::query(dev);
+                deviceProps_ = capabilities_.properties;
+                anisotropySupported_ = capabilities_.features.samplerAnisotropy == VK_TRUE;
+
+                VkSampleCountFlags counts = capabilities_.properties.limits.framebufferColorSampleCounts &
+                                            capabilities_.properties.limits.framebufferDepthSampleCounts;
                 msaaSamples_ = (counts & VK_SAMPLE_COUNT_4_BIT) ? VK_SAMPLE_COUNT_4_BIT : VK_SAMPLE_COUNT_1_BIT;
+
+                LOGI("GPU Vulkan: %s | HDR color target: %s | MSAA: %ux",
+                     capabilities_.properties.deviceName,
+                     capabilities_.hdrColorAttachment ? "oui" : "non",
+                     msaaSamples_ == VK_SAMPLE_COUNT_4_BIT ? 4u : 1u);
                 return true;
             }
         }

@@ -2,6 +2,7 @@
 #include "Model.h"
 #include "SpatialCuller.h"
 #include "WorldData.h"
+#include "RenderCapabilitiesVk.h"
 #include <android/native_window.h>
 #ifndef VK_USE_PLATFORM_ANDROID_KHR
 #define VK_USE_PLATFORM_ANDROID_KHR
@@ -199,6 +200,7 @@ private:
     VkSurfaceKHR surface_ = VK_NULL_HANDLE;
     VkPhysicalDevice physicalDevice_ = VK_NULL_HANDLE;
     VkPhysicalDeviceProperties deviceProps_{};
+    RenderCapabilitiesVk capabilities_{};
     bool anisotropySupported_ = false;
     uint32_t graphicsQueueFamily_ = 0;
     VkDevice device_ = VK_NULL_HANDLE;

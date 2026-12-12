@@ -85,7 +85,7 @@ public:
     void onTouchUp(int id, float x, float y);
 
 private:
-    enum Button { BTN_NONE = 0, BTN_STICK, BTN_CAMERA, BTN_ACTION, BTN_SPRINT, BTN_JUMP, BTN_RAGDOLL, BTN_GAS, BTN_BRAKE, BTN_HANDBRAKE, BTN_COUNT };
+    enum Button { BTN_NONE = 0, BTN_STICK, BTN_CAMERA, BTN_VIEW, BTN_ACTION, BTN_SPRINT, BTN_JUMP, BTN_RAGDOLL, BTN_GAS, BTN_BRAKE, BTN_HANDBRAKE, BTN_COUNT };
     struct ButtonDef { Button id; float x, y, r; Vec4 color; bool visible; };
 
     void loadAssets();
@@ -141,6 +141,7 @@ private:
     float camDistSmooth_ = 3.4f;   // distance courante (raccourcie par les murs, revient doucement)
     float camShoulder_ = 0.45f;    // decalage epaule droite (lisse)
     float camFov_ = 52.0f;         // champ de vision courant (lisse)
+    bool firstPersonCamera_ = false; // bascule premiere/troisieme personne
     float camCarPitch_ = 0.0f;     // inclinaison supplementaire en voiture (vitesse)
     Vec3 camLookAhead_;            // anticipation de la trajectoire en voiture
 
