@@ -340,6 +340,9 @@ void Game::layoutButtons() {
     bool driving = player_ && player_->state == PersonState::Driving;
     bool onFoot = player_ && player_->state == PersonState::OnFoot;
     buttons_.clear();
+    // Bouton de bascule de camera, present a pied comme en conduite.
+    buttons_.push_back({BTN_VIEW, W - H * 0.14f, H * 0.13f, r * 0.72f,
+                        {0.25f, 0.65f, 0.95f, 0.62f}, true});
     if (driving) {
         buttons_.push_back({BTN_GAS, W - H * 0.14f, H - H * 0.17f, r * 1.35f, {0.2f, 0.85f, 0.35f, 0.55f}, true});
         buttons_.push_back({BTN_BRAKE, W - H * 0.40f, H - H * 0.13f, r, {0.9f, 0.25f, 0.2f, 0.55f}, true});
@@ -388,6 +391,7 @@ void Game::onTouchDown(int id, float x, float y) {
     Button b = hitButton(x, y);
     if (b != BTN_NONE) {
         t.role = b;
+        if (b == BTN_VIEW) firstPersonCamera_ = !firstPersonCamera_;
         if (b == BTN_ACTION) actionPressed_ = true;
         if (b == BTN_JUMP) jumpPressed_ = true;
         if (b == BTN_RAGDOLL) ragdollPressed_ = true;
@@ -990,6 +994,16 @@ void Game::updateCamera(float dt) {
         float shake = clampf((spd - 90.0f) / 80.0f, 0.0f, 1.0f) * 0.025f;
         pos.y += shake * std::sin(time_ * 37.0f);
         pos = pos + right * (shake * 0.7f * std::sin(time_ * 23.0f + 1.3f));
+    }
+
+    if (firstPersonCamera_ && player_->state != PersonState::Ragdoll &&
+        player_->state != PersonState::GettingUp) {
+        // Camera subjective simple : hauteur des yeux a pied, position cockpit en voiture.
+        // Elle partage le yaw/pitch tactiles et evite le bras de camera de poursuite.
+        camPos_ = pivotTarget + right * (inCar ? 0.06f : 0.08f) + look * (inCar ? 0.38f : 0.04f);
+        camTarget_ = camPos_ + look * 12.0f + Vec3{0.0f, std::sin(pitch) * 12.0f, 0.0f};
+        camFov_ = 76.0f;
+        return;
     }
 
     camPos_ = pos;
