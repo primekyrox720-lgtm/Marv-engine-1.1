@@ -1,28 +1,41 @@
 # Marv Football — Prototype 01
 
-Objectif de cette premiere tranche : une scene de football 3D jouable sur Android avec :
-- un terrain de football a l'echelle ;
-- un ballon dynamique ;
-- un joueur humain en tenue de football, pilote au tactile ;
-- un defenseur controle par une IA qui ferme l'angle, garde une distance et tente l'interception ;
-- une camera de suivi et un affichage minimal.
+Prototype d'entrainement 1 contre 1 integre au runtime natif Android de Marv Engine.
 
-## Architecture
+## Ce qui est maintenant raccorde dans le code
 
-Le prototype reutilise le runtime natif existant de Marv Engine (C++17, Vulkan, Jolt, chargeur glTF et Animator). Il ne depend pas de Godot ni d'un autre moteur de jeu.
+- Scene Vulkan avec terrain de 105 x 68 m, lignes de touche, ligne mediane, cercle central, surfaces de reparation et buts simples.
+- Ballon 3D procedural, controle au pied, frappe, rebond et friction.
+- Logique de deplacement du joueur et defenseur IA dans `FootballMatch`.
+- Avatar glTF Rocketbox `Sports_Male_01` charge deux fois pour le joueur et le defenseur.
+- Animations Rocketbox partagees (repos, marche, course) reciblees sur les avatars.
+- Commandes tactiles : joystick a gauche, sprint et frappe a droite, glissement sur la partie droite pour orienter la camera.
+- Mode de lancement de prototype active par la propriete Android `debug.marv.view=football`.
 
-- `FootballMatch` : etat et logique du duel joueur/defenseur/ballon.
-- `FootballPrototype` : integration scene, chargement des assets, rendu et commandes Android (a raccorder a Game).
-- `assets/football/` : modeles et animations dedies au football.
+## Lancer le mode football
 
-## Regles de la premiere version
+Sur un appareil de test connecte avec ADB, definir la propriete avant de lancer l'application :
 
-1. Un seul joueur controllable et un seul defenseur IA.
-2. Le defenseur se place entre le joueur et son but, suit a vitesse limitee et declenche une tentative d'interception a courte portee.
-3. Le ballon reste au pied en conduite, puis passe en mouvement libre lors d'une frappe/passe.
-4. Terrain cible : 105 x 68 metres ; buts et lignes visibles.
-5. Le personnage final doit etre un vrai modele 3D rigge en tenue de football (maillot, short, chaussettes, chaussures). Un mannequin ou une capsule ne constitue pas le livrable visuel final.
+```sh
+adb shell setprop debug.marv.view football
+```
 
-## Etat
+Puis lancer Marv Engine. Pour revenir au monde normal :
 
-Cette branche prepare le module de simulation et son contrat d'integration. Le rendu de la scene, le modele sportif, les animations et le build Android doivent encore etre raccordes et testes avant de qualifier le prototype de jouable.
+```sh
+adb shell setprop debug.marv.view port
+```
+
+## Limites connues — transparence
+
+- `Sports_Male_01` est l'avatar sportif present dans les assets du depot. Son nom indique un personnage sportif, mais sa tenue n'a pas encore ete verifiee comme un vrai equipement de football (maillot, short, chaussettes et crampons).
+- Le ballon est une sphere generee proceduralement ; son materiau est encore uni, sans panneaux/noir et blanc ni texture realiste.
+- Le but est une structure simple sans filet physique.
+- Les animations de frappe, conduite de balle, tacle et gardien ne sont pas encore disponibles. Le ballon suit donc le joueur via la logique de prototype, et la frappe utilise une impulsion physique simplifiee.
+- Le code a ete modifie sur la branche de fonctionnalite, mais aucun build Android ni test sur appareil n'a encore ete execute. Ne pas considerer ce prototype comme valide ou jouable avant compilation et essai sur telephone.
+
+## Fichiers
+
+- `FootballMatch.h/.cpp` : simulation joueur, ballon et defenseur IA.
+- `Game.cpp/.h` : integration au cycle natif de chargement, mise a jour et rendu Vulkan.
+- `CMakeLists.txt` : inclusion de `FootballMatch.cpp` dans la bibliotheque native.
