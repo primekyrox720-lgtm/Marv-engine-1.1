@@ -117,6 +117,8 @@ private:
 
     bool footballMode_ = false;
     football::FootballMatch footballMatch_;
+    Model footballStadium_;
+    Mat4 footballStadiumWorld_ = Mat4::identity();
     std::unique_ptr<VulkanEngine> engine_;
     phys::World physics_;
     Audio audio_;
