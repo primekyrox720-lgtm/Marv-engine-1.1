@@ -191,7 +191,7 @@ void Game::loadAssets() {
                                 {-0.08f,2.44f,-0.08f},{0.08f,2.44f,-0.08f},{0.08f,2.44f,0.08f},{-0.08f,2.44f,0.08f}};
         const uint32_t faces[] = {0,2,1,0,3,2,4,5,6,4,6,7,0,1,5,0,5,4,1,2,6,1,6,5,2,3,7,2,7,6,3,0,4,3,4,7};
         for (int i=0;i<8;++i) postMesh.vertices.push_back({corners[i], normalize(corners[i]), {}, {}});
-        postMesh.indices.assign(std::begin(faces), std::end(faces));
+        postMesh.indices = {0,2,1,0,3,2,4,5,6,4,6,7,0,1,5,0,5,4,1,2,6,1,6,5,2,3,7,2,7,6,3,0,4,3,4,7};
         e.registerMesh("football_goal_post", postMesh);
         clips_.reserve(8);
         for (const char* name : kClipFiles) {
