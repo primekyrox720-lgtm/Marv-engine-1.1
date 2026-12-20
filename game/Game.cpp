@@ -87,6 +87,7 @@ bool Game::init(ANativeWindow* window, uint32_t width, uint32_t height) {
     WorldConfig cfg;
     cfg.chunkSize = 128.0f;
     cfg.viewRadiusChunks = 1;
+    footballMode_ = debugView() == "football";
     engine_ = std::make_unique<VulkanEngine>(cfg);
     if (!engine_->init(window, width, height)) {
         engine_.reset();
@@ -122,6 +123,64 @@ void Game::loadAssets() {
     if (tex::loadTexture("materials/asphalt/orm-1k.ktx2", tex) && e.registerTexture("asphalt/orm", tex, false)) asphalt.ormTex = "asphalt/orm";
     e.registerPbrMaterial("mat_asphalt", asphalt);
     e.registerMesh("ground_tile", makeGroundTile(128.0f, 32.0f));
+
+    if (footballMode_) {
+        PbrMaterialDesc turf; turf.baseColor = {0.075f, 0.34f, 0.11f, 1.0f}; turf.roughness = 0.96f;
+        PbrMaterialDesc chalk; chalk.baseColor = {0.88f, 0.91f, 0.82f, 1.0f}; chalk.roughness = 0.9f;
+        PbrMaterialDesc leather; leather.baseColor = {0.94f, 0.94f, 0.90f, 1.0f}; leather.roughness = 0.48f;
+        PbrMaterialDesc post; post.baseColor = {0.92f, 0.92f, 0.88f, 1.0f}; post.metallic = 0.15f;
+        e.registerPbrMaterial("football_turf", turf);
+        e.registerPbrMaterial("football_chalk", chalk);
+        e.registerPbrMaterial("football_ball", leather);
+        e.registerPbrMaterial("football_goal", post);
+        e.registerMesh("football_pitch", makeGroundRect(-34.0f, -52.5f, 34.0f, 52.5f, 1.0f));
+        auto stripe = [](float x0, float z0, float x1, float z1) {
+            MeshData m = makeGroundRect(x0, z0, x1, z1, 1.0f);
+            for (auto& v : m.vertices) v.pos.y = 0.035f;
+            return m;
+        };
+        e.registerMesh("football_touch_top", stripe(-34.0f, 52.0f, 34.0f, 52.18f));
+        e.registerMesh("football_touch_bottom", stripe(-34.0f, -52.18f, 34.0f, -52.0f));
+        e.registerMesh("football_touch_left", stripe(-34.18f, -52.0f, -34.0f, 52.0f));
+        e.registerMesh("football_touch_right", stripe(34.0f, -52.0f, 34.18f, 52.0f));
+        e.registerMesh("football_halfway", stripe(-34.0f, -0.09f, 34.0f, 0.09f));
+        e.registerMesh("football_box_top", stripe(-20.0f, 36.0f, 20.0f, 36.18f));
+        e.registerMesh("football_box_bottom", stripe(-20.0f, -36.18f, 20.0f, -36.0f));
+        e.registerMesh("football_box_left", stripe(-20.18f, -36.0f, -20.0f, 36.0f));
+        e.registerMesh("football_box_right", stripe(20.0f, -36.0f, 20.18f, 36.0f));
+        MeshData ball;
+        constexpr int rings = 12, segments = 20;
+        for (int y = 0; y <= rings; ++y) {
+            float v = static_cast<float>(y) / rings, phi = v * kPi;
+            for (int x = 0; x <= segments; ++x) {
+                float u = static_cast<float>(x) / segments, theta = u * 2.0f * kPi;
+                Vec3 n{std::sin(phi) * std::cos(theta), std::cos(phi), std::sin(phi) * std::sin(theta)};
+                ball.vertices.push_back({n * 0.12f, n, {u, v}, {u, v}});
+            }
+        }
+        for (int y = 0; y < rings; ++y) for (int x = 0; x < segments; ++x) {
+            uint32_t a = static_cast<uint32_t>(y * (segments + 1) + x), b = a + segments + 1;
+            ball.indices.insert(ball.indices.end(), {a, b, a + 1, a + 1, b, b + 1});
+        }
+        e.registerMesh("football_ball_mesh", ball);
+        MeshData postMesh;
+        const Vec3 corners[] = {{-0.08f,0,-0.08f},{0.08f,0,-0.08f},{0.08f,0,0.08f},{-0.08f,0,0.08f},
+                                {-0.08f,2.44f,-0.08f},{0.08f,2.44f,-0.08f},{0.08f,2.44f,0.08f},{-0.08f,2.44f,0.08f}};
+        const uint32_t faces[] = {0,2,1,0,3,2,4,5,6,4,6,7,0,1,5,0,5,4,1,2,6,1,6,5,2,3,7,2,7,6,3,0,4,3,4,7};
+        for (int i=0;i<8;++i) postMesh.vertices.push_back({corners[i], normalize(corners[i]), {}, {}});
+        postMesh.indices.assign(std::begin(faces), std::end(faces));
+        e.registerMesh("football_goal_post", postMesh);
+        clips_.reserve(8);
+        for (const char* name : kClipFiles) {
+            if (!loadClip(name)) clips_.push_back(AnimClip{}), clipNames_.push_back(name);
+        }
+        for (const char* id : {"Football_Player", "Football_Defender"}) {
+            auto m = std::make_unique<Model>();
+            if (loadGltfModel(&e, "characters/rocketbox/avatars/Sports_Male_01.glb", id, *m))
+                avatars_.push_back(std::move(m));
+        }
+        return;
+    }
 
     // Quartier du port : sol du quai (meme asphalte), canal et mer
     e.registerMesh("port_ground", makeGroundRect(-128.0f, 144.0f, 128.0f, 256.0f, 4.0f));
@@ -176,6 +235,7 @@ void Game::setupPerson(Person& p, Model* model, Vec3 pos, float yaw) {
 }
 
 void Game::buildWorld() {
+    if (footballMode_) { buildFootballWorld(); return; }
     VulkanEngine& e = *engine_;
     physics_.addGroundPlane(128.0f);
     // Quartier du port : dalle du quai (z 144..256), fond du canal et de la mer (sous l'eau)
@@ -349,7 +409,7 @@ void Game::layoutButtons() {
         buttons_.push_back({BTN_SPRINT, W - H * 0.14f, H - H * 0.15f, r, {0.95f, 0.8f, 0.2f, 0.5f}, true});
         buttons_.push_back({BTN_JUMP, W - H * 0.36f, H - H * 0.13f, r * 0.9f, {0.2f, 0.85f, 0.35f, 0.5f}, true});
         buttons_.push_back({BTN_RAGDOLL, W - H * 0.36f, H - H * 0.35f, r * 0.8f, {0.7f, 0.35f, 0.95f, 0.5f}, true});
-        buttons_.push_back({BTN_ACTION, W - H * 0.14f, H - H * 0.38f, r * 0.9f, {0.25f, 0.55f, 1.0f, 0.65f}, nearDriverDoor()});
+        buttons_.push_back({BTN_ACTION, W - H * 0.14f, H - H * 0.38f, r * 0.9f, {0.25f, 0.55f, 1.0f, 0.65f}, footballMode_ || nearDriverDoor()});
     }
 }
 
@@ -439,6 +499,7 @@ void Game::update(float dt) {
     if (!engine_) return;
     time_ += dt;
     layoutButtons();
+    if (footballMode_) { updateFootball(dt); updateCamera(dt); return; }
     updateDayNight(dt);
 
     if (player_) updatePlayer(dt);
@@ -1002,6 +1063,7 @@ void Game::updateCamera(float dt) {
 // ---------------------------------------------------------------------------
 void Game::render(float dt) {
     if (!engine_) return;
+    if (footballMode_) { renderFootball(dt); return; }
     engine_->setCamera(camPos_, camTarget_, camFov_);
 
     // Quartier du port : sol, eau, puis decor streame (LOD selon la distance, hors champ ignore)
@@ -1064,6 +1126,91 @@ void Game::render(float dt) {
         if (w > 1.0f) engine_->drawUI(bar);
     }
     submitLights();
+    engine_->renderFrame(dt);
+}
+
+
+void Game::buildFootballWorld() {
+    physics_.addGroundPlane(70.0f);
+    footballMatch_.reset();
+    auto spawn = [&](Model* model, Vec3 pos, float yaw) {
+        auto person = std::make_unique<Person>();
+        setupPerson(*person, model, pos, yaw);
+        Person* raw = person.get();
+        people_.push_back(std::move(person));
+        return raw;
+    };
+    if (avatars_.size() >= 2) {
+        const auto& state = footballMatch_.state();
+        player_ = spawn(avatars_[0].get(), state.playerPosition, state.playerYaw);
+        player_->state = PersonState::OnFoot;
+        playerController_.create(physics_, state.playerPosition);
+        Person* defender = spawn(avatars_[1].get(), state.defenderPosition, state.defenderYaw);
+        defender->npc = true;
+    }
+    camYaw_ = 0.0f; camPitch_ = 0.22f; camDist_ = camDistSmooth_ = 7.0f;
+    camPivot_ = footballMatch_.state().playerPosition + Vec3{0.0f, 1.45f, 0.0f};
+    camPos_ = camPivot_ + Vec3{0.0f, 2.2f, -7.0f};
+    camTarget_ = camPivot_ + Vec3{0.0f, 0.0f, 3.0f};
+    LOGI("Prototype football initialise: terrain, ballon, deux avatars sportifs");
+}
+
+void Game::updateFootball(float dt) {
+    Vec3 stick = stickVector(), look = yawDir(camYaw_);
+    Vec3 right = cross(look, Vec3{0, 1, 0});
+    football::MatchInput input;
+    input.move = look * stick.y + right * stick.x;
+    input.sprint = held(BTN_SPRINT);
+    input.kick = actionPressed_;
+    footballMatch_.update(dt, input);
+    const football::MatchState& state = footballMatch_.state();
+    if (player_) {
+        player_->pos = state.playerPosition; player_->velocity = state.playerVelocity;
+        player_->yaw = state.playerYaw; player_->state = PersonState::OnFoot;
+    }
+    if (people_.size() > 1) {
+        Person& defender = *people_[1];
+        defender.pos = state.defenderPosition; defender.velocity = state.defenderVelocity;
+        defender.yaw = state.defenderYaw; defender.state = PersonState::OnFoot;
+    }
+    for (auto& p : people_) updatePersonAnimation(*p, dt);
+    actionPressed_ = jumpPressed_ = ragdollPressed_ = false;
+}
+
+void Game::renderFootball(float dt) {
+    engine_->setCamera(camPos_, camTarget_, camFov_);
+    engine_->drawMesh("football_pitch", "football_turf", Mat4::identity());
+    const char* markings[] = {"football_touch_top","football_touch_bottom","football_touch_left","football_touch_right",
+                              "football_halfway","football_box_top","football_box_bottom","football_box_left","football_box_right"};
+    for (const char* id : markings) engine_->drawMesh(id, "football_chalk", Mat4::identity());
+    for (int side : {-1, 1}) {
+        float z = side * 51.8f;
+        for (float x : {-3.66f, 3.66f})
+            engine_->drawMesh("football_goal_post", "football_goal",
+                Mat4::fromTRS({x, 0.0f, z}, Quat::identity(), {1,1,1}));
+        engine_->drawMesh("football_goal_post", "football_goal",
+            Mat4::fromTRS({0.0f, 2.36f, z}, Quat::identity(), {45.75f,1,1}));
+    }
+    for (auto& p : people_) if (p->model && !p->palettes.empty())
+        engine_->drawModel(*p->model, personWorld(*p), &p->globals, &p->palettes);
+    const auto& state = footballMatch_.state();
+    engine_->drawMesh("football_ball_mesh", "football_ball",
+        Mat4::fromTRS(state.ballPosition, Quat::identity(), {1,1,1}));
+    const float H = static_cast<float>(engine_->height()), W = static_cast<float>(engine_->width());
+    const float R = H * 0.12f;
+    float cx=W*0.15f, cy=H*0.72f, kx=cx, ky=cy;
+    for (const auto& t : touches_) if (t.role == BTN_STICK) {
+        cx=t.sx; cy=t.sy;
+        float dx=t.x-t.sx, dy=t.y-t.sy, len=std::sqrt(dx*dx+dy*dy);
+        if (len>R) { dx*=R/len; dy*=R/len; }
+        kx=cx+dx; ky=cy+dy;
+    }
+    UIShape ring; ring.cx=cx; ring.cy=cy; ring.radius=R; ring.ring=0.08f; ring.color={1,1,1,0.45f}; engine_->drawUI(ring);
+    UIShape knob; knob.cx=kx; knob.cy=ky; knob.radius=R*0.42f; knob.color={1,1,1,0.5f}; engine_->drawUI(knob);
+    for (const auto& b : buttons_) if (b.visible) {
+        UIShape shape; shape.cx=b.x; shape.cy=b.y; shape.radius=b.r; shape.color=b.color; engine_->drawUI(shape);
+        UIShape edge=shape; edge.ring=0.12f; edge.color={1,1,1,0.65f}; engine_->drawUI(edge);
+    }
     engine_->renderFrame(dt);
 }
 
