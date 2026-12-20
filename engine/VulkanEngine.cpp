@@ -1679,7 +1679,18 @@ void VulkanEngine::renderFrame(double /*deltaTime*/) {
     }
 
     vkCmdEndRenderPass(cmd);
-    vkEndCommandBuffer(cmd);
+    VkResult endResult = vkEndCommandBuffer(cmd);
+    if (endResult != VK_SUCCESS) {
+        LOGE("vkEndCommandBuffer a echoue: %d", static_cast<int>(endResult));
+        initialized_ = false;
+        return;
+    }
+
+    if (currentFrame_ < 3) {
+        LOGI("Frame Vulkan %u : %zu meshes, %zu UI, %u x %u",
+             currentFrame_, drawQueue_.size(), uiQueue_.size(),
+             swapchainExtent_.width, swapchainExtent_.height);
+    }
 
     VkPipelineStageFlags waitStages[] = {VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT};
     VkSubmitInfo submitInfo{};
@@ -1691,7 +1702,12 @@ void VulkanEngine::renderFrame(double /*deltaTime*/) {
     submitInfo.pCommandBuffers = &cmd;
     submitInfo.signalSemaphoreCount = 1;
     submitInfo.pSignalSemaphores = &renderFinishedSemaphores_[frameIdx];
-    vkQueueSubmit(graphicsQueue_, 1, &submitInfo, inFlightFences_[frameIdx]);
+    VkResult submitResult = vkQueueSubmit(graphicsQueue_, 1, &submitInfo, inFlightFences_[frameIdx]);
+    if (submitResult != VK_SUCCESS) {
+        LOGE("vkQueueSubmit a echoue: %d", static_cast<int>(submitResult));
+        initialized_ = false;
+        return;
+    }
 
     VkPresentInfoKHR presentInfo{};
     presentInfo.sType = VK_STRUCTURE_TYPE_PRESENT_INFO_KHR;
@@ -1701,7 +1717,13 @@ void VulkanEngine::renderFrame(double /*deltaTime*/) {
     presentInfo.pSwapchains = &swapchain_;
     presentInfo.pImageIndices = &imageIndex;
     VkResult pres = vkQueuePresentKHR(graphicsQueue_, &presentInfo);
-    if (pres == VK_ERROR_OUT_OF_DATE_KHR || pres == VK_SUBOPTIMAL_KHR) recreateSwapchain();
+    if (pres == VK_ERROR_OUT_OF_DATE_KHR || pres == VK_SUBOPTIMAL_KHR) {
+        LOGI("Swapchain a recreer apres present: %d", static_cast<int>(pres));
+        recreateSwapchain();
+    } else if (pres != VK_SUCCESS) {
+        LOGE("vkQueuePresentKHR a echoue: %d", static_cast<int>(pres));
+        initialized_ = false;
+    }
 
     drawQueue_.clear();
     skinPalettes_.clear();

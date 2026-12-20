@@ -9,6 +9,7 @@
 #include "Audio.h"
 #include "ParkingMission.h"
 #include "Physics.h"
+#include "../football/FootballMatch.h"
 #include <memory>
 #include <string>
 #include <vector>
@@ -92,6 +93,9 @@ private:
     bool loadClip(const std::string& name);
     void setupPerson(Person& p, Model* model, Vec3 pos, float yaw);
     void buildWorld();
+    void buildFootballWorld();
+    void updateFootball(float dt);
+    void renderFootball(float dt);
     void layoutButtons();
     Button hitButton(float x, float y) const;
     bool held(Button b) const;
@@ -111,6 +115,10 @@ private:
     Mat4 personWorld(const Person& p) const;
     bool nearDriverDoor() const;
 
+    bool footballMode_ = false;
+    football::FootballMatch footballMatch_;
+    Model footballStadium_;
+    Mat4 footballStadiumWorld_ = Mat4::identity();
     std::unique_ptr<VulkanEngine> engine_;
     phys::World physics_;
     Audio audio_;

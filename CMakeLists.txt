@@ -87,6 +87,7 @@ add_library(marv SHARED
     engine/FileSystem.cpp
     engine/WorldStreamer.cpp
     game/Game.cpp
+    football/FootballMatch.cpp
     game/ParkingMission.cpp
     game/Physics.cpp
     game/Audio.cpp
