@@ -1215,7 +1215,7 @@ void Game::renderFootball(float dt) {
             engine_->drawMesh("football_goal_post", "football_goal",
                 Mat4::fromTRS({x, 0.0f, z}, Quat::identity(), {1,1,1}));
         engine_->drawMesh("football_goal_post", "football_goal",
-            Mat4::fromTRS({0.0f, 2.44f, z}, Quat::fromAxisAngle({0,0,1}, 1.5707963f), {1,3,1}));
+            Mat4::fromTRS({0.0f, 2.44f, z}, Quat::fromAxisAngle({0,0,1}, 1.5707963f), {1,1,1}));
     }
     for (auto& p : people_) if (p->model && !p->palettes.empty())
         engine_->drawModel(*p->model, personWorld(*p), &p->globals, &p->palettes);
