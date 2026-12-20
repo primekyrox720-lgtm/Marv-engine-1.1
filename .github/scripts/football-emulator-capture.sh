@@ -7,14 +7,13 @@ APK="$(find android/app/build/outputs/apk/debug -maxdepth 1 -name '*.apk' -print
 if [[ -z "$APK" ]]; then echo "::error::APK x86_64 introuvable"; exit 1; fi
 
 adb install -r "$APK"
-adb shell settings put system accelerometer_rotation 0
-adb shell settings put system user_rotation 1
+# NativeActivity est deja en sensorLandscape dans le manifeste. Ne pas forcer
+# user_rotation : cela declenchait un changement de surface pendant l'initialisation Vulkan.
 adb shell setprop debug.marv.view football
 adb logcat -c
 adb shell am force-stop "$PKG"
 adb shell am start -W -n "$PKG/android.app.NativeActivity"
 
-# SwiftShader est un rendu Vulkan logiciel : laisser le temps au moteur de charger GLB et animations.
 for t in 20 45 70; do
   sleep "$((t == 20 ? 20 : 25))"
   adb exec-out screencap -p > "captures/football_${t}s.png"
