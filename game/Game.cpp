@@ -1156,6 +1156,20 @@ void Game::render(float dt) {
 
 void Game::buildFootballWorld() {
     physics_.addGroundPlane(70.0f);
+    // Le stade est charge comme decor PBR. Limiter les textures a 512 px pour les telephones.
+    GltfLoadOptions stadiumOptions;
+    stadiumOptions.maxTextureSize = 512;
+    if (loadGltfModel(engine_.get(), "football/stadium/football-stadium-synthetic-turf.glb",
+                      "football_stadium", footballStadium_, stadiumOptions)) {
+        const float scale = 0.5f; // modele source ~209 x 169 m -> decor mobile ~105 x 85 m
+        const Vec3 center = (footballStadium_.boundsMin + footballStadium_.boundsMax) * 0.5f;
+        footballStadiumWorld_ = Mat4::multiply(
+            Mat4::scale({scale, scale, scale}),
+            Mat4::translation({-center.x, -footballStadium_.boundsMin.y, -center.z}));
+        LOGI("Stade GLB charge: %zu noeuds, echelle %.2f", footballStadium_.nodes.size(), scale);
+    } else {
+        LOGI("Stade GLB absent ou invalide : terrain de secours conserve");
+    }
     footballMatch_.reset();
     auto spawn = [&](Model* model, Vec3 pos, float yaw) {
         auto person = std::make_unique<Person>();
@@ -1203,6 +1217,8 @@ void Game::updateFootball(float dt) {
 
 void Game::renderFootball(float dt) {
     engine_->setCamera(camPos_, camTarget_, camFov_);
+    if (!footballStadium_.nodes.empty())
+        engine_->drawModel(footballStadium_, footballStadiumWorld_);
     engine_->drawMesh("football_pitch", "football_turf", Mat4::identity());
     const char* markings[] = {"football_touch_top","football_touch_bottom","football_touch_left","football_touch_right",
                               "football_halfway","football_box_top","football_box_bottom",
