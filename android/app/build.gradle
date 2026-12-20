@@ -7,6 +7,7 @@ def repoAssetsDir = file('../../assets')
 // asset2.0/ (modeles avec LOD0-LOD2) est a la racine du depot : les entrees "asset2.0/..." de la liste
 // sont copiees telles quelles dans l'APK (meme avec -PfullAssets, le dossier fait plusieurs Go).
 def repoAssets2Dir = file('../../asset2.0')
+def footballStadiumDir = file('../../football/assets/stadium')
 def demoAssetsList = file('../demo-assets.txt')
 def demoAssetsDir = layout.buildDirectory.dir('demoAssets').get().asFile
 def allDemoPaths = demoAssetsList.readLines()*.trim().findAll { it && !it.startsWith('#') }
@@ -25,10 +26,16 @@ tasks.register('prepareDemoAssets', Sync) {
             into('asset2.0')
         }
     }
+    from(footballStadiumDir) {
+        include('football-stadium-synthetic-turf.glb')
+        into('football/stadium')
+    }
     into(demoAssetsDir)
     doFirst {
         def missing = demoAssetPaths.findAll { !new File(repoAssetsDir, it).exists() } +
                       assets2Paths.findAll { !new File(repoAssets2Dir, it).exists() }.collect { 'asset2.0/' + it }
+        if (!new File(footballStadiumDir, 'football-stadium-synthetic-turf.glb').exists())
+            throw new GradleException('Stade GLB introuvable : football/assets/stadium/football-stadium-synthetic-turf.glb')
         if (missing) throw new GradleException("Assets introuvables (android/demo-assets.txt) : ${missing}")
     }
 }
