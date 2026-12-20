@@ -30,3 +30,10 @@ fi
 
 echo "---- Logs football / chargement GLB / erreurs ----"
 grep -Ei "football|Sports_Male|Animation manquante|Vulkan|FATAL|Fatal signal|AndroidRuntime" captures/football-logcat.txt | tail -100 || true
+
+# Une capture noire peut etre produite meme si l'APK demarre : exiger au moins
+# une vraie frame Vulkan avec des meshes soumis avant de publier l'artefact.
+if ! grep -Eq "Frame Vulkan [0-9]+ : [1-9][0-9]* meshes" captures/football-logcat.txt; then
+  echo "::error::Aucune frame Vulkan contenant des meshes n'a ete confirmee"
+  exit 1
+fi
