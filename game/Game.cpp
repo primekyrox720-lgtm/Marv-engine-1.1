@@ -146,8 +146,31 @@ void Game::loadAssets() {
         e.registerMesh("football_halfway", stripe(-34.0f, -0.09f, 34.0f, 0.09f));
         e.registerMesh("football_box_top", stripe(-20.0f, 36.0f, 20.0f, 36.18f));
         e.registerMesh("football_box_bottom", stripe(-20.0f, -36.18f, 20.0f, -36.0f));
-        e.registerMesh("football_box_left", stripe(-20.18f, -36.0f, -20.0f, 36.0f));
-        e.registerMesh("football_box_right", stripe(20.0f, -36.0f, 20.18f, 36.0f));
+        e.registerMesh("football_box_left_pos", stripe(-20.18f, 36.0f, -20.0f, 52.0f));
+        e.registerMesh("football_box_right_pos", stripe(20.0f, 36.0f, 20.18f, 52.0f));
+        e.registerMesh("football_box_left_neg", stripe(-20.18f, -52.0f, -20.0f, -36.0f));
+        e.registerMesh("football_box_right_neg", stripe(20.0f, -52.0f, 20.18f, -36.0f));
+        e.registerMesh("football_goalbox_front_pos", stripe(-9.16f, 45.5f, 9.16f, 45.68f));
+        e.registerMesh("football_goalbox_front_neg", stripe(-9.16f, -45.68f, 9.16f, -45.5f));
+        e.registerMesh("football_goalbox_left_pos", stripe(-9.34f, 45.5f, -9.16f, 52.0f));
+        e.registerMesh("football_goalbox_right_pos", stripe(9.16f, 45.5f, 9.34f, 52.0f));
+        e.registerMesh("football_goalbox_left_neg", stripe(-9.34f, -52.0f, -9.16f, -45.5f));
+        e.registerMesh("football_goalbox_right_neg", stripe(9.16f, -52.0f, 9.34f, -45.5f));
+        MeshData centerCircle;
+        constexpr int circleSegments = 64;
+        for (int i = 0; i < circleSegments; ++i) {
+            float a0 = (2.0f * kPi * i) / circleSegments;
+            float a1 = (2.0f * kPi * (i + 1)) / circleSegments;
+            float c = std::cos(a0), sn = std::sin(a0);
+            float c1 = std::cos(a1), sn1 = std::sin(a1);
+            Vec3 p0{9.15f*c,0.035f,9.15f*sn}, p1{9.15f*c1,0.035f,9.15f*sn1};
+            Vec3 q0{9.32f*c,0.035f,9.32f*sn}, q1{9.32f*c1,0.035f,9.32f*sn1};
+            uint32_t base = static_cast<uint32_t>(centerCircle.vertices.size());
+            centerCircle.vertices.push_back({p0,{0,1,0},{},{}}); centerCircle.vertices.push_back({p1,{0,1,0},{},{}});
+            centerCircle.vertices.push_back({q0,{0,1,0},{},{}}); centerCircle.vertices.push_back({q1,{0,1,0},{},{}});
+            centerCircle.indices.insert(centerCircle.indices.end(),{base,base+2,base+1,base+1,base+2,base+3});
+        }
+        e.registerMesh("football_center_circle", centerCircle);
         MeshData ball;
         constexpr int rings = 12, segments = 20;
         for (int y = 0; y <= rings; ++y) {
@@ -1181,7 +1204,10 @@ void Game::renderFootball(float dt) {
     engine_->setCamera(camPos_, camTarget_, camFov_);
     engine_->drawMesh("football_pitch", "football_turf", Mat4::identity());
     const char* markings[] = {"football_touch_top","football_touch_bottom","football_touch_left","football_touch_right",
-                              "football_halfway","football_box_top","football_box_bottom","football_box_left","football_box_right"};
+                              "football_halfway","football_box_top","football_box_bottom",
+                              "football_box_left_pos","football_box_right_pos","football_box_left_neg","football_box_right_neg",
+                              "football_goalbox_front_pos","football_goalbox_front_neg","football_goalbox_left_pos","football_goalbox_right_pos",
+                              "football_goalbox_left_neg","football_goalbox_right_neg","football_center_circle"};
     for (const char* id : markings) engine_->drawMesh(id, "football_chalk", Mat4::identity());
     for (int side : {-1, 1}) {
         float z = side * 51.8f;
