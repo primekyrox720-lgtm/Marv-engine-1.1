@@ -1,0 +1,66 @@
+{
+  "schema": "marv-stadium-preview-source-v1",
+  "status": "source-reviewed-binary-not-yet-imported",
+  "isolation": {
+    "branch": "preview/free-stadium-assets",
+    "preserve_existing_match_scene": true,
+    "runtime_scene_changes": false
+  },
+  "source": {
+    "pack": "Football Soccer Stadium and Club Grounds",
+    "pack_page": "https://3dassets.dev/packs/football-soccer-club-grounds",
+    "license": "CC0-1.0",
+    "attribution_required": false,
+    "asset_count": 72,
+    "total_bytes": 1683264,
+    "pack_triangles": 33428,
+    "manifest_url": "https://3dassets.dev/api/v1/packs/football-soccer-club-grounds",
+    "starter_scene_url": "https://cdn.3dassets.dev/assets/19143/v1/model.glb",
+    "starter_scene_download": "https://3dassets.dev/download/football-soccer-club-grounds-assembled-c-a701b13a-starter-scene",
+    "demo_layout_url": "https://3dassets.dev/api/v1/demos/football-soccer-club-grounds"
+  },
+  "starter_scene": {
+    "description": "105 x 68 m football pitch with opposed goals, four corner flags, touchline dugouts and six seated stand bays",
+    "file_bytes": 274392,
+    "triangles": 6076,
+    "vertices": 14298,
+    "meshes": 22,
+    "materials": 7,
+    "textures": 0,
+    "animations": 0,
+    "size_meters_xyz": [80.0, 12.352, 113.11],
+    "extensions_used": ["KHR_mesh_quantization"],
+    "draco": false,
+    "meshopt": false,
+    "ktx2": false
+  },
+  "demo_layout": {
+    "placements": 83,
+    "distinct_models": 23,
+    "bounds_meters": [52, 14, 64],
+    "spawn": [0, 0, 29],
+    "note": "Public demo explicitly excludes the changing-room assembly."
+  },
+  "locker_room_components": [
+    "open ventilated kit locker",
+    "backless changing-room bench",
+    "three-shelf boot rack",
+    "freestanding shower column",
+    "pedestal wash basin",
+    "open-front toilet cubicle",
+    "towel storage shelf",
+    "open kit laundry trolley"
+  ],
+  "native_loader_review": {
+    "file": "engine/GltfLoader.cpp",
+    "parser": "cgltf",
+    "static_review": "promising-but-unverified",
+    "required_tests": [
+      "parse GLB and validate KHR_mesh_quantization",
+      "verify +Y-up orientation and metre scale",
+      "verify material rendering",
+      "measure CPU/GPU memory and frame time on Android"
+    ]
+  },
+  "integration_gate": "Do not merge or replace current football scene until the user reviews the real emulator screenshots."
+}
