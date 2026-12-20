@@ -87,7 +87,8 @@ bool Game::init(ANativeWindow* window, uint32_t width, uint32_t height) {
     WorldConfig cfg;
     cfg.chunkSize = 128.0f;
     cfg.viewRadiusChunks = 1;
-    footballMode_ = debugView() == "football";
+    // Le prototype football est le mode de lancement de cet APK. Pour revenir au monde ouvert : setprop debug.marv.view world.
+    footballMode_ = debugView() != "world";
     engine_ = std::make_unique<VulkanEngine>(cfg);
     if (!engine_->init(window, width, height)) {
         engine_.reset();
