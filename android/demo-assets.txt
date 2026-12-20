@@ -1,21 +1,11 @@
-# Assets embarques dans l'APK de la demo (chemins relatifs a assets/).
-# Seuls ces fichiers sont copies dans l'APK : le reste du dossier assets/ (~480 Mo) reste dans le depot.
-# Quand le jeu charge un nouveau fichier (modele, texture, animation), l'ajouter ici.
-# Pour tout embarquer quand meme : gradle -p android assembleDebug -PfullAssets
+# Assets strictement necessaires au prototype football (mode natif).
+# Les assets du monde ouvert ne sont pas embarques dans cet APK de demonstration.
+# Le stade est ajoute separement par android/app/build.gradle.
 
-# Sol
-materials/asphalt/color-1k.ktx2
-materials/asphalt/normal-1k.ktx2
-materials/asphalt/orm-1k.ktx2
+# Avatar joueur + defenseur
+characters/rocketbox/avatars/Sports_Male_01.glb
 
-# Vehicules et decor
-models/vehicles/family-sedan_lod2.glb
-models/vehicles/city-taxi_lod1.glb
-models/vehicles/police-car_lod2.glb
-models/buildings/garage_lod0.glb
-models/road/city-street-lamp_lod0.glb
-
-# Animations (kClipFiles dans game/Game.cpp)
+# Animations partagees des deux avatars
 characters/rocketbox/animations/m_idle_neutral_01.glb
 characters/rocketbox/animations/m_walk_neutral.glb
 characters/rocketbox/animations/m_run_neutral.glb
@@ -24,38 +14,3 @@ characters/rocketbox/animations/m_sit_chair_idle_neutral_01.glb
 characters/rocketbox/animations/m_sit_stand_up_chair_01.glb
 characters/rocketbox/animations/m_crouch_idle.glb
 characters/rocketbox/animations/m_crouch_out.glb
-
-# Personnages (avatarFiles dans game/Game.cpp)
-characters/rocketbox/avatars/Sports_Male_01.glb
-characters/rocketbox/avatars/Male_Adult_04.glb
-characters/rocketbox/avatars/Business_Male_01.glb
-characters/rocketbox/avatars/Female_Adult_01.glb
-characters/rocketbox/avatars/Construction_Male_01.glb
-
-# Quartier du port : description + modeles streames (engine/WorldStreamer.cpp)
-world/port.txt
-asset2.0/buildings/factory-hall_lod1.glb
-asset2.0/buildings/factory-hall_lod2.glb
-asset2.0/buildings/quay-crane-rail-strip_lod1.glb
-asset2.0/buildings/quay-crane-rail-strip_lod2.glb
-asset2.0/props/container-stack-20-ft-three-high_lod1.glb
-asset2.0/props/container-stack-20-ft-three-high_lod2.glb
-asset2.0/props/container-stack-40-ft-four-high_lod1.glb
-asset2.0/props/container-stack-40-ft-four-high_lod2.glb
-asset2.0/vehicles/container-ship_lod0.glb
-asset2.0/vehicles/container-ship_lod1.glb
-asset2.0/vehicles/container-ship_lod2.glb
-asset2.0/vehicles/tugboat_lod1.glb
-asset2.0/vehicles/tugboat_lod2.glb
-models/buildings/abandoned-warehouse_lod2.glb
-models/buildings/harbour-crane_lod2.glb
-models/buildings/harbour-office_lod2.glb
-models/buildings/lighthouse_lod1.glb
-models/buildings/quay-wall-straight_lod0.glb
-models/buildings/warehouse_lod2.glb
-models/props/container-stack-40-ft-two-high_lod2.glb
-models/props/container-yard-floodlight-mast_lod0.glb
-models/props/shipping-container-20ft_lod2.glb
-models/props/shipping-container-40ft_lod2.glb
-models/road/steel-truss-bridge_lod1.glb
-models/vehicles/fishing-trawler_lod2.glb
