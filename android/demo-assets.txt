@@ -26,6 +26,7 @@ characters/rocketbox/animations/m_crouch_idle.glb
 characters/rocketbox/animations/m_crouch_out.glb
 
 # Personnages (avatarFiles dans game/Game.cpp)
+characters/rocketbox/avatars/Sports_Male_01.glb
 characters/rocketbox/avatars/Male_Adult_04.glb
 characters/rocketbox/avatars/Business_Male_01.glb
 characters/rocketbox/avatars/Female_Adult_01.glb
